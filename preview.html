@@ -842,23 +842,13 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         const s = H[2];
         const upH = nrm3(v3(j.hed[0] - j.nec[0], j.hed[1] - j.nec[1], j.hed[2] - j.nec[2]));
         const fH: V3 = v3(0, -upH[2], upH[1]);
-        const at = (f: number, u: number, l: number): PP =>
-          PS(v3(j.hed[0] + l, j.hed[1] + upH[1] * u + fH[1] * f, j.hed[2] + upH[2] * u + fH[2] * f));
         const rotZf = fH[2] * cs;
-        const fop = Math.max(0, Math.min(1, (0.55 - rotZf) * 1.9));
-        const hC = at(-1.3, 0.4, 0), fC = at(1.3, 0.4, 0), frC = at(0.6, 3.6, 0);
-        set("hdB", "cx", hC[0].toFixed(1)); set("hdB", "cy", hC[1].toFixed(1));
-        set("hdB", "r", (7.0 * s).toFixed(2)); set("hdB", "stroke-width", (1.0 * s).toFixed(2));
-        set("hdF", "cx", fC[0].toFixed(1)); set("hdF", "cy", fC[1].toFixed(1));
-        set("hdF", "r", (6.0 * s).toFixed(2)); set("hdF", "stroke-width", (1.0 * s).toFixed(2));
-        set("hdF", "opacity", fop.toFixed(2));
-        set("hdFr", "cx", frC[0].toFixed(1)); set("hdFr", "cy", frC[1].toFixed(1));
-        set("hdFr", "r", (4.2 * s).toFixed(2)); set("hdFr", "opacity", (0.3 + fop * 0.7).toFixed(2));
-        const eL = at(4.0, 1.5, -2.3), eR = at(4.0, 1.5, 2.3);
-        set("eyeL", "cx", eL[0].toFixed(1)); set("eyeL", "cy", eL[1].toFixed(1));
-        set("eyeL", "r", (0.8 * s).toFixed(2)); set("eyeL", "opacity", fop.toFixed(2));
-        set("eyeR", "cx", eR[0].toFixed(1)); set("eyeR", "cy", eR[1].toFixed(1));
-        set("eyeR", "r", (0.8 * s).toFixed(2)); set("eyeR", "opacity", fop.toFixed(2));
+        const noseOp = Math.max(0, Math.min(1, (0.25 - rotZf) * 1.8)) * 0.65;
+        set("hdF", "cx", H[0].toFixed(1)); set("hdF", "cy", H[1].toFixed(1));
+        set("hdF", "r", (6.3 * s).toFixed(2)); set("hdF", "stroke-width", (1.4 * s).toFixed(2));
+        const nC = PS(v3(j.hed[0] + fH[0] * 4.6, j.hed[1] + fH[1] * 4.6 + 0.9, j.hed[2] + fH[2] * 4.6));
+        set("nos", "cx", nC[0].toFixed(1)); set("nos", "cy", nC[1].toFixed(1));
+        set("nos", "r", (1.0 * s).toFixed(2)); set("nos", "opacity", noseOp.toFixed(2));
       }
       for (const sd of ["L", "R"] as const) {
         const ha = j[`ha${sd}`], el = j[`el${sd}`];
@@ -999,11 +989,8 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         <circle ref={ref("ddR")} stroke="#17110b" />
         <line ref={ref("t_hpL")} strokeLinecap="round" />
         <line ref={ref("t_hpR")} strokeLinecap="round" />
-        <circle ref={ref("hdB")} fill={pal.hair} stroke="#150f0a" />
-        <circle ref={ref("hdF")} fill={`url(#hg3d${uid})`} stroke="#241c14" opacity="0" />
-        <circle ref={ref("hdFr")} fill={pal.hair} opacity="0.8" />
-        <circle ref={ref("eyeL")} fill="#1c1208" opacity="0" />
-        <circle ref={ref("eyeR")} fill="#1c1208" opacity="0" />
+        <circle ref={ref("hdF")} fill={`url(#hg3d${uid})`} stroke="#241c14" />
+        <circle ref={ref("nos")} fill={shade(pal.skinD, 0.25)} opacity="0" />
       </g>
       <g ref={frontG}>
         {leg("L")}{leg("R")}{arm("L")}{arm("R")}
