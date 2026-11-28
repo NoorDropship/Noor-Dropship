@@ -290,7 +290,7 @@ type BaseArgs = {
 function buildBase({ pel, lean, feet, toes, haL, haR, epL, epR, kpL, kpR, tilt = 0, sway = 0 }: BaseArgs): Joints {
   const che = chestOf(pel, lean, sway);
   const [nec, hed] = headChain(che, lean, tilt);
-  const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  const shL = add3(che, [-8.0, 2.8, 0]), shR = add3(che, [8.0, 2.8, 0]);
   const hiL = add3(pel, [-4.5, -2, 0]), hiR = add3(pel, [4.5, -2, 0]);
   return {
     pel, che, nec, hed, shL, elL: ik(shL, haL, UPARM, FOREARM, epL), haL, shR,
@@ -346,7 +346,7 @@ function genLunge(p: number, v: number): Joints {
   const lean = (8 + (av === 1 ? 10 : 4)) * D2R * (0.2 + w);
   const che = chestOf(pel, lean);
   const backLift = av === 1 ? 9 * w : 11 * w;
-  const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  const shL = add3(che, [-8.0, 2.8, 0]), shR = add3(che, [8.0, 2.8, 0]);
   let haL: V3, haR: V3, epL: V3, epR: V3;
   if (v === 93 || v === 96 || v === 98) {
     haL = v3(-4.5, che[1] + 21, 2); haR = v3(4.5, che[1] + 21, 2);
@@ -378,7 +378,7 @@ function genHinge(p: number, v: number): Joints {
   const pel = v3(0, 44.5 - 5 * w, -6 * w);
   const lean = (deep ? (av === 2 ? 40 : 50) : 30) * D2R * (0.2 + 0.8 * w);
   const che = chestOf(pel, lean);
-  const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  const shL = add3(che, [-8.0, 2.8, 0]), shR = add3(che, [8.0, 2.8, 0]);
   const reach = av === 2 ? 12 : 16;
   const haL = deep
     ? v3(-2.5 - (av === 2 ? 2 : 0), Math.min(che[1] - 20, 22), Math.min(che[2] + reach, 15))
@@ -481,7 +481,7 @@ function genRow(p: number, v: number): Joints {
   const pel = v3(0, 44.5 - 6 * cL, -4 - 3 * cL);
   const lean = (26 + (av === 2 ? 4 : 10) * cL) * D2R;
   const che = chestOf(pel, lean);
-  const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  const shL = add3(che, [-8.0, 2.8, 0]), shR = add3(che, [8.0, 2.8, 0]);
   const wide = av === 2;
   const haL = mix3(v3(shL[0] - (wide ? 2.5 : 1.2), shL[1] - 19.5, shL[2] + 2.5), v3(shL[0] + (wide ? -3.5 : 1.5), che[1] + 1, shL[2] - 3.5), cL);
   const haR = mix3(v3(shR[0] + (wide ? 2.5 : 1.2), shR[1] - 19.5, shR[2] + 2.5), v3(shR[0] + (wide ? 3.5 : -1.5), che[1] + 1, shR[2] - 3.5), cR);
@@ -517,7 +517,7 @@ function genCurl(p: number, v: number): Joints {
   const pel = v3(0, 45 - cL, -1.2 * cL);
   const lean = -2 * D2R * cL;
   const che = chestOf(pel, lean);
-  const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  const shL = add3(che, [-8.0, 2.8, 0]), shR = add3(che, [8.0, 2.8, 0]);
   const hammer = av === 2;
   const ex = hammer ? 0.8 : 1.6, ez = hammer ? 0.2 : 0.6, hx = hammer ? 0.2 : 0.4;
   const elL = add3(shL, [-ex, -10.8, ez]), elR = add3(shR, [ex, -10.8, ez]);
@@ -572,7 +572,7 @@ function genCalf(p: number, v: number): Joints {
   const side = v % 2 === 0 ? 1 : -1;
   const pel = v3(0, 44.5 + 5.5 * w - (single ? 2.5 : 0), 0);
   const che = chestOf(pel, 0);
-  const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  const shL = add3(che, [-8.0, 2.8, 0]), shR = add3(che, [8.0, 2.8, 0]);
   const raise = 4 + 8.5 * w;
   const anL = single
     ? (side === 1 ? v3(-4.5, raise, -1) : v3(-4.5, 10 + 3 * w, 2))
@@ -868,25 +868,15 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       const bC = PS(tp(mix3(pel, che, 0.38), 0, 0, 4.0));
       set("bel", "cx", bC[0].toFixed(1)); set("bel", "cy", bC[1].toFixed(1));
       set("bel", "rx", (2.8 * bC[2]).toFixed(2)); set("bel", "ry", (2.0 * bC[2]).toFixed(2));
-      set("bel", "opacity", (0.08 * bC[2]).toFixed(2));
+      set("bel", "opacity", (0.06 * bC[2]).toFixed(2));
       set("bel", "fill", "#000000");
       const spA = (Math.atan2(P.che[1] - P.pel[1], P.che[0] - P.pel[0]) * 180) / Math.PI;
       const front3d = 0.45 + 0.55 * Math.abs(cs);
-      const qL = PS(tp(mix3(pel, che, 0.42), -5.4, 0.6, 0.8));
-      set("tshL", "cx", qL[0].toFixed(1)); set("tshL", "cy", qL[1].toFixed(1));
-      set("tshL", "rx", (3.2 * qL[2]).toFixed(2)); set("tshL", "ry", (7.6 * qL[2]).toFixed(2));
-      set("tshL", "transform", `rotate(${spA.toFixed(1)} ${qL[0].toFixed(1)} ${qL[1].toFixed(1)})`);
-      set("tshL", "opacity", (0.16 * front3d).toFixed(3));
-      const qR = PS(tp(mix3(pel, che, 0.42), 5.4, 0.6, 0.8));
-      set("tshR", "cx", qR[0].toFixed(1)); set("tshR", "cy", qR[1].toFixed(1));
-      set("tshR", "rx", (2.8 * qR[2]).toFixed(2)); set("tshR", "ry", (7.4 * qR[2]).toFixed(2));
-      set("tshR", "transform", `rotate(${spA.toFixed(1)} ${qR[0].toFixed(1)} ${qR[1].toFixed(1)})`);
-      set("tshR", "opacity", (0.09 * front3d).toFixed(3));
       const qH = PS(tp(mix3(pel, che, 0.55), 0.6, 0.5, 2.4));
       set("thl", "cx", qH[0].toFixed(1)); set("thl", "cy", qH[1].toFixed(1));
       set("thl", "rx", (2.4 * qH[2]).toFixed(2)); set("thl", "ry", (6.8 * qH[2]).toFixed(2));
       set("thl", "transform", `rotate(${spA.toFixed(1)} ${qH[0].toFixed(1)} ${qH[1].toFixed(1)})`);
-      set("thl", "opacity", (0.17 * front3d).toFixed(3));
+      set("thl", "opacity", (0.12 * front3d).toFixed(3));
       for (const sd of ["L", "R"] as const) {
         const sign = sd === "L" ? -1 : 1;
         const dC = PS(tp(che, sign * 9.2, 2.4, 0.4));
@@ -1058,8 +1048,6 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         <path ref={ref("hip")} fill={pal.pants} strokeLinejoin="round" />
         <path ref={ref("tor")} fill={`url(#tg${uid})`} strokeLinejoin="round" />
         <ellipse ref={ref("bel")} opacity="0" />
-        <ellipse ref={ref("tshL")} fill="#000" opacity="0" filter={`url(#bl3d${uid})`} />
-        <ellipse ref={ref("tshR")} fill="#000" opacity="0" filter={`url(#bl3d${uid})`} />
         <ellipse ref={ref("thl")} fill="#ffffff" opacity="0" filter={`url(#bl3d${uid})`} />
         <line ref={ref("t_cn1")} strokeLinecap="round" /><line ref={ref("t_cn2")} strokeLinecap="round" />
         <line ref={ref("t_csL1")} strokeLinecap="round" /><line ref={ref("t_csL2")} strokeLinecap="round" />
@@ -1518,7 +1506,7 @@ export default function App() {
   /* ================= LANDING ================= */
   if (view === "landing") {
     return (
-      <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans relative overflow-hidden">
+      <div className="min-h-screen bg-black/25 text-stone-100 font-sans relative overflow-hidden">
         <div className="absolute -top-32 -right-32 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-40 -left-24 w-96 h-96 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute top-1/3 left-1/2 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
@@ -1583,8 +1571,8 @@ export default function App() {
     const chatAll: { who: "you" | "ai"; text: string }[] = [{ who: "ai", text: t.coachHi }, ...chat];
     const CHIPS = langState === "bn" ? ["কত সেট করব?", "ওজন কমানোর প্ল্যান", "পেশি বাড়ানোর প্ল্যান"] : ["How many sets?", "Fat loss plan", "Muscle building plan"];
     return (
-      <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans">
-        <header className="border-b border-white/10 bg-[#0B0A08]/90 backdrop-blur sticky top-0 z-10">
+      <div className="min-h-screen bg-black/25 text-stone-100 font-sans">
+        <header className="border-b border-white/10 bg-black/45 backdrop-blur-xl sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between">
             <button onClick={() => setView("home")} className="text-sm text-stone-400 hover:text-stone-200">‹ {t.back}</button>
             <p className="font-display text-lg font-bold">✦ {t.aiCoach}</p>
@@ -1627,7 +1615,7 @@ export default function App() {
                 </div>
                 <div className="mt-3 space-y-3">
                   {plan.items.map((day, di) => (
-                    <div key={di} className="bg-[#0B0A08] border border-white/10 rounded-xl p-3">
+                    <div key={di} className="bg-black/40 border border-white/10 rounded-xl p-3">
                       <p className="text-xs font-bold text-amber-300 mb-2">
                         {t.dayW} {di + 1} · {(FOCUS[plan.goal] ?? FOCUS.muscle)[langState][di % (FOCUS[plan.goal] ?? FOCUS.muscle)[langState].length]}
                       </p>
@@ -1655,7 +1643,7 @@ export default function App() {
             <h3 className="text-[11px] uppercase tracking-wider text-amber-200/50 font-semibold">{t.chatT}</h3>
             <div className="mt-3 space-y-2 max-h-[400px] overflow-y-auto pr-1">
               {chatAll.map((m, i) => (
-                <div key={i} className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.who === "ai" ? "bg-[#0B0A08] border border-white/10 text-stone-200" : "ml-auto bg-amber-400/15 border border-amber-300/40 text-amber-100"}`}>
+                <div key={i} className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.who === "ai" ? "bg-black/40 border border-white/10 text-stone-200" : "ml-auto bg-amber-400/15 border border-amber-300/40 text-amber-100"}`}>
                   {m.text}
                 </div>
               ))}
@@ -1670,7 +1658,7 @@ export default function App() {
             </div>
             <form onSubmit={(e) => { e.preventDefault(); sendQ(chatIn); setChatIn(""); }} className="mt-3 flex gap-2">
               <input value={chatIn} onChange={(e) => setChatIn(e.target.value)} placeholder={t.askPh}
-                className="flex-1 bg-[#0B0A08] border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-400" />
+                className="flex-1 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-400" />
               <button type="submit" aria-label={t.chatT}
                 className="shrink-0 w-10 h-10 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-500 text-black font-bold flex items-center justify-center hover:from-amber-200 hover:to-yellow-400 transition-colors">→</button>
             </form>
@@ -1684,8 +1672,8 @@ export default function App() {
   /* ================= HOME ================= */
   if (view === "home") {
     return (
-      <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans">
-        <header className="border-b border-white/10 bg-[#0B0A08]/90 backdrop-blur sticky top-0 z-10">
+      <div className="min-h-screen bg-black/25 text-stone-100 font-sans">
+        <header className="border-b border-white/10 bg-black/45 backdrop-blur-xl sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between">
             <div>
               <button onClick={() => setView("landing")} className="text-left">
@@ -1747,7 +1735,7 @@ export default function App() {
     const clean = log.filter((l) => l.ok).length;
     const bad = log.length - clean;
     return (
-      <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans">
+      <div className="min-h-screen bg-black/25 text-stone-100 font-sans">
         <main className="max-w-2xl mx-auto px-5 py-10">
           <h1 className="font-display text-2xl font-bold mb-1">{t.summary}</h1>
           <p className="text-sm text-stone-400 mb-6">{fmt(ex)}</p>
@@ -1783,7 +1771,7 @@ export default function App() {
               className="flex-1 bg-[#14120E] border border-amber-300/30 py-3 rounded-xl text-stone-200 hover:border-amber-300/30/60 transition-colors">{t.back}</button>
           </div>
           <footer className="mt-6 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.7</p>
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.8</p>
           </footer>
         </main>
       </div>
@@ -1792,8 +1780,8 @@ export default function App() {
 
   /* ================= SESSION ================= */
   return (
-    <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans">
-      <header className="border-b border-white/10 sticky top-0 bg-[#0B0A08]/90 backdrop-blur z-10">
+    <div className="min-h-screen bg-black/25 text-stone-100 font-sans">
+      <header className="border-b border-white/10 sticky top-0 bg-black/45 backdrop-blur-xl z-10">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-3 flex items-center justify-between gap-2">
           <button onClick={() => { stopCamera(); setView("home"); }} className="text-sm text-stone-400 hover:text-stone-200">‹ {t.back}</button>
           <p className="text-sm font-semibold flex items-center gap-2 truncate">
@@ -1897,7 +1885,7 @@ export default function App() {
       </main>
       <p className="text-xs text-amber-200/50 text-center max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
       <footer className="pb-6 pt-3 text-center">
-        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.7</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.8</p>
       </footer>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
