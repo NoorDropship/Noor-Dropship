@@ -218,7 +218,8 @@ const EX_DEFS: [string, string, string, Template, number?, number?][] = [
 ];
 
 /* ============================================================
-   Figures — articulated human rigs on a light-yellow stage
+   Figures — articulated human rigs, per-exercise variety,
+   transparent (page provides the background)
    ============================================================ */
 const FIG_CSS = `
 .fc-body,.fc-torso,.fc-thigh,.fc-shin,.fc-uarm,.fc-farm,.fc-thighB,.fc-shinB,.fc-uarmB,.fc-farmB,.fc-shadow{transform-box:view-box}
@@ -257,6 +258,7 @@ const FIG_CSS = `
 @keyframes fcUarmJR{from{transform:rotate(0)}to{transform:rotate(-150deg)}}
 @keyframes fcThighJ{from{transform:rotate(0)}to{transform:rotate(13deg)}}
 @keyframes fcThighJR{from{transform:rotate(0)}to{transform:rotate(-13deg)}}
+.fxr g{animation-delay:var(--fcd,0s)!important}
 .fx-squat .fc-body{animation:fcDrop 1.9s ease-in-out infinite alternate}
 .fx-squat .fc-shadow{animation:fcShadowIn 1.9s ease-in-out infinite alternate}
 .fx-squat .fc-torso{animation:fcTorsoS 1.9s ease-in-out infinite alternate}
@@ -302,59 +304,115 @@ const FIG_CSS = `
 `;
 
 type FC = { shirt: string; pants: string; skin: string; skinD: string; pantsD: string; hair: string };
-const FIGC: Record<string, FC> = {
-  Squat: { shirt: "#0ea5e9", pants: "#2b3a55", skin: "#f2b48c", skinD: "#d3936c", pantsD: "#1f2b40", hair: "#2f2723" },
-  Lunge: { shirt: "#f43f5e", pants: "#232c3b", skin: "#c98d5f", skinD: "#a97046", pantsD: "#171e29", hair: "#171310" },
-  Hinge: { shirt: "#10b981", pants: "#2b3a55", skin: "#8d5a33", skinD: "#6f4526", pantsD: "#1f2b40", hair: "#171310" },
-  Push: { shirt: "#8b5cf6", pants: "#232c3b", skin: "#f2b48c", skinD: "#d3936c", pantsD: "#171e29", hair: "#2f2723" },
-  Press: { shirt: "#f59e0b", pants: "#2b3a55", skin: "#c98d5f", skinD: "#a97046", pantsD: "#1f2b40", hair: "#171310" },
-  Pull: { shirt: "#f97316", pants: "#232c3b", skin: "#8d5a33", skinD: "#6f4526", pantsD: "#171e29", hair: "#171310" },
-  Arms: { shirt: "#06b6d4", pants: "#2b3a55", skin: "#f2b48c", skinD: "#d3936c", pantsD: "#1f2b40", hair: "#2f2723" },
-  Core: { shirt: "#ec4899", pants: "#232c3b", skin: "#c98d5f", skinD: "#a97046", pantsD: "#171e29", hair: "#171310" },
-  Yoga: { shirt: "#22c55e", pants: "#2b3a55", skin: "#f2b48c", skinD: "#d3936c", pantsD: "#1f2b40", hair: "#4a3423" },
-  Cardio: { shirt: "#3b82f6", pants: "#2b3a55", skin: "#8d5a33", skinD: "#6f4526", pantsD: "#1f2b40", hair: "#171310" },
-};
+const PALS: FC[] = [
+  { shirt: "#0ea5e9", pants: "#2b3a55", skin: "#f2b48c", skinD: "#d3936c", pantsD: "#1f2b40", hair: "#2f2723" },
+  { shirt: "#f43f5e", pants: "#232c3b", skin: "#c98d5f", skinD: "#a97046", pantsD: "#171e29", hair: "#171310" },
+  { shirt: "#10b981", pants: "#334155", skin: "#8d5a33", skinD: "#6f4526", pantsD: "#1f2b40", hair: "#171310" },
+  { shirt: "#8b5cf6", pants: "#1e293b", skin: "#f2b48c", skinD: "#d3936c", pantsD: "#0f172a", hair: "#4a3423" },
+  { shirt: "#f59e0b", pants: "#2b3a55", skin: "#e8a878", skinD: "#c08357", pantsD: "#1f2b40", hair: "#2f2723" },
+  { shirt: "#f97316", pants: "#232c3b", skin: "#6b4423", skinD: "#54341c", pantsD: "#171e29", hair: "#0d0a08" },
+  { shirt: "#06b6d4", pants: "#334155", skin: "#f2b48c", skinD: "#d3936c", pantsD: "#1f2b40", hair: "#6b4423" },
+  { shirt: "#ec4899", pants: "#2b3a55", skin: "#c98d5f", skinD: "#a97046", pantsD: "#1f2b40", hair: "#171310" },
+  { shirt: "#22c55e", pants: "#1e293b", skin: "#e8a878", skinD: "#c08357", pantsD: "#0f172a", hair: "#4a3423" },
+  { shirt: "#6366f1", pants: "#232c3b", skin: "#8d5a33", skinD: "#6f4526", pantsD: "#171e29", hair: "#171310" },
+];
 
-function SideRig({ cat }: { cat: string }) {
-  const c = FIGC[cat] ?? FIGC.Squat;
+function SideRig({ c, v = 0, mir = false }: { c: FC; v?: number; mir?: boolean }) {
+  const armVar = v === 1 ? "rotate(40deg)" : v === 2 ? "rotate(-55deg)" : undefined;
+  const wrap = (t?: string) => (t ? { transform: t, transformOrigin: "57px 26px", transformBox: "view-box" } as React.CSSProperties : undefined);
   return (
     <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
-      <g className="fc-shadow" style={{ transformOrigin: "57px 97px" }}>
-        <ellipse cx="57" cy="98" rx="24" ry="3.2" fill="#8a6d1a" opacity="0.18" />
-      </g>
-      <g className="fc-body">
-        <g opacity="0.5">
-          <g className="fc-uarmB" style={{ transformOrigin: "57px 26px" }}>
-            <line x1="57" y1="26" x2="57" y2="40" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
-            <g className="fc-farmB" style={{ transformOrigin: "57px 40px" }}>
-              <line x1="57" y1="40" x2="57" y2="52" stroke={c.skinD} strokeWidth="5" strokeLinecap="round" />
+      <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
+        <g className="fc-shadow" style={{ transformOrigin: "57px 97px" }}>
+          <ellipse cx="57" cy="98" rx="24" ry="3.2" fill="#8a6d1a" opacity="0.18" />
+        </g>
+        <g className="fc-body">
+          <g opacity="0.5">
+            <g style={wrap(armVar)}>
+              <g className="fc-uarmB" style={{ transformOrigin: "57px 26px" }}>
+                <line x1="57" y1="26" x2="57" y2="40" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
+                <g className="fc-farmB" style={{ transformOrigin: "57px 40px" }}>
+                  <line x1="57" y1="40" x2="57" y2="52" stroke={c.skinD} strokeWidth="5" strokeLinecap="round" />
+                </g>
+              </g>
+            </g>
+            <g className="fc-thighB" style={{ transformOrigin: "55px 54px" }}>
+              <line x1="55" y1="54" x2="53" y2="74" stroke={c.pantsD} strokeWidth="9" strokeLinecap="round" />
+              <g className="fc-shinB" style={{ transformOrigin: "53px 74px" }}>
+                <line x1="53" y1="74" x2="53" y2="92" stroke={c.pantsD} strokeWidth="7" strokeLinecap="round" />
+                <line x1="53" y1="92" x2="61" y2="95" stroke={c.pantsD} strokeWidth="5" strokeLinecap="round" />
+              </g>
             </g>
           </g>
-          <g className="fc-thighB" style={{ transformOrigin: "55px 54px" }}>
-            <line x1="55" y1="54" x2="53" y2="74" stroke={c.pantsD} strokeWidth="9" strokeLinecap="round" />
-            <g className="fc-shinB" style={{ transformOrigin: "53px 74px" }}>
-              <line x1="53" y1="74" x2="53" y2="92" stroke={c.pantsD} strokeWidth="7" strokeLinecap="round" />
-              <line x1="53" y1="92" x2="61" y2="95" stroke={c.pantsD} strokeWidth="5" strokeLinecap="round" />
+          <g className="fc-torso" style={{ transformOrigin: "55px 54px" }}>
+            <line x1="55" y1="54" x2="57" y2="26" stroke={c.shirt} strokeWidth="13" strokeLinecap="round" />
+            <g style={wrap(armVar)}>
+              <g className="fc-uarm" style={{ transformOrigin: "57px 26px" }}>
+                <line x1="57" y1="26" x2="57" y2="40" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
+                <g className="fc-farm" style={{ transformOrigin: "57px 40px" }}>
+                  <line x1="57" y1="40" x2="57" y2="52" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />
+                </g>
+              </g>
+            </g>
+            <circle cx="61" cy="15.5" r="6.5" fill={c.skin} />
+            <path d="M 54.5 15.5 A 6.5 6.5 0 0 1 67.5 15.5 Z" fill={c.hair} />
+            <circle cx="54" cy="12.5" r="2.4" fill={c.hair} />
+          </g>
+          <g className="fc-thigh" style={{ transformOrigin: "55px 54px" }}>
+            <line x1="55" y1="54" x2="53" y2="74" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
+            <g className="fc-shin" style={{ transformOrigin: "53px 74px" }}>
+              <line x1="53" y1="74" x2="53" y2="92" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
+              <line x1="53" y1="92" x2="61" y2="95" stroke="#64748b" strokeWidth="4.5" strokeLinecap="round" />
             </g>
           </g>
         </g>
-        <g className="fc-torso" style={{ transformOrigin: "55px 54px" }}>
-          <line x1="55" y1="54" x2="57" y2="26" stroke={c.shirt} strokeWidth="13" strokeLinecap="round" />
-          <g className="fc-uarm" style={{ transformOrigin: "57px 26px" }}>
-            <line x1="57" y1="26" x2="57" y2="40" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
-            <g className="fc-farm" style={{ transformOrigin: "57px 40px" }}>
-              <line x1="57" y1="40" x2="57" y2="52" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
+function FrontRig({ c, v = 0, mir = false }: { c: FC; v?: number; mir?: boolean }) {
+  const armVar = v === 1 ? "rotate(70deg)" : undefined;
+  const armVarB = v === 1 ? "rotate(-70deg)" : undefined;
+  const thighVar = v === 2 ? "rotate(-18deg)" : undefined;
+  const thighVarB = v === 2 ? "rotate(18deg)" : undefined;
+  const wrap = (t?: string, ox = 0) => (t ? { transform: t, transformOrigin: `${ox}px 34px`, transformBox: "view-box" } as React.CSSProperties : undefined);
+  const wrapT = (t?: string, ox = 0) => (t ? { transform: t, transformOrigin: `${ox}px 56px`, transformBox: "view-box" } as React.CSSProperties : undefined);
+  return (
+    <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
+      <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
+        <g className="fc-shadow" style={{ transformOrigin: "60px 97px" }}>
+          <ellipse cx="60" cy="98" rx="26" ry="3.2" fill="#8a6d1a" opacity="0.18" />
+        </g>
+        <g className="fc-body">
+          <g style={wrap(armVarB, 68)}>
+            <g className="fc-uarmB" style={{ transformOrigin: "68px 34px" }}>
+              <line x1="68" y1="34" x2="73" y2="46" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
+              <line x1="73" y1="46" x2="76" y2="57" stroke={c.skinD} strokeWidth="5" strokeLinecap="round" />
             </g>
           </g>
-          <circle cx="61" cy="15.5" r="6.5" fill={c.skin} />
-          <path d="M 54.5 15.5 A 6.5 6.5 0 0 1 67.5 15.5 Z" fill={c.hair} />
-          <circle cx="54" cy="12.5" r="2.4" fill={c.hair} />
-        </g>
-        <g className="fc-thigh" style={{ transformOrigin: "55px 54px" }}>
-          <line x1="55" y1="54" x2="53" y2="74" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
-          <g className="fc-shin" style={{ transformOrigin: "53px 74px" }}>
-            <line x1="53" y1="74" x2="53" y2="92" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
-            <line x1="53" y1="92" x2="61" y2="95" stroke="#f1f5f9" strokeWidth="4.5" strokeLinecap="round" />
+          <g style={wrapT(thighVarB, 62)}>
+            <g className="fc-thighB" style={{ transformOrigin: "62px 56px" }}>
+              <line x1="62" y1="56" x2="68" y2="75" stroke={c.pantsD} strokeWidth="9" strokeLinecap="round" />
+              <line x1="68" y1="75" x2="69" y2="93" stroke={c.pantsD} strokeWidth="7" strokeLinecap="round" />
+              <line x1="69" y1="93" x2="76" y2="96" stroke={c.pantsD} strokeWidth="4.5" strokeLinecap="round" />
+            </g>
+          </g>
+          <line x1="60" y1="32" x2="60" y2="56" stroke={c.shirt} strokeWidth="14" strokeLinecap="round" />
+          <circle cx="60" cy="21.5" r="6.5" fill={c.skin} />
+          <path d="M 53.5 21.5 A 6.5 6.5 0 0 1 66.5 21.5 Z" fill={c.hair} />
+          <g style={wrap(armVar, 52)}>
+            <g className="fc-uarm" style={{ transformOrigin: "52px 34px" }}>
+              <line x1="52" y1="34" x2="47" y2="46" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
+              <line x1="47" y1="46" x2="44" y2="57" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />
+            </g>
+          </g>
+          <g style={wrapT(thighVar, 58)}>
+            <g className="fc-thigh" style={{ transformOrigin: "58px 56px" }}>
+              <line x1="58" y1="56" x2="52" y2="75" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
+              <line x1="52" y1="75" x2="51" y2="93" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
+              <line x1="51" y1="93" x2="58" y2="96" stroke="#64748b" strokeWidth="4.5" strokeLinecap="round" />
+            </g>
           </g>
         </g>
       </g>
@@ -362,111 +420,82 @@ function SideRig({ cat }: { cat: string }) {
   );
 }
 
-function FrontRig({ cat }: { cat: string }) {
-  const c = FIGC[cat] ?? FIGC.Cardio;
+function PushPose({ c, mir = false }: { c: FC; mir?: boolean }) {
   return (
     <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
-      <g className="fc-shadow" style={{ transformOrigin: "60px 97px" }}>
-        <ellipse cx="60" cy="98" rx="26" ry="3.2" fill="#8a6d1a" opacity="0.18" />
-      </g>
-      <g className="fc-body">
-        <g className="fc-uarmB" style={{ transformOrigin: "68px 34px" }}>
-          <line x1="68" y1="34" x2="73" y2="46" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
-          <line x1="73" y1="46" x2="76" y2="57" stroke={c.skinD} strokeWidth="5" strokeLinecap="round" />
+      <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
+        <g className="fc-shadow" style={{ transformOrigin: "65px 97px" }}>
+          <ellipse cx="65" cy="98" rx="30" ry="3.2" fill="#8a6d1a" opacity="0.18" />
         </g>
-        <g className="fc-thighB" style={{ transformOrigin: "62px 56px" }}>
-          <line x1="62" y1="56" x2="68" y2="75" stroke={c.pantsD} strokeWidth="9" strokeLinecap="round" />
-          <line x1="68" y1="75" x2="69" y2="93" stroke={c.pantsD} strokeWidth="7" strokeLinecap="round" />
-          <line x1="69" y1="93" x2="76" y2="96" stroke={c.pantsD} strokeWidth="4.5" strokeLinecap="round" />
-        </g>
-        <line x1="60" y1="32" x2="60" y2="56" stroke={c.shirt} strokeWidth="14" strokeLinecap="round" />
-        <circle cx="60" cy="21.5" r="6.5" fill={c.skin} />
-        <path d="M 53.5 21.5 A 6.5 6.5 0 0 1 66.5 21.5 Z" fill={c.hair} />
-        <g className="fc-uarm" style={{ transformOrigin: "52px 34px" }}>
-          <line x1="52" y1="34" x2="47" y2="46" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
-          <line x1="47" y1="46" x2="44" y2="57" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />
-        </g>
-        <g className="fc-thigh" style={{ transformOrigin: "58px 56px" }}>
-          <line x1="58" y1="56" x2="52" y2="75" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
-          <line x1="52" y1="75" x2="51" y2="93" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
-          <line x1="51" y1="93" x2="58" y2="96" stroke="#f1f5f9" strokeWidth="4.5" strokeLinecap="round" />
+        <g className="fc-body">
+          <line x1="43" y1="67" x2="43" y2="82" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
+          <line x1="43" y1="82" x2="48" y2="95" stroke={c.skinD} strokeWidth="5" strokeLinecap="round" />
+          <line x1="43" y1="67" x2="74" y2="71" stroke={c.shirt} strokeWidth="12" strokeLinecap="round" />
+          <line x1="74" y1="71" x2="87" y2="77" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
+          <line x1="87" y1="77" x2="98" y2="85" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
+          <line x1="98" y1="85" x2="105" y2="88" stroke="#64748b" strokeWidth="4.5" strokeLinecap="round" />
+          <circle cx="32" cy="61" r="6.5" fill={c.skinD} />
+          <path d="M 25.5 61 A 6.5 6.5 0 0 1 38.5 61 Z" fill={c.hair} />
+          <circle cx="34" cy="59" r="6.5" fill={c.skin} />
+          <path d="M 27.5 59 A 6.5 6.5 0 0 1 40.5 59 Z" fill={c.hair} />
+          <circle cx="28" cy="56" r="2.4" fill={c.hair} />
+          <line x1="45" y1="67" x2="45" y2="82" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
+          <line x1="45" y1="82" x2="50" y2="95" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />
         </g>
       </g>
     </svg>
   );
 }
 
-function PushPose({ cat }: { cat: string }) {
-  const c = FIGC[cat] ?? FIGC.Push;
+function CorePose({ c, v = 0, mir = false }: { c: FC; v?: number; mir?: boolean }) {
   return (
     <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
-      <g className="fc-shadow" style={{ transformOrigin: "65px 97px" }}>
-        <ellipse cx="65" cy="98" rx="30" ry="3.2" fill="#8a6d1a" opacity="0.18" />
-      </g>
-      <g className="fc-body">
-        <line x1="43" y1="67" x2="43" y2="82" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
-        <line x1="43" y1="82" x2="48" y2="95" stroke={c.skinD} strokeWidth="5" strokeLinecap="round" />
-        <line x1="43" y1="67" x2="74" y2="71" stroke={c.shirt} strokeWidth="12" strokeLinecap="round" />
-        <line x1="74" y1="71" x2="87" y2="77" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
-        <line x1="87" y1="77" x2="98" y2="85" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
-        <line x1="98" y1="85" x2="105" y2="88" stroke="#f1f5f9" strokeWidth="4.5" strokeLinecap="round" />
-        <circle cx="32" cy="61" r="6.5" fill={c.skinD} />
-        <path d="M 25.5 61 A 6.5 6.5 0 0 1 38.5 61 Z" fill={c.hair} />
-        <circle cx="34" cy="59" r="6.5" fill={c.skin} />
-        <path d="M 27.5 59 A 6.5 6.5 0 0 1 40.5 59 Z" fill={c.hair} />
-        <circle cx="28" cy="56" r="2.4" fill={c.hair} />
-        <line x1="45" y1="67" x2="45" y2="82" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
-        <line x1="45" y1="82" x2="50" y2="95" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />
+      <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
+        <g className="fc-shadow" style={{ transformOrigin: "65px 97px" }}>
+          <ellipse cx="65" cy="98" rx="30" ry="3.2" fill="#8a6d1a" opacity="0.18" />
+        </g>
+        <g className="fc-body">
+          <line x1="42" y1="69" x2="42" y2="86" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
+          <line x1="42" y1="86" x2="58" y2="90" stroke={c.skinD} strokeWidth="5" strokeLinecap="round" />
+          <line x1="42" y1="69" x2="74" y2="72" stroke={c.shirt} strokeWidth="12" strokeLinecap="round" />
+          <line x1="74" y1="72" x2="87" y2="78" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
+          <line x1="87" y1="78" x2="98" y2="86" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
+          <line x1="98" y1="86" x2="105" y2="89" stroke="#64748b" strokeWidth="4.5" strokeLinecap="round" />
+          <circle cx="30" cy="63" r="6" fill={c.skinD} />
+          <path d="M 24 63 A 6 6 0 0 1 36 63 Z" fill={c.hair} />
+          <circle cx="32" cy="61" r="6" fill={c.skin} />
+          <path d="M 26 61 A 6 6 0 0 1 38 61 Z" fill={c.hair} />
+          <circle cx="26" cy="58" r="2.2" fill={c.hair} />
+          <line x1="44" y1="69" x2="44" y2="86" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
+          <line x1="44" y1="86" x2="60" y2="90" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />
+          {v === 1 && <line x1="76" y1="70" x2="88" y2="61" stroke={c.pants} strokeWidth="8" strokeLinecap="round" />}
+          {v === 2 && <line x1="42" y1="69" x2="30" y2="62" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />}
+        </g>
       </g>
     </svg>
   );
 }
 
-function CorePose({ cat }: { cat: string }) {
-  const c = FIGC[cat] ?? FIGC.Core;
+function YogaPose({ c, mir = false }: { c: FC; mir?: boolean }) {
   return (
     <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
-      <g className="fc-shadow" style={{ transformOrigin: "65px 97px" }}>
-        <ellipse cx="65" cy="98" rx="30" ry="3.2" fill="#8a6d1a" opacity="0.18" />
-      </g>
-      <g className="fc-body">
-        <line x1="42" y1="69" x2="42" y2="86" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
-        <line x1="42" y1="86" x2="58" y2="90" stroke={c.skinD} strokeWidth="5" strokeLinecap="round" />
-        <line x1="42" y1="69" x2="74" y2="72" stroke={c.shirt} strokeWidth="12" strokeLinecap="round" />
-        <line x1="74" y1="72" x2="87" y2="78" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
-        <line x1="87" y1="78" x2="98" y2="86" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
-        <line x1="98" y1="86" x2="105" y2="89" stroke="#f1f5f9" strokeWidth="4.5" strokeLinecap="round" />
-        <circle cx="30" cy="63" r="6" fill={c.skinD} />
-        <path d="M 24 63 A 6 6 0 0 1 36 63 Z" fill={c.hair} />
-        <circle cx="32" cy="61" r="6" fill={c.skin} />
-        <path d="M 26 61 A 6 6 0 0 1 38 61 Z" fill={c.hair} />
-        <circle cx="26" cy="58" r="2.2" fill={c.hair} />
-        <line x1="44" y1="69" x2="44" y2="86" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
-        <line x1="44" y1="86" x2="60" y2="90" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />
-      </g>
-    </svg>
-  );
-}
-
-function YogaPose({ cat }: { cat: string }) {
-  const c = FIGC[cat] ?? FIGC.Yoga;
-  return (
-    <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
-      <g className="fc-shadow" style={{ transformOrigin: "62px 97px" }}>
-        <ellipse cx="62" cy="98" rx="30" ry="3.2" fill="#8a6d1a" opacity="0.18" />
-      </g>
-      <g className="fc-body">
-        <line x1="46" y1="70" x2="36" y2="94" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
-        <line x1="46" y1="70" x2="68" y2="46" stroke={c.shirt} strokeWidth="12" strokeLinecap="round" />
-        <line x1="68" y1="46" x2="80" y2="64" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
-        <line x1="80" y1="64" x2="93" y2="86" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
-        <line x1="93" y1="86" x2="99" y2="90" stroke="#f1f5f9" strokeWidth="4.5" strokeLinecap="round" />
-        <circle cx="45" cy="79" r="5.5" fill={c.skinD} />
-        <path d="M 39.5 79 A 5.5 5.5 0 0 1 50.5 79 Z" fill={c.hair} />
-        <line x1="49" y1="71" x2="39" y2="95" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
-        <circle cx="47" cy="80" r="5.5" fill={c.skin} />
-        <path d="M 41.5 80 A 5.5 5.5 0 0 1 52.5 80 Z" fill={c.hair} />
-        <circle cx="41.5" cy="77.5" r="2.2" fill={c.hair} />
+      <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
+        <g className="fc-shadow" style={{ transformOrigin: "62px 97px" }}>
+          <ellipse cx="62" cy="98" rx="30" ry="3.2" fill="#8a6d1a" opacity="0.18" />
+        </g>
+        <g className="fc-body">
+          <line x1="46" y1="70" x2="36" y2="94" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
+          <line x1="46" y1="70" x2="68" y2="46" stroke={c.shirt} strokeWidth="12" strokeLinecap="round" />
+          <line x1="68" y1="46" x2="80" y2="64" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
+          <line x1="80" y1="64" x2="93" y2="86" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
+          <line x1="93" y1="86" x2="99" y2="90" stroke="#64748b" strokeWidth="4.5" strokeLinecap="round" />
+          <circle cx="45" cy="79" r="5.5" fill={c.skinD} />
+          <path d="M 39.5 79 A 5.5 5.5 0 0 1 50.5 79 Z" fill={c.hair} />
+          <line x1="49" y1="71" x2="39" y2="95" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
+          <circle cx="47" cy="80" r="5.5" fill={c.skin} />
+          <path d="M 41.5 80 A 5.5 5.5 0 0 1 52.5 80 Z" fill={c.hair} />
+          <circle cx="41.5" cy="77.5" r="2.2" fill={c.hair} />
+        </g>
       </g>
     </svg>
   );
@@ -477,22 +506,25 @@ const FXK: Record<string, string> = {
   Pull: "fx-pull", Arms: "fx-arms", Core: "fx-core", Yoga: "fx-yoga", Cardio: "fx-cardio",
 };
 
-const STAGE = { background: "radial-gradient(130% 115% at 50% 0%, #FFFEF2 0%, #FFF6C6 55%, #F7E38C 100%)" };
-
-function FigBody({ cat }: { cat: string }) {
-  if (cat === "Cardio") return <FrontRig cat={cat} />;
-  if (cat === "Push") return <PushPose cat={cat} />;
-  if (cat === "Core") return <CorePose cat={cat} />;
-  if (cat === "Yoga") return <YogaPose cat={cat} />;
-  return <SideRig cat={cat} />;
+function FigBody({ cat, id }: { cat: string; id: number }) {
+  const c = PALS[id % PALS.length];
+  const v = id % 3;
+  const mir = id % 2 === 1;
+  if (cat === "Cardio") return <FrontRig c={c} v={v} mir={mir} />;
+  if (cat === "Push") return <PushPose c={c} mir={mir} />;
+  if (cat === "Core") return <CorePose c={c} v={v} mir={mir} />;
+  if (cat === "Yoga") return <YogaPose c={c} mir={mir} />;
+  return <SideRig c={c} v={v} mir={mir} />;
 }
 
-function ExFig({ cat, cls = "", big = false }: { cat: string; cls?: string; big?: boolean }) {
+function ExFig({ ex, cls = "", big = false }: { ex: Exercise; cls?: string; big?: boolean }) {
   return (
-    <div className={`${FXK[cat] ?? "fx-squat"} relative w-full ${big ? "h-44" : "h-24"} flex items-end justify-center overflow-hidden ${cls}`} style={STAGE}>
-      <div className="absolute inset-0" style={{ background: "radial-gradient(62% 58% at 50% 64%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 72%)" }} />
+    <div
+      className={`${FXK[ex.cat] ?? "fx-squat"} fxr relative w-full ${big ? "h-44" : "h-24"} flex items-end justify-center overflow-hidden ${cls}`}
+      style={{ "--fcd": `${(-(ex.id * 0.53) % 2.1).toFixed(2)}s` } as React.CSSProperties}
+    >
       <div className={`relative ${big ? "scale-125 origin-bottom" : ""} pb-1`}>
-        <FigBody cat={cat} />
+        <FigBody cat={ex.cat} id={ex.id} />
       </div>
     </div>
   );
@@ -556,45 +588,45 @@ function ExDetail({ ex, t, lang, onClose, onStart }: {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto bg-slate-900 border border-slate-700/60 sm:rounded-3xl rounded-t-3xl shadow-2xl shadow-black/50">
+      <div className="relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto bg-white border border-amber-200 sm:rounded-3xl rounded-t-3xl shadow-2xl shadow-black/50">
         <button onClick={onClose} aria-label={t.close}
-          className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-slate-950/60 border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 flex items-center justify-center transition-colors">
+          className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/70 border border-amber-300 text-slate-700 hover:text-white hover:border-amber-400 flex items-center justify-center transition-colors">
           <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-        <ExFig cat={ex.cat} big />
+        <ExFig ex={ex} big />
         <div className="p-5">
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="text-[11px] px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-300 font-medium">{lang === "bn" ? CATS_BN[ex.cat] : ex.cat}</span>
-            <span className="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">{t.level}: {lvlName}</span>
-            <span className="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
+            <span className="text-[11px] px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-600 font-medium">{lang === "bn" ? CATS_BN[ex.cat] : ex.cat}</span>
+            <span className="text-[11px] px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-slate-700">{t.level}: {lvlName}</span>
+            <span className="text-[11px] px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-slate-700">
               {ex.tpl.hold ? `${t.hold}: 30` : `${t.repTarget}: 10`}
             </span>
           </div>
           <h2 className="text-xl font-bold leading-snug">{lang === "bn" ? ex.nameBn : ex.name}</h2>
-          <p className="mt-1 text-xs font-medium text-amber-400">{t.tip}: {lang === "bn" ? ex.tpl.cue.bn : ex.tpl.cue.en}</p>
+          <p className="mt-1 text-xs font-medium text-amber-600">{t.tip}: {lang === "bn" ? ex.tpl.cue.bn : ex.tpl.cue.en}</p>
 
-          <h3 className="mt-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">{t.about}</h3>
-          <p className="mt-1.5 text-sm text-slate-300 leading-relaxed">{lang === "bn" ? info.d.bn : info.d.en}</p>
+          <h3 className="mt-5 text-[11px] uppercase tracking-wider text-amber-700/80 font-semibold">{t.about}</h3>
+          <p className="mt-1.5 text-sm text-slate-700 leading-relaxed">{lang === "bn" ? info.d.bn : info.d.en}</p>
 
-          <h3 className="mt-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">{t.muscles}</h3>
+          <h3 className="mt-5 text-[11px] uppercase tracking-wider text-amber-700/80 font-semibold">{t.muscles}</h3>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {muscles.map((m, i) => (
-              <span key={m + i} className="text-xs px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200">{m}</span>
+              <span key={m + i} className="text-xs px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-slate-800">{m}</span>
             ))}
           </div>
 
-          <h3 className="mt-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">{t.howTo}</h3>
+          <h3 className="mt-5 text-[11px] uppercase tracking-wider text-amber-700/80 font-semibold">{t.howTo}</h3>
           <ol className="mt-2 space-y-2">
             {steps.map((s, i) => (
-              <li key={i} className="flex gap-2.5 text-sm text-slate-300 leading-relaxed">
-                <span className="shrink-0 w-5 h-5 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-300 text-[11px] font-bold flex items-center justify-center mt-0.5">{i + 1}</span>
+              <li key={i} className="flex gap-2.5 text-sm text-slate-700 leading-relaxed">
+                <span className="shrink-0 w-5 h-5 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-600 text-[11px] font-bold flex items-center justify-center mt-0.5">{i + 1}</span>
                 {s}
               </li>
             ))}
           </ol>
 
           <button onClick={() => onStart(ex)}
-            className="mt-6 w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-3 rounded-xl transition-colors">
+            className="mt-6 w-full bg-sky-500 hover:bg-sky-400 text-white font-bold py-3 rounded-xl transition-colors">
             {t.startSet} →
           </button>
         </div>
@@ -802,45 +834,45 @@ export default function App() {
   const tip = useMemo(() => ADJ[(ex?.id ?? 0) % ADJ.length], [ex]);
 
   const fmt = (e: Exercise) => (langState === "bn" ? e.nameBn : e.name);
-  const toneCls = fb.tone === "good" ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/40" : fb.tone === "warn" ? "text-amber-400 bg-amber-500/10 border-amber-500/40" : "text-rose-400 bg-rose-500/10 border-rose-500/40";
+  const toneCls = fb.tone === "good" ? "text-emerald-600 bg-emerald-500/10 border-emerald-500/40" : fb.tone === "warn" ? "text-amber-600 bg-amber-500/10 border-amber-500/40" : "text-rose-600 bg-rose-500/10 border-rose-500/40";
 
   const LangBtn = ({ cls = "" }: { cls?: string }) => (
     <button onClick={() => setLangState(langState === "en" ? "bn" : "en")}
-      className={`text-sm px-3 py-1.5 rounded-full border border-slate-700 bg-slate-900 hover:border-sky-500 transition-colors ${cls}`}>{t.lang}</button>
+      className={`text-sm px-3 py-1.5 rounded-full border border-amber-300 bg-white hover:border-sky-500 transition-colors ${cls}`}>{t.lang}</button>
   );
 
   /* ================= LANDING ================= */
   if (view === "landing") {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-hidden">
+      <div className="min-h-screen bg-[#FFF8DC] text-slate-900 font-sans relative overflow-hidden">
         <style>{FIG_CSS}</style>
-        <div className="absolute -top-32 -right-32 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-40 -left-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/3 left-1/2 w-80 h-80 bg-amber-300/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-32 -right-32 w-96 h-96 bg-sky-400/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-40 -left-24 w-96 h-96 bg-rose-300/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/3 left-1/2 w-80 h-80 bg-amber-300/40 rounded-full blur-3xl pointer-events-none" />
         <header className="relative max-w-5xl mx-auto px-4 py-5 flex items-center justify-between">
-          <span className="text-lg font-bold">Form<span className="text-sky-400">Coach</span></span>
+          <span className="text-lg font-bold">Form<span className="text-sky-600">Coach</span></span>
           <LangBtn />
         </header>
         <main className="relative max-w-5xl mx-auto px-4 pb-16">
           <section className="text-center pt-10 pb-14">
-            <span className="inline-block text-xs bg-sky-500/10 border border-sky-500/40 text-sky-300 rounded-full px-3 py-1 mb-6">{t.noSignup}</span>
+            <span className="inline-block text-xs bg-sky-400/20 border border-sky-500/40 text-sky-600 rounded-full px-3 py-1 mb-6">{t.noSignup}</span>
             <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight max-w-2xl mx-auto">
-              {langState === "en" ? <>Your phone is now a<br /><span className="text-sky-400">personal form coach</span></> : <>আপনার ফোন এখন<br /><span className="text-sky-400">ব্যক্তিগত ফর্ম কোচ</span></>}
+              {langState === "en" ? <>Your phone is now a<br /><span className="text-sky-600">personal form coach</span></> : <>আপনার ফোন এখন<br /><span className="text-sky-600">ব্যক্তিগত ফর্ম কোচ</span></>}
             </h1>
-            <p className="text-slate-400 mt-5 max-w-xl mx-auto text-sm md:text-base leading-relaxed">{t.heroSub}</p>
+            <p className="text-slate-500 mt-5 max-w-xl mx-auto text-sm md:text-base leading-relaxed">{t.heroSub}</p>
             <button onClick={() => setView("home")}
-              className="mt-8 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-base px-10 py-3.5 rounded-2xl shadow-lg shadow-sky-500/25 transition-all hover:scale-[1.02]">
+              className="mt-8 bg-sky-500 hover:bg-sky-400 text-white font-bold text-base px-10 py-3.5 rounded-2xl shadow-lg shadow-sky-500/25 transition-all hover:scale-[1.02]">
               {t.cta} →
             </button>
           </section>
           <section className="grid md:grid-cols-3 gap-4">
-            {[[t.feat1T, t.feat1S, "M13 2L3 14h7l-1 8 10-12h-7l1-8z", "text-amber-400"],
-              [t.feat2T, t.feat2S, "M4 6h16M4 12h16M4 18h10", "text-sky-400"],
-              [t.feat3T, t.feat3S, "M5 8l-3 3 3 3M9 11h.01M13 11h.01M19 5a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h14z", "text-emerald-400"]].map(([ti, su, d, c]) => (
-              <div key={ti} className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5">
+            {[[t.feat1T, t.feat1S, "M13 2L3 14h7l-1 8 10-12h-7l1-8z", "text-amber-600"],
+              [t.feat2T, t.feat2S, "M4 6h16M4 12h16M4 18h10", "text-sky-600"],
+              [t.feat3T, t.feat3S, "M5 8l-3 3 3 3M9 11h.01M13 11h.01M19 5a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h14z", "text-emerald-600"]].map(([ti, su, d, c]) => (
+              <div key={ti} className="bg-white/70 border border-amber-200 rounded-2xl p-5">
                 <svg viewBox="0 0 24 24" className={`w-6 h-6 mb-3 ${c}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
                 <p className="font-semibold text-sm mb-1">{ti}</p>
-                <p className="text-xs text-slate-400 leading-relaxed">{su}</p>
+                <p className="text-xs text-slate-500 leading-relaxed">{su}</p>
               </div>
             ))}
           </section>
@@ -848,14 +880,14 @@ export default function App() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {["Squat", "Push", "Cardio", "Yoga"].map((c) => (
                 <button key={c} onClick={() => { setCat(c); setView("home"); }}
-                  className="bg-slate-900/60 border border-slate-800 hover:border-sky-500/60 rounded-2xl overflow-hidden transition-all hover:-translate-y-0.5">
-                  <ExFig cat={c} />
-                  <p className="text-xs text-slate-500 py-2 border-t border-slate-800">{langState === "bn" ? CATS_BN[c] : c}</p>
+                  className="bg-white/70 border border-amber-200 hover:border-sky-500/60 rounded-2xl overflow-hidden transition-all hover:-translate-y-0.5">
+                  <ExFig ex={EXERCISES.find((e) => e.cat === c)!} />
+                  <p className="text-xs text-amber-700/80 py-2 border-t border-amber-200">{langState === "bn" ? CATS_BN[c] : c}</p>
                 </button>
               ))}
             </div>
           </section>
-          <p className="text-xs text-slate-600 text-center mt-12">{t.disclaimer}</p>
+          <p className="text-xs text-amber-700/80 text-center mt-12">{t.disclaimer}</p>
         </main>
         {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
       </div>
@@ -865,13 +897,13 @@ export default function App() {
   /* ================= HOME ================= */
   if (view === "home") {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 font-sans">
+      <div className="min-h-screen bg-[#FFF8DC] text-slate-900 font-sans">
         <style>{FIG_CSS}</style>
-        <header className="border-b border-slate-800 bg-slate-950/90 backdrop-blur sticky top-0 z-10">
+        <header className="border-b border-amber-200 bg-[#FFF8DC]/90 backdrop-blur sticky top-0 z-10">
           <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
             <div>
-              <h1 className="text-xl font-bold">Form<span className="text-sky-400">Coach</span></h1>
-              <p className="text-xs text-slate-500">{t.tagline}</p>
+              <h1 className="text-xl font-bold">Form<span className="text-sky-600">Coach</span></h1>
+              <p className="text-xs text-amber-700/80">{t.tagline}</p>
             </div>
             <LangBtn />
           </div>
@@ -879,39 +911,39 @@ export default function App() {
         <main className="max-w-4xl mx-auto px-4 py-6">
           <div className="flex gap-2 mb-4">
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPh}
-              className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-sky-500" />
+              className="w-full bg-white border border-amber-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-sky-500" />
           </div>
           <div className="flex flex-wrap gap-2 mb-6">
             {CATS.map((c) => (
               <button key={c} onClick={() => setCat(c)}
-                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${cat === c ? "bg-sky-500/15 border-sky-500 text-sky-300" : "bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600"}`}>
+                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${cat === c ? "bg-sky-500/15 border-sky-500 text-sky-600" : "bg-white border-amber-200 text-slate-500 hover:border-amber-400"}`}>
                 {langState === "bn" ? CATS_BN[c] : c}
               </button>
             ))}
           </div>
           <div className="flex items-center justify-between mb-3">
-            <p className="text-xs text-slate-500">{t.chooseEx} · {filtered.length}</p>
-            <p className="text-xs text-slate-600">{t.tapHint}</p>
+            <p className="text-xs text-amber-700/80">{t.chooseEx} · {filtered.length}</p>
+            <p className="text-xs text-amber-700/80">{t.tapHint}</p>
           </div>
-          {filtered.length === 0 && <p className="text-sm text-slate-500">{t.noEx}</p>}
+          {filtered.length === 0 && <p className="text-sm text-amber-700/80">{t.noEx}</p>}
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {filtered.map((e) => (
               <button key={e.id} onClick={() => setDetail(e)}
-                className="text-left bg-slate-900 border border-slate-800 hover:border-sky-500 rounded-2xl overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-sky-500/5 group">
-                <ExFig cat={e.cat} />
-                <div className="px-4 py-3 border-t border-slate-800 flex items-start justify-between gap-2">
+                className="text-left bg-white border border-amber-200 hover:border-sky-500 rounded-2xl overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-sky-500/5 group">
+                <ExFig ex={e} />
+                <div className="px-4 py-3 border-t border-amber-200 flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-semibold group-hover:text-sky-300 transition-colors">{fmt(e)}</p>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-sm font-semibold group-hover:text-sky-600 transition-colors">{fmt(e)}</p>
+                    <p className="text-xs text-amber-700/80 mt-0.5">
                       {langState === "bn" ? CATS_BN[e.cat] : e.cat} · {e.tpl.hold ? `${t.hold}: 30` : `${t.repTarget}: 10`}
                     </p>
                   </div>
-                  <svg viewBox="0 0 24 24" className="w-4 h-4 mt-0.5 text-slate-600 group-hover:text-sky-400 transition-colors shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 mt-0.5 text-amber-700/80 group-hover:text-sky-600 transition-colors shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
                 </div>
               </button>
             ))}
           </div>
-          <p className="text-xs text-slate-600 mt-8 text-center">{t.disclaimer}</p>
+          <p className="text-xs text-amber-700/80 mt-8 text-center">{t.disclaimer}</p>
         </main>
         {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
       </div>
@@ -923,41 +955,41 @@ export default function App() {
     const clean = log.filter((l) => l.ok).length;
     const bad = log.length - clean;
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 font-sans">
+      <div className="min-h-screen bg-[#FFF8DC] text-slate-900 font-sans">
         <style>{FIG_CSS}</style>
         <main className="max-w-lg mx-auto px-4 py-10">
           <h1 className="text-2xl font-bold mb-1">{t.summary}</h1>
-          <p className="text-sm text-slate-400 mb-6">{fmt(ex)}</p>
+          <p className="text-sm text-slate-500 mb-6">{fmt(ex)}</p>
           <div className="grid grid-cols-3 gap-2 mb-4">
             {[[ex.tpl.hold ? `${secs}s` : `${reps}`, t.reps], [`${score}`, t.formScore], [ex.tpl.hold ? "—" : `${clean}`, t.clean]].map(([v, l]) => (
-              <div key={l} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center">
-                <p className="text-2xl font-bold text-sky-400">{v}</p>
-                <p className="text-xs text-slate-500 mt-1">{l}</p>
+              <div key={l} className="bg-white border border-amber-200 rounded-2xl p-4 text-center">
+                <p className="text-2xl font-bold text-sky-600">{v}</p>
+                <p className="text-xs text-amber-700/80 mt-1">{l}</p>
               </div>
             ))}
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-4">
-            <p className="text-xs uppercase tracking-wide text-slate-500 mb-2">{t.repLog} · {bad > 0 ? `${t.faulty}: ${bad}` : "100%"}</p>
-            {log.length === 0 ? <p className="text-sm text-slate-500">{t.noReps}</p> : (
+          <div className="bg-white border border-amber-200 rounded-2xl p-4 mb-4">
+            <p className="text-xs uppercase tracking-wide text-amber-700/80 mb-2">{t.repLog} · {bad > 0 ? `${t.faulty}: ${bad}` : "100%"}</p>
+            {log.length === 0 ? <p className="text-sm text-amber-700/80">{t.noReps}</p> : (
               <ul className="space-y-1.5">
                 {log.map((l) => (
                   <li key={l.n} className="flex gap-2 text-sm">
-                    <span className={`font-bold tabular-nums ${l.ok ? "text-emerald-400" : "text-rose-400"}`}>#{l.n}</span>
-                    <span className={l.ok ? "text-slate-400" : "text-slate-300"}>{l.note}</span>
+                    <span className={`font-bold tabular-nums ${l.ok ? "text-emerald-600" : "text-rose-600"}`}>#{l.n}</span>
+                    <span className={l.ok ? "text-slate-500" : "text-slate-700"}>{l.note}</span>
                   </li>
                 ))}
               </ul>
             )}
           </div>
-          <div className="bg-sky-500/10 border border-sky-500/30 rounded-2xl p-4 mb-6">
-            <p className="text-xs uppercase tracking-wide text-sky-400 mb-1">{t.tip}</p>
-            <p className="text-sm text-slate-200">{langState === "bn" ? tip.bn : tip.en}</p>
+          <div className="bg-sky-400/20 border border-sky-500/30 rounded-2xl p-4 mb-6">
+            <p className="text-xs uppercase tracking-wide text-sky-600 mb-1">{t.tip}</p>
+            <p className="text-sm text-slate-800">{langState === "bn" ? tip.bn : tip.en}</p>
           </div>
           <div className="flex gap-2">
             <button onClick={() => { setView("session"); resetSession(); }}
-              className="flex-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-3 rounded-xl transition-colors">{t.reset}</button>
+              className="flex-1 bg-sky-500 hover:bg-sky-400 text-white font-bold py-3 rounded-xl transition-colors">{t.reset}</button>
             <button onClick={() => setView("home")}
-              className="flex-1 bg-slate-900 border border-slate-700 py-3 rounded-xl text-slate-200 hover:border-slate-500 transition-colors">{t.back}</button>
+              className="flex-1 bg-white border border-amber-300 py-3 rounded-xl text-slate-800 hover:border-amber-400 transition-colors">{t.back}</button>
           </div>
         </main>
       </div>
@@ -966,16 +998,16 @@ export default function App() {
 
   /* ================= SESSION ================= */
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans">
+    <div className="min-h-screen bg-[#FFF8DC] text-slate-900 font-sans">
       <style>{FIG_CSS}</style>
-      <header className="border-b border-slate-800 sticky top-0 bg-slate-950/90 backdrop-blur z-10">
+      <header className="border-b border-amber-200 sticky top-0 bg-[#FFF8DC]/90 backdrop-blur z-10">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-          <button onClick={() => { stopCamera(); setView("home"); }} className="text-sm text-slate-400 hover:text-slate-200">‹ {t.back}</button>
+          <button onClick={() => { stopCamera(); setView("home"); }} className="text-sm text-slate-500 hover:text-slate-800">‹ {t.back}</button>
           <p className="text-sm font-semibold flex items-center gap-2 truncate">
             {ex ? fmt(ex) : ""}
             {ex && (
               <button onClick={() => setDetail(ex)} title={t.details}
-                className="w-6 h-6 shrink-0 rounded-full border border-slate-700 text-slate-400 hover:text-sky-300 hover:border-sky-500 text-xs font-bold flex items-center justify-center transition-colors">i</button>
+                className="w-6 h-6 shrink-0 rounded-full border border-amber-300 text-slate-500 hover:text-sky-600 hover:border-sky-500 text-xs font-bold flex items-center justify-center transition-colors">i</button>
             )}
           </p>
           <LangBtn cls="text-xs" />
@@ -983,21 +1015,21 @@ export default function App() {
       </header>
       <main className="max-w-5xl mx-auto px-4 py-5 grid md:grid-cols-5 gap-4">
         <div className="md:col-span-3">
-          <div className="relative bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden aspect-[4/3]">
+          <div className="relative bg-white border border-amber-200 rounded-2xl overflow-hidden aspect-[4/3]">
             <video ref={videoRef} playsInline muted className={`absolute inset-0 w-full h-full object-cover ${status === "live" ? "" : "opacity-0"}`} style={{ transform: "scaleX(-1)" }} />
             <canvas ref={canvasRef} className={`absolute inset-0 w-full h-full ${status === "live" ? "" : "hidden"}`} style={{ transform: "scaleX(-1)" }} />
             {status !== "live" && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-                {ex && <div className="w-44 rounded-2xl overflow-hidden border border-slate-800 shadow-lg shadow-amber-500/5"><ExFig cat={ex.cat} /></div>}
-                <p className="text-sm text-slate-400 max-w-xs">{status === "loading" ? t.modelLoad : status === "sim" ? t.modelFail : t.camHint}</p>
+                {ex && <div className="w-44 rounded-2xl overflow-hidden border border-amber-200 shadow-lg shadow-amber-500/5"><ExFig ex={ex} /></div>}
+                <p className="text-sm text-slate-500 max-w-xs">{status === "loading" ? t.modelLoad : status === "sim" ? t.modelFail : t.camHint}</p>
                 {(status === "idle" || status === "error") && (
-                  <button onClick={startCamera} className="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl text-sm transition-colors">{t.startCam}</button>
+                  <button onClick={startCamera} className="bg-sky-500 hover:bg-sky-400 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition-colors">{t.startCam}</button>
                 )}
                 {status === "loading" && <div className="w-6 h-6 border-2 border-sky-400 border-t-transparent rounded-full animate-spin" />}
               </div>
             )}
             {status === "live" && (
-              <span className="absolute top-3 left-3 flex items-center gap-1.5 text-xs bg-slate-950/70 border border-slate-700 rounded-full px-2.5 py-1">
+              <span className="absolute top-3 left-3 flex items-center gap-1.5 text-xs bg-slate-950/70 border border-slate-600 rounded-full px-2.5 py-1">
                 <span className={`w-2 h-2 rounded-full ${running ? "bg-emerald-400 animate-pulse" : "bg-slate-500"}`} />
                 {running ? t.tracking : t.standby}
               </span>
@@ -1006,7 +1038,7 @@ export default function App() {
               <span className={`absolute top-3 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl border font-bold text-sm ${toneCls}`}>{fb.text}</span>
             )}
             {status === "live" && (
-              <span className="absolute bottom-3 right-3 text-xs bg-slate-950/70 border border-slate-700 rounded-lg px-2.5 py-1 tabular-nums">
+              <span className="absolute bottom-3 right-3 text-xs bg-slate-950/70 border border-slate-600 rounded-lg px-2.5 py-1 tabular-nums">
                 {ex?.tpl.hold ? `${t.hold}: ${secs}` : `${angle}°`}
               </span>
             )}
@@ -1014,25 +1046,25 @@ export default function App() {
           <div className="flex gap-2 mt-3">
             {(status === "live" || status === "sim") && (
               <button onClick={() => setRunning((r) => !r)}
-                className={`flex-1 py-3 rounded-xl font-bold text-sm transition-colors ${running ? "bg-amber-500/15 text-amber-300 border border-amber-500/50" : "bg-sky-500 hover:bg-sky-400 text-slate-950"}`}>
+                className={`flex-1 py-3 rounded-xl font-bold text-sm transition-colors ${running ? "bg-amber-500/15 text-amber-700 border border-amber-500/50" : "bg-sky-500 hover:bg-sky-400 text-white"}`}>
                 {running ? t.pause : t.start}
               </button>
             )}
             {(status === "live" || status === "sim") && (
-              <button onClick={finish} className="flex-1 py-3 rounded-xl font-bold text-sm bg-slate-900 border border-slate-700 text-slate-200 hover:border-slate-500 transition-colors">{t.finish}</button>
+              <button onClick={finish} className="flex-1 py-3 rounded-xl font-bold text-sm bg-white border border-amber-300 text-slate-800 hover:border-amber-400 transition-colors">{t.finish}</button>
             )}
           </div>
         </div>
         <div className="md:col-span-2 space-y-3">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <div className="flex justify-between text-xs text-slate-500 uppercase tracking-wide mb-1">
+          <div className="bg-white border border-amber-200 rounded-2xl p-4">
+            <div className="flex justify-between text-xs text-amber-700/80 uppercase tracking-wide mb-1">
               <span>{ex?.tpl.hold ? t.time : t.reps}</span><span>{t.formScore}</span>
             </div>
             <div className="flex items-end justify-between">
-              <span className="text-4xl font-bold tabular-nums">{ex?.tpl.hold ? secs : reps}<span className="text-base text-slate-500">/{ex?.tpl.hold ? 30 : target}</span></span>
-              <span className={`text-4xl font-bold tabular-nums ${score >= 80 ? "text-emerald-400" : score >= 50 ? "text-amber-400" : "text-rose-400"}`}>{score}</span>
+              <span className="text-4xl font-bold tabular-nums">{ex?.tpl.hold ? secs : reps}<span className="text-base text-amber-700/80">/{ex?.tpl.hold ? 30 : target}</span></span>
+              <span className={`text-4xl font-bold tabular-nums ${score >= 80 ? "text-emerald-600" : score >= 50 ? "text-amber-600" : "text-rose-600"}`}>{score}</span>
             </div>
-            <div className="mt-3 h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div className="mt-3 h-2 rounded-full bg-amber-100 overflow-hidden">
               <div className={`h-full transition-all duration-300 ${score >= 80 ? "bg-emerald-400" : score >= 50 ? "bg-amber-400" : "bg-rose-400"}`} style={{ width: `${score}%` }} />
             </div>
           </div>
@@ -1040,14 +1072,14 @@ export default function App() {
             <p className="text-xs uppercase tracking-wide opacity-70 mb-1">{t.feedback}</p>
             <p className="text-sm font-semibold">{fb.text}</p>
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-            <p className="text-xs uppercase tracking-wide text-slate-500 mb-2">{t.repLog}</p>
-            {log.length === 0 ? <p className="text-sm text-slate-500">{t.noReps}</p> : (
+          <div className="bg-white border border-amber-200 rounded-2xl p-4">
+            <p className="text-xs uppercase tracking-wide text-amber-700/80 mb-2">{t.repLog}</p>
+            {log.length === 0 ? <p className="text-sm text-amber-700/80">{t.noReps}</p> : (
               <ul className="space-y-1.5 max-h-48 overflow-auto">
                 {log.map((l) => (
                   <li key={l.n} className="flex gap-2 text-sm">
-                    <span className={`font-bold tabular-nums ${l.ok ? "text-emerald-400" : "text-rose-400"}`}>#{l.n}</span>
-                    <span className={l.ok ? "text-slate-400" : "text-slate-300"}>{l.note}</span>
+                    <span className={`font-bold tabular-nums ${l.ok ? "text-emerald-600" : "text-rose-600"}`}>#{l.n}</span>
+                    <span className={l.ok ? "text-slate-500" : "text-slate-700"}>{l.note}</span>
                   </li>
                 ))}
               </ul>
@@ -1055,7 +1087,7 @@ export default function App() {
           </div>
         </div>
       </main>
-      <p className="text-xs text-slate-600 text-center pb-6 max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
+      <p className="text-xs text-amber-700/80 text-center pb-6 max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
   );
