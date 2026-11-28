@@ -1229,9 +1229,20 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
   );
 }
 
-interface Exercise { id: number; name: string; nameBn: string; cat: string; tpl: Template; down: number; up: number; }
+interface Exercise { id: number; name: string; nameBn: string; cat: string; tpl: Template; down: number; up: number; lvl: 1 | 2 | 3; }
+const LVL_OVR: Record<number, 1 | 2 | 3> = {
+  6: 2, 10: 3, 13: 2, 14: 2, 15: 3, 16: 2, 17: 2,
+  22: 2, 24: 2, 25: 3, 26: 2, 28: 2, 29: 2, 30: 2, 31: 3,
+  34: 3, 35: 1, 36: 3, 37: 3, 38: 1, 43: 2,
+  45: 1, 47: 3, 48: 1, 49: 3, 50: 3, 51: 3, 53: 3, 54: 3,
+  61: 3, 63: 3, 65: 3,
+  69: 3, 70: 1, 71: 1, 73: 3,
+  81: 2, 85: 3, 88: 3, 91: 2,
+  99: 2,
+  107: 2, 110: 2, 111: 2,
+};
 const EXERCISES: Exercise[] = EX_DEFS.map(([name, nameBn, cat, tpl, d, u], i) => ({
-  id: i, name, nameBn, cat, tpl, down: d ?? tpl.down, up: u ?? tpl.up,
+  id: i, name, nameBn, cat, tpl, down: d ?? tpl.down, up: u ?? tpl.up, lvl: LVL_OVR[i] ?? tpl.info.lvl,
 }));
 const CATS = ["All", "Squat", "Lunge", "Hinge", "Push", "Press", "Pull", "Arms", "Core", "Yoga", "Cardio"];
 const CATS_BN: Record<string, string> = { All: "সব", Squat: "স্কোয়াট", Lunge: "লাঞ্জ", Hinge: "হিঞ্জ", Push: "পুশ", Press: "প্রেস", Pull: "পুল", Arms: "হাত", Core: "কোর", Yoga: "যোগ", Cardio: "কার্ডিও" };
@@ -1270,7 +1281,7 @@ function genPlan(goal: string, days: number, lvl: number): Plan {
     const dayItems: PlanItem[] = [];
     for (let k = 0; k < per; k++) {
       const c = pool[(d * 2 + k) % pool.length];
-      const opts = EXERCISES.filter((e) => e.cat === c && e.tpl.info.lvl <= maxLvl);
+      const opts = EXERCISES.filter((e) => e.cat === c && e.lvl <= maxLvl);
       if (!opts.length) continue;
       let idx = (d * 3 + k * 2) % opts.length;
       let tries = 0;
@@ -1356,7 +1367,7 @@ function ExDetail({ ex, t, lang, onClose, onStart }: {
   ex: Exercise; t: (typeof STR)["en"]; lang: "en" | "bn"; onClose: () => void; onStart: (e: Exercise) => void;
 }) {
   const info = ex.tpl.info;
-  const lvlName = info.lvl === 1 ? t.lvl1 : info.lvl === 2 ? t.lvl2 : t.lvl3;
+  const lvlName = ex.lvl === 1 ? t.lvl1 : ex.lvl === 2 ? t.lvl2 : t.lvl3;
   const steps = lang === "bn" ? info.s.bn : info.s.en;
   const muscles = lang === "bn" ? info.mb : info.m;
   useEffect(() => {
@@ -1934,7 +1945,7 @@ function App() {
               className="flex-1 bg-[#14120E] border border-amber-300/30 py-3 rounded-xl text-stone-200 hover:border-amber-300/30/60 transition-colors">{t.back}</button>
           </div>
           <footer className="mt-6 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.1</p>
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.2</p>
           </footer>
         </main>
       </div>
@@ -2048,7 +2059,7 @@ function App() {
       </main>
       <p className="text-xs text-amber-200/50 text-center max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
       <footer className="pb-6 pt-3 text-center">
-        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.1</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.2</p>
       </footer>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
