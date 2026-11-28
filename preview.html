@@ -792,6 +792,16 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
           j[el] = ik(A, j[ha], l1, l2, j[el]);
         }
       }
+      if (Math.abs(j.che[1] - j.pel[1]) > 16.8) {
+        for (const sd of ["L", "R"] as const) {
+          const sh = j[`sh${sd}`], el = j[`el${sd}`], ha = j[`ha${sd}`];
+          if (sh[1] - ha[1] > 18 && sh[1] - el[1] > 8 && Math.abs(el[0] - sh[0]) < 4 && Math.abs(ha[0] - sh[0]) < 5) {
+            const dz = 2.6;
+            j[`el${sd}`] = v3(el[0], el[1], el[2] + dz);
+            j[`ha${sd}`] = v3(ha[0], ha[1], ha[2] + dz);
+          }
+        }
+      }
       const yaw = yawRef.current;
       cs = Math.cos(yaw); sn = Math.sin(yaw);
       shift = 0;
@@ -800,11 +810,11 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       for (const k of keys) { P[k] = PS(j[k]); sumX += P[k][0]; }
       shift = 60 - sumX / keys.length;
       for (const k of keys) P[k][0] += shift;
-      const bone = (a: string, b: string, w: number, ck: ColKey, ek: string, zk?: string) => {
+      const bone = (a: string, b: string, w: number, ck: ColKey, ek: string, zk?: string, dk = 0) => {
         const A = P[a], B = P[b]; if (!A || !B) return;
         const s = (A[2] + B[2]) / 2, zn = (A[3] + B[3]) / 2;
         const M = PS(mix3(j[a], j[b], 0.5));
-        const col = isHot(zk) ? hotShade(zn) : colOf(ck, zn);
+        const col = isHot(zk) ? hotShade(zn) : shadeRgb(cols[ck], 0.12 * (1 - zn * 0.85) + dk);
         set(`${ek}1`, "x1", A[0].toFixed(1)); set(`${ek}1`, "y1", A[1].toFixed(1));
         set(`${ek}1`, "x2", M[0].toFixed(1)); set(`${ek}1`, "y2", M[1].toFixed(1));
         set(`${ek}1`, "stroke-width", (w * bulk * s).toFixed(2));
@@ -913,8 +923,8 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       bone("knL", "anL", 6.6, "pants", "t_kaL", "shins");
       bone("hiR", "knR", 8.6, "pants", "t_hkR", "legs");
       bone("knR", "anR", 6.6, "pants", "t_kaR", "shins");
-      bone("shL", "elL", 5.8, "shirt", "t_seL", "arms");
-      bone("elL", "haL", 4.8, "skin", "t_ehL", "farms");
+      bone("shL", "elL", 5.8, "shirt", "t_seL", "arms", 0.09);
+      bone("elL", "haL", 4.8, "skin", "t_ehL", "farms", 0.04);
       bone("shR", "elR", 5.8, "shirt", "t_seR", "arms");
       bone("elR", "haR", 4.8, "skin", "t_ehR", "farms");
       const H = P.hed;
@@ -1225,7 +1235,7 @@ function ExDetail({ ex, t, lang, onClose, onStart }: {
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <div className="relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto bg-[#14120E] border border-white/10 sm:rounded-3xl rounded-t-3xl shadow-2xl shadow-black/50">
         <button onClick={onClose} aria-label={t.close}
-          className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-[#14120E]/[0.04] border border-amber-300/30 text-stone-300 hover:text-white hover:border-amber-300/30/60 flex items-center justify-center transition-colors">
+          className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/[0.05] border border-amber-300/30 text-stone-300 hover:text-white hover:border-amber-300/30/60 flex items-center justify-center transition-colors">
           <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
         <ExFig ex={ex} big orbit anim />
@@ -1559,7 +1569,7 @@ function App() {
             {[[t.feat1T, t.feat1S, "M13 2L3 14h7l-1 8 10-12h-7l1-8z", "text-amber-400"],
               [t.feat2T, t.feat2S, "M4 6h16M4 12h16M4 18h10", "text-amber-300"],
               [t.feat3T, t.feat3S, "M5 8l-3 3 3 3M9 11h.01M13 11h.01M19 5a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h14z", "text-emerald-400"]].map(([ti, su, d, c]) => (
-              <div key={ti} className="bg-[#14120E]/[0.04] border border-white/10 rounded-2xl p-5">
+              <div key={ti} className="bg-white/[0.05] border border-white/10 rounded-2xl p-5">
                 <svg viewBox="0 0 24 24" className={`w-6 h-6 mb-3 ${c}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
                 <p className="font-semibold text-sm mb-1">{ti}</p>
                 <p className="text-xs text-stone-400 leading-relaxed">{su}</p>
@@ -1570,7 +1580,7 @@ function App() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {["Squat", "Push", "Cardio", "Yoga"].map((c) => (
                 <button key={c} onClick={() => { setCat(c); setView("home"); }}
-                  className="bg-[#14120E]/[0.04] border border-white/10 hover:border-amber-300/60 rounded-2xl overflow-hidden transition-all hover:-translate-y-0.5">
+                  className="bg-white/[0.05] border border-white/10 hover:border-amber-300/60 rounded-2xl overflow-hidden transition-all hover:-translate-y-0.5">
                   <ExFig ex={EXERCISES.find((e) => e.cat === c)!} />
                   <p className="text-xs text-amber-200/50 py-2 border-t border-white/10">{langState === "bn" ? CATS_BN[c] : c}</p>
                 </button>
@@ -1790,7 +1800,7 @@ function App() {
               className="flex-1 bg-[#14120E] border border-amber-300/30 py-3 rounded-xl text-stone-200 hover:border-amber-300/30/60 transition-colors">{t.back}</button>
           </div>
           <footer className="mt-6 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.8</p>
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.9</p>
           </footer>
         </main>
       </div>
@@ -1904,7 +1914,7 @@ function App() {
       </main>
       <p className="text-xs text-amber-200/50 text-center max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
       <footer className="pb-6 pt-3 text-center">
-        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.8</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.9</p>
       </footer>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
