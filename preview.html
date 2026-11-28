@@ -821,21 +821,21 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         tp(che, -3.2, 1.0, -3.4), tp(che, 0, 1.6, -4.4), tp(che, 3.2, 1.0, -3.4),
         tp(mid, -4.4, -1.4, 2.4), tp(mid, 4.4, -1.4, 2.4),
         tp(mid, -4.4, -1.4, -3.2), tp(mid, 4.4, -1.4, -3.2),
-        tp(pel, -5.6, -1.2, 2.4), tp(pel, 5.6, -1.2, 2.4),
-        tp(pel, -5.6, -1.2, -2.8), tp(pel, 5.6, -1.2, -2.8),
-        tp(pel, 0, -1.4, 3.0), tp(pel, 0, -1.4, -3.0),
+        tp(pel, -5.8, -2.4, 1.8), tp(pel, 5.8, -2.4, 1.8),
+        tp(pel, -5.8, -2.4, -2.2), tp(pel, 5.8, -2.4, -2.2),
+        tp(pel, 0, -2.8, 2.6), tp(pel, 0, -2.8, -2.4),
       ].map(PS);
       const torS = (P.pel[2] + P.che[2]) / 2, torZn = (P.pel[3] + P.che[3]) / 2;
       set("tor", "d", path(hull2(torPts.map((q) => [q[0], q[1]] as [number, number]))));
       set("tor", "stroke-width", (0.9 * torS).toFixed(2));
       set("tor", "fill", isHot("torso") ? `url(#hotg${uid})` : `url(#tg${uid})`);
       const hipPts = [
-        tp(pel, -5.6, 1.4, 2.4), tp(pel, 5.6, 1.4, 2.4),
-        tp(pel, -5.6, 1.4, -2.8), tp(pel, 5.6, 1.4, -2.8),
-        tp(pel, -3.0, 1.6, 3.0), tp(pel, 3.0, 1.6, 3.0),
-        tp(pel, 0, 1.8, 3.2), tp(pel, 0, 1.4, -3.0),
-        tp(pel, -4.0, -3.0, -1.6), tp(pel, 4.0, -3.0, -1.6),
-        tp(pel, 0, -3.2, 2.8), tp(pel, 0, -3.2, -2.2),
+        tp(pel, -6.2, 0.6, 1.8), tp(pel, 6.2, 0.6, 1.8),
+        tp(pel, -6.2, 0.6, -2.0), tp(pel, 6.2, 0.6, -2.0),
+        tp(pel, -5.0, 0.8, 2.8), tp(pel, 5.0, 0.8, 2.8),
+        tp(pel, 0, 0.9, 3.0), tp(pel, 0, 0.6, -2.6),
+        tp(pel, -4.4, -2.2, -2.6), tp(pel, 4.4, -2.2, -2.6),
+        tp(pel, 0, -2.4, 2.2), tp(pel, 0, -2.4, -2.8),
       ].map(PS);
       set("hip", "d", path(hull2(hipPts.map((q) => [q[0], q[1]] as [number, number]))));
       set("hip", "fill", isHot("hips") ? hotShade(torZn) : colOf("pants", torZn));
@@ -1008,8 +1008,8 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       <ellipse ref={ref("shd")} cx="60" cy="106.5" rx="16" ry="3.2" fill="#000" opacity="0.28" filter={`url(#bl3d${uid})`} />
       <g ref={backG} />
       <g>
-        <path ref={ref("tor")} fill={`url(#tg${uid})`} stroke="#57534e" strokeLinejoin="round" />
         <path ref={ref("hip")} fill={pal.pants} stroke="#57534e" strokeLinejoin="round" />
+        <path ref={ref("tor")} fill={`url(#tg${uid})`} stroke="#57534e" strokeLinejoin="round" />
         <line ref={ref("t_cn1")} strokeLinecap="round" /><line ref={ref("t_cn2")} strokeLinecap="round" />
         <line ref={ref("t_csL1")} strokeLinecap="round" /><line ref={ref("t_csL2")} strokeLinecap="round" />
         <line ref={ref("t_csR1")} strokeLinecap="round" /><line ref={ref("t_csR2")} strokeLinecap="round" />
