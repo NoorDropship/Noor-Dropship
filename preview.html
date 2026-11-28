@@ -47,6 +47,7 @@ const STR = {
     feat2T: "100+ exercises", feat2S: "Squats to yoga poses, each with its own detection rules.",
     feat3T: "Bangla + English", feat3S: "Full interface and spoken cues in both languages.",
     noSignup: "No signup · Runs in your browser",
+    drag360: "Drag to orbit · full 360°",
     details: "Details", about: "About this exercise", howTo: "How to do it", muscles: "Muscles worked",
     level: "Level", close: "Close", startSet: "Start set", tapHint: "Tap any exercise to see how it's done",
     lvl1: "Beginner", lvl2: "Intermediate", lvl3: "Advanced",
@@ -75,6 +76,7 @@ const STR = {
     feat2T: "১০০+ ব্যায়াম", feat2S: "স্কোয়াট থেকে যোগ — প্রতিটির নিজস্ব ডিটেকশন নিয়ম।",
     feat3T: "বাংলা + English", feat3S: "পুরো ইন্টারফেস ও কণ্ঠস্বর দুই ভাষাতেই।",
     noSignup: "সাইনআপ লাগবে না · ব্রাউজারেই চলে",
+    drag360: "ঘুরিয়ে দেখুন · সম্পূর্ণ ৩৬০°",
     details: "বিস্তারিত", about: "এই ব্যায়াম সম্পর্কে", howTo: "কীভাবে করবেন", muscles: "যেসব পেশি কাজ করে",
     level: "লেভেল", close: "বন্ধ", startSet: "সেট শুরু করুন", tapHint: "বিস্তারিত দেখতে যেকোনো ব্যায়ামে চাপ দিন",
     lvl1: "সহজ", lvl2: "মাঝারি", lvl3: "কঠিন",
@@ -237,8 +239,8 @@ const EX_DEFS: [string, string, string, Template, number?, number?][] = [
 ];
 
 /* ============================================================
-   Figures — gradient-shaded 3D-look human rigs; every template
-   performs its own exercise motion, per-exercise variety
+   Figures — true-3D articulated human rig; orbiting camera (360°),
+   per-template motion generators, depth-shaded rendering
    ============================================================ */
 function shade(hex: string, k = 0.28): string {
   const n = parseInt(hex.slice(1), 16);
@@ -251,174 +253,354 @@ function tint(hex: string, k = 0.35): string {
   return `#${((f((n >> 16) & 255) << 16) | (f((n >> 8) & 255) << 8) | f(n & 255)).toString(16).padStart(6, "0")}`;
 }
 
-const FIG_CSS = `
-.fc-body,.fc-body2,.fc-torso,.fc-thigh,.fc-shin,.fc-uarm,.fc-farm,.fc-thighB,.fc-shinB,.fc-uarmB,.fc-farmB,.fc-shadow,.fc-foot{transform-box:view-box}
-@keyframes fcDrop{from{transform:translateY(0)}to{transform:translateY(8px)}}
-@keyframes fcDrop2{from{transform:translateY(0)}to{transform:translateY(5px)}}
-@keyframes fcHop{from{transform:translateY(0)}to{transform:translateY(-4px)}}
-@keyframes fcBreath{from{transform:translateY(0)}to{transform:translateY(2.5px)}}
-@keyframes fcSway{from{transform:rotate(0deg)}to{transform:rotate(2.5deg)}}
-@keyframes fcShadowIn{from{transform:scaleX(1)}to{transform:scaleX(.84)}}
-@keyframes fcShadowIn2{from{transform:scaleX(1)}to{transform:scaleX(.92)}}
-@keyframes fcShadowOut{from{transform:scaleX(1)}to{transform:scaleX(.96)}}
-@keyframes fcTorsoS1{from{transform:rotate(0)}to{transform:rotate(34deg)}}
-@keyframes fcThighS1{from{transform:rotate(0)}to{transform:rotate(-78deg)}}
-@keyframes fcShinS1{from{transform:rotate(0)}to{transform:rotate(84deg)}}
-@keyframes fcUarmS1{from{transform:rotate(0)}to{transform:rotate(-55deg)}}
-@keyframes fcFarmS1{from{transform:rotate(0)}to{transform:rotate(-25deg)}}
-@keyframes fcTorsoS2{from{transform:rotate(0)}to{transform:rotate(20deg)}}
-@keyframes fcThighS2{from{transform:rotate(0)}to{transform:rotate(-52deg)}}
-@keyframes fcShinS2{from{transform:rotate(0)}to{transform:rotate(58deg)}}
-@keyframes fcUarmS2{from{transform:rotate(0)}to{transform:rotate(-35deg)}}
-@keyframes fcTorsoS3{from{transform:rotate(0)}to{transform:rotate(10deg)}}
-@keyframes fcThighS3{from{transform:rotate(0)}to{transform:rotate(-26deg)}}
-@keyframes fcShinS3{from{transform:rotate(0)}to{transform:rotate(30deg)}}
-@keyframes fcUarmS3{from{transform:rotate(0)}to{transform:rotate(-18deg)}}
-@keyframes fcTorsoL1{from{transform:rotate(0)}to{transform:rotate(8deg)}}
-@keyframes fcThighL1{from{transform:rotate(0)}to{transform:rotate(-56deg)}}
-@keyframes fcShinL1{from{transform:rotate(0)}to{transform:rotate(62deg)}}
-@keyframes fcThighLB1{from{transform:rotate(0)}to{transform:rotate(26deg)}}
-@keyframes fcShinLB1{from{transform:rotate(0)}to{transform:rotate(24deg)}}
-@keyframes fcUarmL1{from{transform:rotate(0)}to{transform:rotate(-30deg)}}
-@keyframes fcFarmL1{from{transform:rotate(0)}to{transform:rotate(-24deg)}}
-@keyframes fcTorsoL2{from{transform:rotate(0)}to{transform:rotate(12deg)}}
-@keyframes fcThighL2{from{transform:rotate(0)}to{transform:rotate(-40deg)}}
-@keyframes fcShinL2{from{transform:rotate(0)}to{transform:rotate(44deg)}}
-@keyframes fcThighLB2{from{transform:rotate(0)}to{transform:rotate(58deg)}}
-@keyframes fcShinLB2{from{transform:rotate(0)}to{transform:rotate(60deg)}}
-@keyframes fcTorsoH1{from{transform:rotate(0)}to{transform:rotate(56deg)}}
-@keyframes fcUarmH1{from{transform:rotate(0)}to{transform:rotate(-56deg)}}
-@keyframes fcFarmH1{from{transform:rotate(0)}to{transform:rotate(-6deg)}}
-@keyframes fcTorsoH2{from{transform:rotate(0)}to{transform:rotate(38deg)}}
-@keyframes fcThighH2{from{transform:rotate(0)}to{transform:rotate(-14deg)}}
-@keyframes fcShinH2{from{transform:rotate(0)}to{transform:rotate(16deg)}}
-@keyframes fcUarmH2{from{transform:rotate(0)}to{transform:rotate(-38deg)}}
-@keyframes fcBodyP{from{transform:rotate(0) translateY(0)}to{transform:rotate(-5deg) translateY(2px)}}
-@keyframes fcUarmP{from{transform:rotate(0)}to{transform:rotate(14deg)}}
-@keyframes fcFarmP{from{transform:rotate(0)}to{transform:rotate(-18deg)}}
-@keyframes fcUarmPr{from{transform:rotate(0)}to{transform:rotate(-158deg)}}
-@keyframes fcFarmPr{from{transform:rotate(0)}to{transform:rotate(-14deg)}}
-@keyframes fcTorsoR{from{transform:rotate(0)}to{transform:rotate(45deg)}}
-@keyframes fcThighR{from{transform:rotate(0)}to{transform:rotate(-8deg)}}
-@keyframes fcShinR{from{transform:rotate(0)}to{transform:rotate(10deg)}}
-@keyframes fcUarmR{from{transform:rotate(0)}to{transform:rotate(-28deg)}}
-@keyframes fcFarmR{from{transform:rotate(0)}to{transform:rotate(-68deg)}}
-@keyframes fcUarmLa{from{transform:rotate(0)}to{transform:rotate(-88deg)}}
-@keyframes fcFarmLa{from{transform:rotate(0)}to{transform:rotate(-4deg)}}
-@keyframes fcUarmC{from{transform:rotate(0)}to{transform:rotate(-6deg)}}
-@keyframes fcFarmC{from{transform:rotate(0)}to{transform:rotate(-122deg)}}
-@keyframes fcTorsoBr{from{transform:rotate(0)}to{transform:rotate(-11deg)}}
-@keyframes fcThighBr{from{transform:rotate(0)}to{transform:rotate(-16deg)}}
-@keyframes fcThighC{from{transform:rotate(0)}to{transform:rotate(-38deg)}}
-@keyframes fcShinC{from{transform:rotate(0)}to{transform:rotate(30deg)}}
-@keyframes fcCalf{from{transform:translateY(0)}to{transform:translateY(-3px)}}
-@keyframes fcFootC{from{transform:rotate(0)}to{transform:rotate(-26deg)}}
-@keyframes fcUarmJ{from{transform:rotate(0)}to{transform:rotate(148deg)}}
-@keyframes fcUarmJR{from{transform:rotate(0)}to{transform:rotate(-148deg)}}
-@keyframes fcThighJ{from{transform:rotate(0)}to{transform:rotate(13deg)}}
-@keyframes fcThighJR{from{transform:rotate(0)}to{transform:rotate(-13deg)}}
-@keyframes fcUarmK{from{transform:rotate(0)}to{transform:rotate(55deg)}}
-@keyframes fcUarmKR{from{transform:rotate(0)}to{transform:rotate(-55deg)}}
-@keyframes fcThighK{from{transform:rotate(0)}to{transform:rotate(-46deg)}}
-@keyframes fcThighKR{from{transform:rotate(0)}to{transform:rotate(-8deg)}}
-.fxr g{animation-delay:var(--fcd,0s)!important}
-.fx-squat1 .fc-body{animation:fcDrop 2s ease-in-out infinite alternate}
-.fx-squat1 .fc-shadow{animation:fcShadowIn 2s ease-in-out infinite alternate}
-.fx-squat1 .fc-torso{animation:fcTorsoS1 2s ease-in-out infinite alternate}
-.fx-squat1 .fc-thigh,.fx-squat1 .fc-thighB{animation:fcThighS1 2s ease-in-out infinite alternate}
-.fx-squat1 .fc-shin,.fx-squat1 .fc-shinB{animation:fcShinS1 2s ease-in-out infinite alternate}
-.fx-squat1 .fc-uarm,.fx-squat1 .fc-uarmB{animation:fcUarmS1 2s ease-in-out infinite alternate}
-.fx-squat1 .fc-farm,.fx-squat1 .fc-farmB{animation:fcFarmS1 2s ease-in-out infinite alternate}
-.fx-squat2 .fc-body{animation:fcDrop2 1.7s ease-in-out infinite alternate}
-.fx-squat2 .fc-shadow{animation:fcShadowIn2 1.7s ease-in-out infinite alternate}
-.fx-squat2 .fc-torso{animation:fcTorsoS2 1.7s ease-in-out infinite alternate}
-.fx-squat2 .fc-thigh,.fx-squat2 .fc-thighB{animation:fcThighS2 1.7s ease-in-out infinite alternate}
-.fx-squat2 .fc-shin,.fx-squat2 .fc-shinB{animation:fcShinS2 1.7s ease-in-out infinite alternate}
-.fx-squat2 .fc-uarm,.fx-squat2 .fc-uarmB{animation:fcUarmS2 1.7s ease-in-out infinite alternate}
-.fx-squat3 .fc-body{animation:fcDrop2 1.2s ease-in-out infinite alternate}
-.fx-squat3 .fc-shadow{animation:fcShadowIn2 1.2s ease-in-out infinite alternate}
-.fx-squat3 .fc-torso{animation:fcTorsoS3 1.2s ease-in-out infinite alternate}
-.fx-squat3 .fc-thigh,.fx-squat3 .fc-thighB{animation:fcThighS3 1.2s ease-in-out infinite alternate}
-.fx-squat3 .fc-shin,.fx-squat3 .fc-shinB{animation:fcShinS3 1.2s ease-in-out infinite alternate}
-.fx-squat3 .fc-uarm,.fx-squat3 .fc-uarmB{animation:fcUarmS3 1.2s ease-in-out infinite alternate}
-.fx-lunge1 .fc-body{animation:fcDrop 2.1s ease-in-out infinite alternate}
-.fx-lunge1 .fc-shadow{animation:fcShadowIn 2.1s ease-in-out infinite alternate}
-.fx-lunge1 .fc-torso{animation:fcTorsoL1 2.1s ease-in-out infinite alternate}
-.fx-lunge1 .fc-thigh{animation:fcThighL1 2.1s ease-in-out infinite alternate}
-.fx-lunge1 .fc-shin{animation:fcShinL1 2.1s ease-in-out infinite alternate}
-.fx-lunge1 .fc-thighB{animation:fcThighLB1 2.1s ease-in-out infinite alternate}
-.fx-lunge1 .fc-shinB{animation:fcShinLB1 2.1s ease-in-out infinite alternate}
-.fx-lunge1 .fc-uarm,.fx-lunge1 .fc-uarmB{animation:fcUarmL1 2.1s ease-in-out infinite alternate}
-.fx-lunge1 .fc-farm,.fx-lunge1 .fc-farmB{animation:fcFarmL1 2.1s ease-in-out infinite alternate}
-.fx-lunge2 .fc-body{animation:fcDrop2 1.9s ease-in-out infinite alternate}
-.fx-lunge2 .fc-shadow{animation:fcShadowIn2 1.9s ease-in-out infinite alternate}
-.fx-lunge2 .fc-torso{animation:fcTorsoL2 1.9s ease-in-out infinite alternate}
-.fx-lunge2 .fc-thigh{animation:fcThighL2 1.9s ease-in-out infinite alternate}
-.fx-lunge2 .fc-shin{animation:fcShinL2 1.9s ease-in-out infinite alternate}
-.fx-lunge2 .fc-thighB{animation:fcThighLB2 1.9s ease-in-out infinite alternate}
-.fx-lunge2 .fc-shinB{animation:fcShinLB2 1.9s ease-in-out infinite alternate}
-.fx-lunge2 .fc-uarm,.fx-lunge2 .fc-uarmB{animation:fcUarmL1 1.9s ease-in-out infinite alternate}
-.fx-hinge1 .fc-torso{animation:fcTorsoH1 2.3s ease-in-out infinite alternate}
-.fx-hinge1 .fc-thigh,.fx-hinge1 .fc-thighB{animation:fcThighR 2.3s ease-in-out infinite alternate}
-.fx-hinge1 .fc-shin,.fx-hinge1 .fc-shinB{animation:fcShinR 2.3s ease-in-out infinite alternate}
-.fx-hinge1 .fc-uarm,.fx-hinge1 .fc-uarmB{animation:fcUarmH1 2.3s ease-in-out infinite alternate}
-.fx-hinge1 .fc-farm,.fx-hinge1 .fc-farmB{animation:fcFarmH1 2.3s ease-in-out infinite alternate}
-.fx-hinge2 .fc-torso{animation:fcTorsoH2 2.1s ease-in-out infinite alternate}
-.fx-hinge2 .fc-thigh,.fx-hinge2 .fc-thighB{animation:fcThighH2 2.1s ease-in-out infinite alternate}
-.fx-hinge2 .fc-shin,.fx-hinge2 .fc-shinB{animation:fcShinH2 2.1s ease-in-out infinite alternate}
-.fx-hinge2 .fc-uarm,.fx-hinge2 .fc-uarmB{animation:fcUarmH2 2.1s ease-in-out infinite alternate}
-.fx-pushup .fc-body2{animation:fcBodyP 1.7s ease-in-out infinite alternate;transform-origin:96px 86px}
-.fx-pushup .fc-shadow{animation:fcShadowIn2 1.7s ease-in-out infinite alternate}
-.fx-pushup .fc-uarm{animation:fcUarmP 1.7s ease-in-out infinite alternate}
-.fx-pushup .fc-farm{animation:fcFarmP 1.7s ease-in-out infinite alternate}
-.fx-press .fc-body{animation:fcHop 1.8s ease-in-out infinite alternate}
-.fx-press .fc-shadow{animation:fcShadowOut 1.8s ease-in-out infinite alternate}
-.fx-press .fc-uarm,.fx-press .fc-uarmB{animation:fcUarmPr 1.8s ease-in-out infinite alternate}
-.fx-press .fc-farm,.fx-press .fc-farmB{animation:fcFarmPr 1.8s ease-in-out infinite alternate}
-.fx-row .fc-torso{animation:fcTorsoR 1.8s ease-in-out infinite alternate}
-.fx-row .fc-thigh,.fx-row .fc-thighB{animation:fcThighR 1.8s ease-in-out infinite alternate}
-.fx-row .fc-shin,.fx-row .fc-shinB{animation:fcShinR 1.8s ease-in-out infinite alternate}
-.fx-row .fc-uarm,.fx-row .fc-uarmB{animation:fcUarmR 1.8s ease-in-out infinite alternate}
-.fx-row .fc-farm,.fx-row .fc-farmB{animation:fcFarmR 1.8s ease-in-out infinite alternate}
-.fx-lateral .fc-uarm,.fx-lateral .fc-uarmB{animation:fcUarmLa 1.9s ease-in-out infinite alternate}
-.fx-lateral .fc-farm,.fx-lateral .fc-farmB{animation:fcFarmLa 1.9s ease-in-out infinite alternate}
-.fx-curl .fc-uarm,.fx-curl .fc-uarmB{animation:fcUarmC 1.4s ease-in-out infinite alternate}
-.fx-curl .fc-farm,.fx-curl .fc-farmB{animation:fcFarmC 1.4s ease-in-out infinite alternate}
-.fx-bridge .fc-torso{animation:fcTorsoBr 1.9s ease-in-out infinite alternate;transform-origin:40px 80px}
-.fx-bridge .fc-thigh{animation:fcThighBr 1.9s ease-in-out infinite alternate}
-.fx-bridge .fc-shadow{animation:fcShadowIn2 1.9s ease-in-out infinite alternate}
-.fx-coreh .fc-body2{animation:fcBreath 2.2s ease-in-out infinite alternate;transform-origin:96px 86px}
-.fx-coreh .fc-shadow{animation:fcShadowIn2 2.2s ease-in-out infinite alternate}
-.fx-planklow .fc-body2{animation:fcBreath .8s ease-in-out infinite alternate;transform-origin:96px 86px}
-.fx-planklow .fc-thigh{animation:fcThighC .8s ease-in-out infinite alternate}
-.fx-planklow .fc-shin{animation:fcShinC .8s ease-in-out infinite alternate}
-.fx-planklow .fc-thighB{animation:fcThighC .8s ease-in-out infinite alternate;animation-delay:calc(var(--fcd,0s) - .4s)!important}
-.fx-planklow .fc-shinB{animation:fcShinC .8s ease-in-out infinite alternate;animation-delay:calc(var(--fcd,0s) - .4s)!important}
-.fx-stretch1 .fc-torso{animation:fcSway 2.8s ease-in-out infinite alternate}
-.fx-stretch1 .fc-body{animation:fcBreath 2.8s ease-in-out infinite alternate}
-.fx-stretch2 .fc-torso{animation:fcTorsoS2 2.6s ease-in-out infinite alternate}
-.fx-stretch2 .fc-uarm,.fx-stretch2 .fc-uarmB{animation:fcUarmS2 2.6s ease-in-out infinite alternate}
-.fx-calf .fc-body{animation:fcCalf 1.6s ease-in-out infinite alternate}
-.fx-calf .fc-foot{animation:fcFootC 1.6s ease-in-out infinite alternate;transform-origin:52px 93px}
-.fx-calf .fc-shadow{animation:fcShadowIn2 1.6s ease-in-out infinite alternate}
-.fx-jack1 .fc-body{animation:fcHop .9s ease-in-out infinite alternate}
-.fx-jack1 .fc-shadow{animation:fcShadowOut .9s ease-in-out infinite alternate}
-.fx-jack1 .fc-uarm{animation:fcUarmJ .9s ease-in-out infinite alternate}
-.fx-jack1 .fc-uarmB{animation:fcUarmJR .9s ease-in-out infinite alternate}
-.fx-jack1 .fc-thigh{animation:fcThighJ .9s ease-in-out infinite alternate}
-.fx-jack1 .fc-thighB{animation:fcThighJR .9s ease-in-out infinite alternate}
-.fx-jack2 .fc-body{animation:fcBreath .75s ease-in-out infinite alternate}
-.fx-jack2 .fc-uarm{animation:fcUarmK .75s ease-in-out infinite alternate}
-.fx-jack2 .fc-uarmB{animation:fcUarmKR .75s ease-in-out infinite alternate}
-.fx-jack2 .fc-thigh{animation:fcThighK .75s ease-in-out infinite alternate}
-.fx-jack2 .fc-thighB{animation:fcThighKR .75s ease-in-out infinite alternate}
-.fx-jack3 .fc-body{animation:fcBreath 1.3s ease-in-out infinite alternate}
-.fx-jack3 .fc-uarm{animation:fcUarmK 1.3s ease-in-out infinite alternate}
-.fx-jack3 .fc-uarmB{animation:fcUarmKR 1.3s ease-in-out infinite alternate}
-.fx-jack3 .fc-thigh{animation:fcThighK 1.3s ease-in-out infinite alternate}
-.fx-jack3 .fc-thighB{animation:fcThighKR 1.3s ease-in-out infinite alternate}
-@media (prefers-reduced-motion:reduce){.fx-squat1 *,.fx-squat2 *,.fx-squat3 *,.fx-lunge1 *,.fx-lunge2 *,.fx-hinge1 *,.fx-hinge2 *,.fx-pushup *,.fx-press *,.fx-row *,.fx-lateral *,.fx-curl *,.fx-bridge *,.fx-coreh *,.fx-planklow *,.fx-stretch1 *,.fx-stretch2 *,.fx-calf *,.fx-jack1 *,.fx-jack2 *,.fx-jack3 *{animation:none!important}}
-`;
+type V3 = [number, number, number];
+type Joints = Record<string, V3>;
+const v3 = (x: number, y: number, z: number): V3 => [x, y, z];
+const add3 = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const mul3 = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
+const len3 = (a: V3) => Math.hypot(a[0], a[1], a[2]);
+const nrm3 = (a: V3): V3 => mul3(a, 1 / (len3(a) || 1));
+const dot3 = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const mix3 = (a: V3, b: V3, k: number): V3 => add3(a, mul3([b[0] - a[0], b[1] - a[1], b[2] - a[2]], k));
+const wave = (p: number) => (1 - Math.cos(p * Math.PI * 2)) / 2;
+const D2R = Math.PI / 180;
+
+const TORSO = 24, THIGH = 20.5, SHIN = 19.5, UPARM = 12.5, FOREARM = 11.5, HEAD_R = 5.7;
+
+function ik(a: V3, b: V3, l1: number, l2: number, pole: V3): V3 {
+  const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]] as V3;
+  let d = len3(ab);
+  const dir = d > 1e-4 ? mul3(ab, 1 / d) : v3(0, -1, 0);
+  d = Math.min(d, (l1 + l2) * 0.999);
+  const h = Math.sqrt(Math.max(0.04, l1 * l1 - (d * d) / 4));
+  let pv = [pole[0] - dir[0] * dot3(pole, dir), pole[1] - dir[1] * dot3(pole, dir), pole[2] - dir[2] * dot3(pole, dir)] as V3;
+  const pl = len3(pv);
+  pv = pl > 1e-3 ? mul3(pv, 1 / pl) : v3(0, 0, 1);
+  return add3(add3(a, mul3(dir, d / 2)), mul3(pv, h));
+}
+const chestOf = (pel: V3, lean: number, sway = 0): V3 =>
+  v3(pel[0] + sway, pel[1] + Math.cos(lean) * TORSO, pel[2] + Math.sin(lean) * TORSO);
+function headChain(che: V3, lean: number, tilt = 0): [V3, V3] {
+  const a = lean + tilt;
+  const nec: V3 = v3(che[0], che[1] + Math.cos(a) * 7, che[2] + Math.sin(a) * 7);
+  return [nec, v3(nec[0], nec[1] + Math.cos(a) * 5.2, nec[2] + Math.sin(a) * 5.2)];
+}
+type BaseArgs = {
+  pel: V3; lean: number; feet: [V3, V3]; toes: [V3, V3]; haL: V3; haR: V3;
+  epL: V3; epR: V3; kpL?: V3; kpR?: V3; tilt?: number; sway?: number;
+};
+function buildBase({ pel, lean, feet, toes, haL, haR, epL, epR, kpL, kpR, tilt = 0, sway = 0 }: BaseArgs): Joints {
+  const che = chestOf(pel, lean, sway);
+  const [nec, hed] = headChain(che, lean, tilt);
+  const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  const hiL = add3(pel, [-4.5, -2, 0]), hiR = add3(pel, [4.5, -2, 0]);
+  return {
+    pel, che, nec, hed, shL, elL: ik(shL, haL, UPARM, FOREARM, epL), haL, shR,
+    elR: ik(shR, haR, UPARM, FOREARM, epR), haR,
+    hiL, knL: ik(hiL, feet[0], THIGH, SHIN, kpL ?? v3(0, 0, 1)), anL: feet[0], toL: toes[0],
+    hiR, knR: ik(hiR, feet[1], THIGH, SHIN, kpR ?? v3(0, 0, 1)), anR: feet[1], toR: toes[1],
+  };
+}
+function floorBase(pel: V3, che: V3, hed: V3, shL: V3, shR: V3, haL: V3, haR: V3, epL: V3, epR: V3, hiL: V3, hiR: V3, anL: V3, anR: V3, toL: V3, toR: V3, kpL: V3, kpR: V3): Joints {
+  const nec: V3 = v3((che[0] + hed[0]) / 2, (che[1] + hed[1]) / 2 + 1, (che[2] + hed[2]) / 2);
+  return {
+    pel, che, nec, hed, shL, elL: ik(shL, haL, UPARM, FOREARM, epL), haL, shR,
+    elR: ik(shR, haR, UPARM, FOREARM, epR), haR,
+    hiL, knL: ik(hiL, anL, THIGH, SHIN, kpL), anL, toL,
+    hiR, knR: ik(hiR, anR, THIGH, SHIN, kpR), anR, toR,
+  };
+}
+
+/* ---- motion generators (p = cycle phase 0..1, v = per-exercise variant) ---- */
+function genSquat(p: number, v: number): Joints {
+  const w = wave(p);
+  const av = v % 3;
+  const D = [19, 12, 25][av];
+  const pel = v3(0, 45 - D * w, 0);
+  const lean = (8 + (av === 2 ? 8 : 3)) * D2R * (0.25 + w);
+  const che = chestOf(pel, lean);
+  let haL: V3, haR: V3, epL: V3, epR: V3, tilt = -0.25 * w;
+  if (av === 0) {
+    haL = v3(-3.5, che[1] - 3 + 8 * w, 14); haR = v3(3.5, che[1] - 3 + 8 * w, 14);
+    epL = v3(-0.3, -0.55, 0.7); epR = v3(0.3, -0.55, 0.7);
+  } else if (av === 1) {
+    haL = v3(-7, che[1] + 15, -3); haR = v3(7, che[1] + 15, -3);
+    epL = v3(-0.6, 0.2, -0.8); epR = v3(0.6, 0.2, -0.8);
+  } else {
+    haL = v3(-5.5, che[1] + 24, 3); haR = v3(5.5, che[1] + 24, 3);
+    epL = v3(-0.5, -0.4, 0.4); epR = v3(0.5, -0.4, 0.4);
+    tilt = 0.2 * w;
+  }
+  return buildBase({
+    pel, lean, feet: [v3(-6, 4, 0), v3(6, 4, 0)], toes: [v3(-6, 1.5, 8.5), v3(6, 1.5, 8.5)],
+    haL, haR, epL, epR, tilt,
+  });
+}
+function genLunge(p: number, v: number): Joints {
+  const w = wave(p);
+  const av = v % 3;
+  const drop = [12, 16, 9][av];
+  const pel = v3(0, 44.5 - drop * w, av === 1 ? -2 - 3 * w : 2 - 2 * w);
+  const lean = (8 + (av === 1 ? 10 : 4)) * D2R * (0.2 + w);
+  const che = chestOf(pel, lean);
+  const backLift = av === 1 ? 9 * w : 11 * w;
+  let haL: V3, haR: V3, epL: V3, epR: V3;
+  if (av === 2) {
+    haL = v3(-4.5, che[1] + 21, 2); haR = v3(4.5, che[1] + 21, 2);
+    epL = v3(-0.5, 0.5, -0.2); epR = v3(0.5, 0.5, -0.2);
+  } else {
+    haL = v3(-4, che[1] - 13 + 3 * w, 7 + 2 * w); haR = v3(4, che[1] - 13 + 3 * w, 5);
+    epL = v3(-0.4, -0.8, 0.3); epR = v3(0.4, -0.8, 0.3);
+  }
+  return buildBase({
+    pel, lean, feet: [v3(-1.5, 4, 12), v3(1.5, 4 + backLift, -16)],
+    toes: [v3(-1.5, 1.5, 20), v3(1.5, 1.5 + backLift, -23)],
+    haL, haR, epL, epR, kpL: v3(0, 0, 1), kpR: v3(0, -1, 0.15), tilt: -0.2,
+  });
+}
+function genHinge(p: number, v: number): Joints {
+  const w = wave(p);
+  const deep = v % 2 === 0;
+  const pel = v3(0, 44.5 - 5 * w, -6 * w);
+  const lean = (deep ? 50 : 30) * D2R * (0.2 + 0.8 * w);
+  const che = chestOf(pel, lean);
+  const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  const haL = deep
+    ? v3(-2.5, Math.min(che[1] - 20, 22), Math.min(che[2] + 16, 15))
+    : v3(shL[0] - 0.8, shL[1] - 20, shL[2] + 2);
+  const haR = deep
+    ? v3(2.5, Math.min(che[1] - 20, 22), Math.min(che[2] + 16, 15))
+    : v3(shR[0] + 0.8, shR[1] - 20, shR[2] + 2);
+  return buildBase({
+    pel, lean, feet: [v3(-5.5, 4, -2), v3(5.5, 4, -2)], toes: [v3(-5.5, 1.5, 6.5), v3(5.5, 1.5, 6.5)],
+    haL, haR, epL: v3(-0.3, -0.5, -0.7), epR: v3(0.3, -0.5, -0.7), tilt: 0.3,
+  });
+}
+function genPush(p: number, _v: number): Joints {
+  const w = wave(p);
+  const dy = 6 * w;
+  return floorBase(
+    v3(0, 20 - 5 * w, 0), v3(0, 23 - dy, 24), v3(0, 24.5 - dy, 35.5),
+    v3(-6.5, 24.5 - dy, 25), v3(6.5, 24.5 - dy, 25),
+    v3(-7.5, 3, 34), v3(7.5, 3, 34),
+    v3(-1, -0.15, -0.25), v3(1, -0.15, -0.25),
+    v3(-3.5, 19 - 5 * w, 0), v3(3.5, 19 - 5 * w, 0),
+    v3(-2.5, 5, -42), v3(2.5, 5, -42), v3(-2.5, 1, -47), v3(2.5, 1, -47),
+    v3(0, -0.6, 0.8), v3(0, -0.6, 0.8),
+  );
+}
+function genPlank(p: number, v: number): Joints {
+  const climber = v % 2 === 0;
+  const br = climber ? 0 : Math.sin(p * Math.PI * 2) * 1.2;
+  const cL = (1 - Math.cos(p * Math.PI * 2)) / 2;
+  const cR = (1 - Math.cos((p + 0.5) * Math.PI * 2)) / 2;
+  const fl = Math.sin(p * Math.PI * 4);
+  return floorBase(
+    v3(0, 14 + br, 0), v3(0, 16 + br, 24), v3(0, 17.5 + br, 35.5),
+    v3(-6.5, 17.5 + br, 25), v3(6.5, 17.5 + br, 25),
+    v3(-6.5, 3.5, 37), v3(6.5, 3.5, 37),
+    v3(-0.2, -1, 0.1), v3(0.2, -1, 0.1),
+    v3(-3.5, 13 + br, 0), v3(3.5, 13 + br, 0),
+    climber ? v3(-2.5, 5 + 10 * cL, -44 + 36 * cL) : v3(-2.5, 4 + 4.5 * fl, -44),
+    climber ? v3(2.5, 5 + 10 * cR, -44 + 36 * cR) : v3(2.5, 4 - 4.5 * fl, -44),
+    v3(-2.5, 1, -49), v3(2.5, 1, -49),
+    v3(0, -1, 0.4), v3(0, -1, 0.4),
+  );
+}
+function genBridge(p: number, _v: number): Joints {
+  const w = wave(p);
+  const pel = v3(0, 6 + 13 * w, -23);
+  return floorBase(
+    pel, v3(0, 5.5, 0), v3(0, 3.5, 10.5),
+    v3(-6, 5, 1), v3(6, 5, 1),
+    v3(-7.5, 2, -18), v3(7.5, 2, -18),
+    v3(-0.4, -1, 0), v3(0.4, -1, 0),
+    v3(-4, pel[1] - 1.5, -23.5), v3(4, pel[1] - 1.5, -23.5),
+    v3(-6.5, 4, -6), v3(6.5, 4, -6), v3(-6.5, 1.5, 1), v3(6.5, 1.5, 1),
+    v3(0, 1, 0.1), v3(0, 1, 0.1),
+  );
+}
+function genPress(p: number, v: number): Joints {
+  const w = wave(p);
+  const pel = v3(0, 45 - 1.5 * w, 1.5 * w);
+  const lean = -3 * D2R * w;
+  const che = chestOf(pel, lean);
+  const wide = v % 2 === 0;
+  const hx = wide ? 6 : 4.5;
+  const haL = v3(-hx, che[1] + (wide ? 2 : 4) + (wide ? 23 : 21) * w, (wide ? 3 : 4) - 4 * w);
+  const haR = v3(hx, haL[1], haL[2]);
+  return buildBase({
+    pel, lean, feet: [v3(-5, 4, 0), v3(5, 4, 0)], toes: [v3(-5, 1.5, 8), v3(5, 1.5, 8)],
+    haL, haR,
+    epL: mix3(v3(-0.6, -0.5, 0.4), v3(-0.5, 0.5, -0.3), w),
+    epR: mix3(v3(0.6, -0.5, 0.4), v3(0.5, 0.5, -0.3), w),
+    tilt: -0.15,
+  });
+}
+function genRow(p: number, v: number): Joints {
+  const w = wave(p);
+  const pel = v3(0, 44.5 - 6 * w, -4 - 3 * w);
+  const lean = (26 + (v % 2 === 0 ? 10 : 6) * w) * D2R;
+  const che = chestOf(pel, lean);
+  const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  const haL = mix3(v3(shL[0] - 1.2, shL[1] - 19.5, shL[2] + 2.5), v3(shL[0] + 1.5, che[1] + 1, shL[2] - 3.5), w);
+  const haR = mix3(v3(shR[0] + 1.2, shR[1] - 19.5, shR[2] + 2.5), v3(shR[0] - 1.5, che[1] + 1, shR[2] - 3.5), w);
+  return buildBase({
+    pel, lean, feet: [v3(-5.5, 4, -3), v3(5.5, 4, -3)], toes: [v3(-5.5, 1.5, 5.5), v3(5.5, 1.5, 5.5)],
+    haL, haR,
+    epL: mix3(v3(-0.3, -0.7, -0.6), v3(-0.5, 0.5, -1), w),
+    epR: mix3(v3(0.3, -0.7, -0.6), v3(0.5, 0.5, -1), w),
+    tilt: 0.25,
+  });
+}
+function genLateral(p: number, _v: number): Joints {
+  const w = wave(p);
+  const pel = v3(0, 45 - 1.5 * w, 0);
+  const che = chestOf(pel, 0);
+  const rx = 5.5 + 16.5 * w;
+  return buildBase({
+    pel, lean: 0, feet: [v3(-5, 4, 0), v3(5, 4, 0)], toes: [v3(-5, 1.5, 8), v3(5, 1.5, 8)],
+    haL: v3(-rx, che[1] - 20 + 22.5 * w, 0.5), haR: v3(rx, che[1] - 20 + 22.5 * w, 0.5),
+    epL: mix3(v3(-0.8, -0.4, 0.2), v3(-1, 0.15, 0), w),
+    epR: mix3(v3(0.8, -0.4, 0.2), v3(1, 0.15, 0), w),
+  });
+}
+function genCurl(p: number, _v: number): Joints {
+  const w = wave(p);
+  const pel = v3(0, 45 - w, -1.2 * w);
+  const lean = -2 * D2R * w;
+  const che = chestOf(pel, lean);
+  const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  const elL = add3(shL, [-1.6, -10.8, 0.6]), elR = add3(shR, [1.6, -10.8, 0.6]);
+  const th = (14 + 122 * w) * D2R;
+  const haL = add3(elL, [-0.4, -Math.cos(th) * FOREARM, Math.sin(th) * FOREARM]);
+  const haR = add3(elR, [0.4, -Math.cos(th) * FOREARM, Math.sin(th) * FOREARM]);
+  const hiL = add3(pel, [-4.5, -2, 0]), hiR = add3(pel, [4.5, -2, 0]);
+  const [nec, hed] = headChain(che, lean);
+  return {
+    pel, che, nec, hed, shL, elL, haL, shR, elR, haR,
+    hiL, knL: ik(hiL, v3(-5, 4, 0), THIGH, SHIN, v3(0, 0, 1)), anL: v3(-5, 4, 0), toL: v3(-5, 1.5, 8),
+    hiR, knR: ik(hiR, v3(5, 4, 0), THIGH, SHIN, v3(0, 0, 1)), anR: v3(5, 4, 0), toR: v3(5, 1.5, 8),
+  };
+}
+function genStretch(p: number, v: number): Joints {
+  const av = v % 3;
+  if (av === 0) {
+    const s = Math.sin(p * Math.PI * 2);
+    const pel = v3(0, 44.5, 0);
+    const che = chestOf(pel, 0, s * 6.5);
+    return buildBase({
+      pel, lean: 0, feet: [v3(-5, 4, 0), v3(5, 4, 0)], toes: [v3(-5, 1.5, 8), v3(5, 1.5, 8)],
+      haL: v3(che[0] + s * 3 - 2.5, che[1] + 21, 1), haR: v3(che[0] + s * 3 + 2.5, che[1] + 21, 1),
+      epL: v3(-0.8, 0.4, 0), epR: v3(0.8, 0.4, 0), tilt: s * 0.35,
+    });
+  }
+  if (av === 1) {
+    const w = wave(p);
+    const pel = v3(0, 44.5 - 6 * w, -7 * w);
+    const lean = 58 * D2R * (0.25 + 0.75 * w);
+    const che = chestOf(pel, lean);
+    return buildBase({
+      pel, lean, feet: [v3(-5, 4, -2), v3(5, 4, -2)], toes: [v3(-5, 1.5, 6.5), v3(5, 1.5, 6.5)],
+      haL: v3(-2.5, Math.max(14, che[1] - 34), Math.min(14, che[2] + 14)),
+      haR: v3(2.5, Math.max(14, che[1] - 34), Math.min(14, che[2] + 14)),
+      epL: v3(-0.3, -0.6, 0.6), epR: v3(0.3, -0.6, 0.6), tilt: 0.35,
+    });
+  }
+  const w = wave(p);
+  const pel = v3(0, 44.5 + 1.5 * w, 0);
+  const che = chestOf(pel, 0);
+  return buildBase({
+    pel, lean: 0, feet: [v3(-5, 4, 0), v3(5, 4, 0)], toes: [v3(-5, 1.5, 8), v3(5, 1.5, 8)],
+    haL: v3(-3, che[1] + 20 + 4 * w, 1), haR: v3(3, che[1] + 20 + 4 * w, 1),
+    epL: v3(-0.6, 0.4, 0), epR: v3(0.6, 0.4, 0),
+  });
+}
+function genCalf(p: number, _v: number): Joints {
+  const w = wave(p);
+  const pel = v3(0, 44.5 + 5.5 * w, 0);
+  const che = chestOf(pel, 0);
+  const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  return buildBase({
+    pel, lean: 0,
+    feet: [v3(-4.5, 4 + 8.5 * w, -1), v3(4.5, 4 + 8.5 * w, -1)],
+    toes: [v3(-4.5, 1.5, 7), v3(4.5, 1.5, 7)],
+    haL: v3(shL[0] - 0.8, shL[1] - 20, shL[2] + 0.5), haR: v3(shR[0] + 0.8, shR[1] - 20, shR[2] + 0.5),
+    epL: v3(-0.3, -0.4, -0.7), epR: v3(0.3, -0.4, -0.7),
+  });
+}
+function genJack(p: number, v: number): Joints {
+  const av = v % 3;
+  if (av === 0) {
+    const w = wave(p);
+    const hop = Math.max(0, Math.sin(p * Math.PI * 2)) * 4;
+    const pel = v3(0, 44.5 + hop, 0);
+    const che = chestOf(pel, 0);
+    const spread = 4 + 11 * w;
+    const rx = 5.5 + 14 * w, ry = che[1] + 1.5 + 20.5 * w;
+    return buildBase({
+      pel, lean: 0,
+      feet: [v3(-spread, 4, 0), v3(spread, 4, 0)], toes: [v3(-spread, 1.5, 7), v3(spread, 1.5, 7)],
+      haL: v3(-rx, ry, 0.5), haR: v3(rx, ry, 0.5),
+      epL: v3(-1, 0.25, 0), epR: v3(1, 0.25, 0), kpL: v3(-0.2, 0, 1), kpR: v3(0.2, 0, 1),
+    });
+  }
+  if (av === 1) {
+    const cL = (1 - Math.cos(p * Math.PI * 2)) / 2;
+    const cR = (1 - Math.cos((p + 0.5) * Math.PI * 2)) / 2;
+    const bob = Math.sin(p * Math.PI * 4) * 1.5;
+    const pel = v3(0, 45 + bob, 0);
+    const che = chestOf(pel, 0);
+    return buildBase({
+      pel, lean: 0,
+      feet: [v3(-3, 4 + 24 * cL, 3 + 9 * cL), v3(3, 4 + 24 * cR, 3 + 9 * cR)],
+      toes: [v3(-3, 1.5 + 24 * cL, 10 + 9 * cL), v3(3, 1.5 + 24 * cR, 10 + 9 * cR)],
+      haL: v3(-4, che[1] - 2 + 9 * cR, 7 + 4 * cR), haR: v3(4, che[1] - 2 + 9 * cL, 7 + 4 * cL),
+      epL: v3(-0.7, 0.2, 0.4), epR: v3(0.7, 0.2, 0.4),
+      kpL: v3(0, 1, 0.6), kpR: v3(0, 1, 0.6),
+    });
+  }
+  const c = Math.pow(Math.sin(p * Math.PI), 2);
+  const j = Math.max(0, Math.sin(p * Math.PI * 2));
+  const pel = v3(0, 44 - 8 * c + 5 * j * j, 0);
+  const lean = 14 * D2R * c;
+  const che = chestOf(pel, lean);
+  const spread = 4.5 + 7 * c;
+  const fy = 4 + 9 * j * j;
+  return buildBase({
+    pel, lean,
+    feet: [v3(-spread, fy, 0), v3(spread, fy, 0)], toes: [v3(-spread, fy - 2.5, 7), v3(spread, fy - 2.5, 7)],
+    haL: v3(-5, che[1] - 16 + 34 * c, 2), haR: v3(5, che[1] - 16 + 34 * c, 2),
+    epL: v3(-0.5, -0.4, 0.5), epR: v3(0.5, -0.4, 0.5),
+    kpL: v3(0, 0, 1), kpR: v3(0, 0, 1),
+  });
+}
+
+const MOT: Record<string, (p: number, v: number) => Joints> = {
+  squat: genSquat, lunge: genLunge, hinge: genHinge, pushup: genPush, press: genPress,
+  row: genRow, lateral: genLateral, curl: genCurl, bridge: genBridge, coreH: genPlank,
+  plankLow: genPlank, stretch: genStretch, calf: genCalf, jack: genJack,
+};
+const DUR: Record<string, number> = {
+  squat: 2.0, lunge: 2.1, hinge: 2.2, pushup: 1.8, press: 1.9, row: 1.9, lateral: 1.9,
+  curl: 1.5, bridge: 2.0, coreH: 2.6, plankLow: 1.1, stretch: 2.8, calf: 1.6, jack: 1.0,
+};
+
+/* ---- shared animation ticker ---- */
+type TickFn = (t: number, dt: number, frame: number) => void;
+const TICKS = new Set<TickFn>();
+let tickRaf = 0, tickLast = 0, tickFrame = 0;
+function tickLoop(now: number) {
+  const dt = Math.min(0.06, (now - tickLast) / 1000 || 0.016);
+  tickLast = now; tickFrame++;
+  TICKS.forEach((f) => f(now / 1000, dt, tickFrame));
+  tickRaf = TICKS.size ? requestAnimationFrame(tickLoop) : 0;
+}
+function subTick(f: TickFn) {
+  TICKS.add(f);
+  if (!tickRaf) { tickLast = performance.now(); tickRaf = requestAnimationFrame(tickLoop); }
+  return () => { TICKS.delete(f); if (!TICKS.size && tickRaf) { cancelAnimationFrame(tickRaf); tickRaf = 0; } };
+}
 
 type FC = { shirt: string; pants: string; skin: string; skinD: string; pantsD: string; hair: string };
 const PALS: FC[] = [
@@ -434,325 +616,214 @@ const PALS: FC[] = [
   { shirt: "#6366f1", pants: "#232c3b", skin: "#8d5a33", skinD: "#6f4526", pantsD: "#171e29", hair: "#171310" },
 ];
 
-function FigDefs({ uid, c }: { uid: string; c: FC }) {
-  return (
-    <defs>
-      <linearGradient id={`tg${uid}`} gradientUnits="userSpaceOnUse" x1="47" y1="40" x2="65" y2="40">
-        <stop offset="0" stopColor={shade(c.shirt, 0.35)} /><stop offset="0.5" stopColor={c.shirt} /><stop offset="1" stopColor={tint(c.shirt, 0.3)} />
-      </linearGradient>
-      <linearGradient id={`pg${uid}`} gradientUnits="userSpaceOnUse" x1="47" y1="64" x2="64" y2="64">
-        <stop offset="0" stopColor={c.pantsD} /><stop offset="0.5" stopColor={c.pants} /><stop offset="1" stopColor={tint(c.pants, 0.22)} />
-      </linearGradient>
-      <linearGradient id={`sg${uid}`} gradientUnits="userSpaceOnUse" x1="50" y1="33" x2="66" y2="33">
-        <stop offset="0" stopColor={c.skinD} /><stop offset="0.5" stopColor={c.skin} /><stop offset="1" stopColor={tint(c.skin, 0.3)} />
-      </linearGradient>
-      <radialGradient id={`hg${uid}`} cx="0.38" cy="0.35" r="0.85">
-        <stop offset="0" stopColor={tint(c.skin, 0.3)} /><stop offset="0.7" stopColor={c.skin} /><stop offset="1" stopColor={c.skinD} />
-      </radialGradient>
-      <linearGradient id={`fh${uid}`} gradientUnits="userSpaceOnUse" x1="53" y1="10" x2="69" y2="16">
-        <stop offset="0" stopColor={tint(c.hair, 0.4)} /><stop offset="0.6" stopColor={c.hair} /><stop offset="1" stopColor={shade(c.hair, 0.3)} />
-      </linearGradient>
-      <filter id={`bl${uid}`} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.4" /></filter>
-    </defs>
+type ColKey = "shirt" | "pants" | "skin" | "shoe";
+const SHADOW_RGB = [22, 17, 12];
+function rgbOf(hex: string): number[] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function shadeRgb(c: number[], k: number): string {
+  return `rgb(${Math.round(c[0] * (1 - k) + SHADOW_RGB[0] * k)},${Math.round(c[1] * (1 - k) + SHADOW_RGB[1] * k)},${Math.round(c[2] * (1 - k) + SHADOW_RGB[2] * k)})`;
+}
+
+function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls?: string; big?: boolean; orbit?: boolean }) {
+  const rootRef = useRef<SVGSVGElement | null>(null);
+  const refs = useRef<Record<string, SVGElement | null>>({});
+  const backG = useRef<SVGGElement | null>(null);
+  const frontG = useRef<SVGGElement | null>(null);
+  const limbG = useRef<Record<string, SVGGElement | null>>({});
+  const visRef = useRef(true);
+  const yawRef = useRef(Math.PI / 2 + ((ex.id % 7) - 3) * 0.22);
+  const velRef = useRef(0);
+  const dragRef = useRef<{ x: number } | null>(null);
+  const lastIntRef = useRef(0);
+  const phaseRef = useRef((ex.id * 0.618033) % 1);
+
+  const gen = MOT[ex.tpl.key] ?? genSquat;
+  const pal = PALS[ex.id % PALS.length];
+  const dur = (DUR[ex.tpl.key] ?? 2) * (0.88 + 0.28 * (((ex.id * 7) % 5) / 4));
+  const uid = `f${ex.id}`;
+  const height = big ? "w-full h-52 sm:h-60" : "w-full h-24";
+
+  useEffect(() => {
+    const cols: Record<ColKey, number[]> = {
+      shirt: rgbOf(pal.shirt), pants: rgbOf(pal.pants), skin: rgbOf(pal.skin), shoe: rgbOf(pal.pantsD),
+    };
+    const colOf = (k: ColKey, zn: number, kMax: number) => shadeRgb(cols[k], kMax * (1 - zn * 0.65));
+    const F = 300, SC = 1.06, FY = 105;
+    const place: Record<string, "b" | "f"> = {};
+    const set = (k: string, a: string, val: string | number) => {
+      const e = refs.current[k]; if (e) e.setAttribute(a, String(val));
+    };
+    const draw = () => {
+      const j = gen(phaseRef.current, ex.id);
+      const yaw = yawRef.current;
+      const cs = Math.cos(yaw), sn = Math.sin(yaw);
+      const P: Record<string, [number, number, number, number, number]> = {};
+      const keys = Object.keys(j);
+      let sumX = 0;
+      for (const k of keys) {
+        const p = j[k];
+        const y = p[1] < 1.2 ? 1.2 : p[1];
+        const X = p[0] * cs - p[2] * sn, Z = p[0] * sn + p[2] * cs;
+        const s = F / (F + Z);
+        P[k] = [60 + X * SC * s, FY - y * SC * s, s, Math.max(0, Math.min(1, (s - 0.87) / 0.27)), Z];
+        sumX += X * SC * s;
+      }
+      const shift = 60 - sumX / keys.length;
+      for (const k of keys) P[k][0] += shift;
+      const bone = (a: string, b: string, w: number, ck: ColKey, ok: string, tk: string) => {
+        const A = P[a], B = P[b]; if (!A || !B) return;
+        const s = (A[2] + B[2]) / 2, zn = (A[3] + B[3]) / 2;
+        const x1 = A[0].toFixed(1), y1 = A[1].toFixed(1), x2 = B[0].toFixed(1), y2 = B[1].toFixed(1);
+        set(ok, "x1", x1); set(ok, "y1", y1); set(ok, "x2", x2); set(ok, "y2", y2);
+        set(tk, "x1", x1); set(tk, "y1", y1); set(tk, "x2", x2); set(tk, "y2", y2);
+        set(ok, "stroke-width", ((w + 2.6) * s).toFixed(2));
+        set(tk, "stroke-width", (w * s).toFixed(2));
+        set(ok, "stroke", colOf(ck, zn, 0.72));
+        set(tk, "stroke", colOf(ck, zn, 0.42 + (1 - zn) * 0.18));
+      };
+      bone("pel", "che", 8.6, "shirt", "o_pc", "t_pc");
+      bone("che", "nec", 4.2, "skin", "o_cn", "t_cn");
+      bone("che", "shL", 5.2, "shirt", "o_csL", "t_csL");
+      bone("che", "shR", 5.2, "shirt", "o_csR", "t_csR");
+      bone("pel", "hiL", 6, "pants", "o_hpL", "t_hpL");
+      bone("pel", "hiR", 6, "pants", "o_hpR", "t_hpR");
+      bone("hiL", "knL", 6.6, "pants", "o_hkL", "t_hkL");
+      bone("knL", "anL", 5.2, "pants", "o_kaL", "t_kaL");
+      bone("anL", "toL", 4.6, "shoe", "o_atL", "t_atL");
+      bone("hiR", "knR", 6.6, "pants", "o_hkR", "t_hkR");
+      bone("knR", "anR", 5.2, "pants", "o_kaR", "t_kaR");
+      bone("anR", "toR", 4.6, "shoe", "o_atR", "t_atR");
+      bone("shL", "elL", 4.6, "shirt", "o_seL", "t_seL");
+      bone("elL", "haL", 3.7, "skin", "o_ehL", "t_ehL");
+      bone("shR", "elR", 4.6, "shirt", "o_seR", "t_seR");
+      bone("elR", "haR", 3.7, "skin", "o_ehR", "t_ehR");
+      const H = P.hed;
+      if (H) {
+        const r = HEAD_R * 1.12 * H[2];
+        set("hd", "cx", H[0].toFixed(1)); set("hd", "cy", H[1].toFixed(1)); set("hd", "r", r.toFixed(2));
+        set("hd", "stroke-width", (1.6 * H[2]).toFixed(2));
+        const noseOp = Math.max(0, Math.min(1, (0.3 - cs) * 2.2)) * 0.65;
+        set("nose", "cx", (H[0] - sn * r * 0.82).toFixed(1));
+        set("nose", "cy", (H[1] + r * 0.18).toFixed(1));
+        set("nose", "r", (r * 0.17).toFixed(2));
+        set("nose", "opacity", noseOp.toFixed(2));
+      }
+      const baseY = Math.min(P.anL[1], P.anR[1]);
+      const lift = Math.max(0, FY - 2 - baseY);
+      const cxS = (P.pel[0] + P.anL[0] + P.anR[0]) / 3;
+      set("shd", "cx", cxS.toFixed(1)); set("shd", "cy", (FY + 3.5).toFixed(1));
+      set("shd", "rx", Math.max(7, 17 * P.pel[2] * (1 - lift / 130)).toFixed(1));
+      set("shd", "opacity", Math.max(0.06, 0.34 * (1 - lift / 150)).toFixed(2));
+      const zOf = (ns: string[]) => ns.reduce((acc, n) => acc + (P[n] ? P[n][4] : 0), 0) / ns.length;
+      const zT = zOf(["pel", "che", "nec"]);
+      const limbs: [string, string[]][] = [
+        ["legL", ["hiL", "knL", "anL"]], ["legR", ["hiR", "knR", "anR"]],
+        ["armL", ["shL", "elL", "haL"]], ["armR", ["shR", "elR", "haR"]],
+      ];
+      for (const [name, parts] of limbs) {
+        const want = zOf(parts) > zT ? "b" : "f";
+        const g = limbG.current[name];
+        if (g && place[name] !== want) {
+          const target = want === "b" ? backG.current : frontG.current;
+          if (target) { target.appendChild(g); place[name] = want; }
+        }
+      }
+    };
+    const reduced = typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let io: IntersectionObserver | undefined;
+    const root = rootRef.current;
+    if (root && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((es) => { visRef.current = es[0]?.isIntersecting ?? true; }, { rootMargin: "60px" });
+      io.observe(root);
+    }
+    if (reduced) { draw(); return () => io?.disconnect(); }
+    const step: TickFn = (_t, dt, frame) => {
+      if (!visRef.current || ((frame + ex.id) & 1)) return;
+      phaseRef.current = (phaseRef.current + dt / dur) % 1;
+      if (!dragRef.current && performance.now() - lastIntRef.current > 3000) {
+        yawRef.current += (orbit ? 0.3 : 0.42) * dt;
+      }
+      yawRef.current += velRef.current * dt;
+      velRef.current *= Math.pow(0.04, dt);
+      draw();
+    };
+    const unsub = subTick(step);
+    draw();
+    return () => { unsub(); io?.disconnect(); };
+  }, [ex.id, dur, orbit, pal, gen]);
+
+  const ref = (k: string) => (el: SVGElement | null) => { refs.current[k] = el; };
+  const limbRef = (k: string) => (el: SVGGElement | null) => { limbG.current[k] = el; };
+  const leg = (S: string) => (
+    <g ref={limbRef(`leg${S}`)}>
+      <line ref={ref(`o_hk${S}`)} strokeLinecap="round" />
+      <line ref={ref(`t_hk${S}`)} strokeLinecap="round" />
+      <line ref={ref(`o_ka${S}`)} strokeLinecap="round" />
+      <line ref={ref(`t_ka${S}`)} strokeLinecap="round" />
+      <line ref={ref(`o_at${S}`)} strokeLinecap="round" />
+      <line ref={ref(`t_at${S}`)} strokeLinecap="round" />
+    </g>
   );
-}
-
-function SideRig({ c, v = 0, mir = false, uid }: { c: FC; v?: number; mir?: boolean; uid: string }) {
-  const armVar = v === 1 ? "rotate(40deg)" : v === 2 ? "rotate(-55deg)" : undefined;
-  const wrap = (t?: string) => (t ? { transform: t, transformOrigin: "57px 26px", transformBox: "view-box" } as React.CSSProperties : undefined);
-  return (
-    <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
-      <FigDefs uid={uid} c={c} />
-      <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
-        <ellipse cx="58" cy="99" rx="26" ry="3.4" fill="#000" opacity="0.5" filter={`url(#bl${uid})`} />
-        <g className="fc-body">
-          <g opacity="0.55">
-            <g style={wrap(armVar)}>
-              <g className="fc-uarmB" style={{ transformOrigin: "57px 26px" }}>
-                <line x1="57" y1="26" x2="57" y2="40" stroke={c.skinD} strokeWidth="5.5" strokeLinecap="round" />
-                <g className="fc-farmB" style={{ transformOrigin: "57px 40px" }}>
-                  <line x1="57" y1="40" x2="57" y2="51" stroke={c.skinD} strokeWidth="4.5" strokeLinecap="round" />
-                  <circle cx="57" cy="52" r="2.4" fill={c.skinD} />
-                </g>
-              </g>
-            </g>
-            <g className="fc-thighB" style={{ transformOrigin: "55px 54px" }}>
-              <line x1="55" y1="54" x2="53" y2="74" stroke={c.pantsD} strokeWidth="9" strokeLinecap="round" />
-              <g className="fc-shinB" style={{ transformOrigin: "53px 74px" }}>
-                <line x1="53" y1="74" x2="53" y2="92" stroke={c.pantsD} strokeWidth="6.5" strokeLinecap="round" />
-                <line x1="53" y1="92" x2="61" y2="95" stroke={c.pantsD} strokeWidth="4.5" strokeLinecap="round" />
-              </g>
-            </g>
-          </g>
-          <g className="fc-torso" style={{ transformOrigin: "55px 54px" }}>
-            <line x1="55" y1="54" x2="57" y2="26" stroke={`url(#tg${uid})`} strokeWidth="13" strokeLinecap="round" />
-            <path d="M 50.5 54 Q 49.5 40 52.5 27 L 55 26.5 Q 53.5 40 54.5 54 Z" fill="#000" opacity="0.14" />
-            <path d="M 61 30 Q 62.5 40 60.5 52" stroke={tint(c.shirt, 0.45)} strokeWidth="1.6" fill="none" opacity="0.7" />
-            <g style={wrap(armVar)}>
-              <g className="fc-uarm" style={{ transformOrigin: "57px 26px" }}>
-                <circle cx="57.5" cy="27" r="4" fill={`url(#sg${uid})`} />
-                <line x1="57" y1="26" x2="57" y2="40" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />
-                <g className="fc-farm" style={{ transformOrigin: "57px 40px" }}>
-                  <line x1="57" y1="40" x2="57" y2="51" stroke={`url(#sg${uid})`} strokeWidth="4.5" strokeLinecap="round" />
-                  <circle cx="57" cy="52" r="2.4" fill={c.skin} />
-                </g>
-              </g>
-            </g>
-            <line x1="57" y1="26" x2="59.5" y2="21.5" stroke={c.skinD} strokeWidth="4.5" strokeLinecap="round" />
-            <circle cx="61" cy="15.5" r="6.5" fill={`url(#hg${uid})`} />
-            <path d="M 67.4 14.6 Q 69.4 15.4 68.7 17.4 Q 68 18.8 66.6 18.2" fill={c.skin} />
-            <circle cx="63" cy="14.3" r="0.8" fill="#1c1917" />
-            <circle cx="58.8" cy="15.8" r="1.2" fill={c.skinD} />
-            <path d="M 54.5 15.5 A 6.5 6.5 0 0 1 67.5 15.5 Z" fill={`url(#fh${uid})`} />
-            <path d="M 55 12.5 q 2.5 -3.2 5.5 -3.4" stroke={tint(c.hair, 0.4)} strokeWidth="1.1" fill="none" opacity="0.8" />
-            <circle cx="54" cy="12.5" r="2.4" fill={c.hair} />
-          </g>
-          <g className="fc-thigh" style={{ transformOrigin: "55px 54px" }}>
-            <line x1="55" y1="54" x2="53" y2="74" stroke={`url(#pg${uid})`} strokeWidth="9.5" strokeLinecap="round" />
-            <g className="fc-shin" style={{ transformOrigin: "53px 74px" }}>
-              <line x1="53" y1="74" x2="53" y2="92" stroke={`url(#pg${uid})`} strokeWidth="7" strokeLinecap="round" />
-              <g className="fc-foot">
-                <path d="M 52 91.5 L 60.5 91.5 Q 64.5 92.5 64 95.5 L 52 95.5 Z" fill="#e7e5e4" />
-                <line x1="52" y1="95.5" x2="64" y2="95.5" stroke="#57534e" strokeWidth="1.4" strokeLinecap="round" />
-              </g>
-            </g>
-          </g>
-        </g>
-      </g>
-    </svg>
+  const arm = (S: string) => (
+    <g ref={limbRef(`arm${S}`)}>
+      <line ref={ref(`o_se${S}`)} strokeLinecap="round" />
+      <line ref={ref(`t_se${S}`)} strokeLinecap="round" />
+      <line ref={ref(`o_eh${S}`)} strokeLinecap="round" />
+      <line ref={ref(`t_eh${S}`)} strokeLinecap="round" />
+    </g>
   );
-}
+  const onDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!orbit) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    dragRef.current = { x: e.clientX };
+    velRef.current = 0;
+  };
+  const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    d.x = e.clientX;
+    yawRef.current += dx * 0.013;
+    velRef.current = dx * 0.013 * 18;
+    lastIntRef.current = performance.now();
+  };
+  const onUp = () => { dragRef.current = null; };
 
-function FrontRig({ c, v = 0, mir = false, uid }: { c: FC; v?: number; mir?: boolean; uid: string }) {
-  const armVar = v === 1 ? "rotate(70deg)" : undefined;
-  const armVarB = v === 1 ? "rotate(-70deg)" : undefined;
-  const thighVar = v === 2 ? "rotate(-18deg)" : undefined;
-  const thighVarB = v === 2 ? "rotate(18deg)" : undefined;
-  const wrap = (t?: string, ox = 0) => (t ? { transform: t, transformOrigin: `${ox}px 34px`, transformBox: "view-box" } as React.CSSProperties : undefined);
-  const wrapT = (t?: string, ox = 0) => (t ? { transform: t, transformOrigin: `${ox}px 56px`, transformBox: "view-box" } as React.CSSProperties : undefined);
   return (
-    <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
-      <FigDefs uid={uid} c={c} />
-      <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
-        <ellipse cx="60" cy="99" rx="27" ry="3.4" fill="#000" opacity="0.5" filter={`url(#bl${uid})`} />
-        <g className="fc-body">
-          <g style={wrap(armVarB, 68)}>
-            <g className="fc-uarmB" style={{ transformOrigin: "68px 34px" }}>
-              <line x1="68" y1="34" x2="73" y2="46" stroke={c.skinD} strokeWidth="5.5" strokeLinecap="round" />
-              <line x1="73" y1="46" x2="76" y2="56" stroke={c.skinD} strokeWidth="4.5" strokeLinecap="round" />
-            </g>
-          </g>
-          <g style={wrapT(thighVarB, 62)}>
-            <g className="fc-thighB" style={{ transformOrigin: "62px 56px" }}>
-              <line x1="62" y1="56" x2="68" y2="75" stroke={c.pantsD} strokeWidth="9" strokeLinecap="round" />
-              <line x1="68" y1="75" x2="69" y2="92" stroke={c.pantsD} strokeWidth="6.5" strokeLinecap="round" />
-              <line x1="69" y1="92" x2="76" y2="95" stroke={c.pantsD} strokeWidth="4.5" strokeLinecap="round" />
-            </g>
-          </g>
-          <line x1="60" y1="32" x2="60" y2="56" stroke={`url(#tg${uid})`} strokeWidth="14" strokeLinecap="round" />
-          <path d="M 55.5 34 Q 55.5 45 56 55 L 60 55 Q 59.5 44 59.5 34 Z" fill="#000" opacity="0.12" />
-          <circle cx="60" cy="21.5" r="6.5" fill={`url(#hg${uid})`} />
-          <circle cx="57.4" cy="21" r="0.8" fill="#1c1917" />
-          <circle cx="62.6" cy="21" r="0.8" fill="#1c1917" />
-          <path d="M 57 24.5 Q 60 26 63 24.5" stroke={shade(c.skin, 0.3)} strokeWidth="0.9" fill="none" />
-          <path d="M 53.5 21.5 A 6.5 6.5 0 0 1 66.5 21.5 Z" fill={`url(#fh${uid})`} />
-          <path d="M 55 17.5 q 2.5 -2.6 5 -2.8" stroke={tint(c.hair, 0.4)} strokeWidth="1.1" fill="none" opacity="0.8" />
-          <g style={wrap(armVar, 52)}>
-            <g className="fc-uarm" style={{ transformOrigin: "52px 34px" }}>
-              <circle cx="52.5" cy="35" r="4" fill={`url(#sg${uid})`} />
-              <line x1="52" y1="34" x2="47" y2="46" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />
-              <line x1="47" y1="46" x2="44" y2="56" stroke={`url(#sg${uid})`} strokeWidth="4.5" strokeLinecap="round" />
-              <circle cx="43.5" cy="57" r="2.4" fill={c.skin} />
-            </g>
-          </g>
-          <g style={wrapT(thighVar, 58)}>
-            <g className="fc-thigh" style={{ transformOrigin: "58px 56px" }}>
-              <line x1="58" y1="56" x2="52" y2="75" stroke={`url(#pg${uid})`} strokeWidth="9.5" strokeLinecap="round" />
-              <line x1="52" y1="75" x2="51" y2="92" stroke={`url(#pg${uid})`} strokeWidth="7" strokeLinecap="round" />
-              <g className="fc-foot">
-                <path d="M 48 91.5 L 56 91.5 Q 59.5 92.5 59 95.5 L 47 95.5 Z" fill="#e7e5e4" />
-                <line x1="47" y1="95.5" x2="59" y2="95.5" stroke="#57534e" strokeWidth="1.4" strokeLinecap="round" />
-              </g>
-            </g>
-          </g>
-        </g>
-      </g>
-    </svg>
-  );
-}
-
-function PushPose({ c, mir = false, uid }: { c: FC; mir?: boolean; uid: string }) {
-  return (
-    <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
-      <FigDefs uid={uid} c={c} />
-      <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
-        <ellipse cx="66" cy="98" rx="32" ry="3.2" fill="#000" opacity="0.5" filter={`url(#bl${uid})`} />
-        <g className="fc-body">
-          <line x1="45" y1="66" x2="45" y2="82" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />
-          <g className="fc-farm" style={{ transformOrigin: "45px 82px" }}>
-            <line x1="45" y1="82" x2="49" y2="94" stroke={`url(#sg${uid})`} strokeWidth="4.5" strokeLinecap="round" />
-          </g>
-          <g className="fc-body2">
-            <line x1="45" y1="66" x2="74" y2="70" stroke={`url(#tg${uid})`} strokeWidth="12" strokeLinecap="round" />
-            <path d="M 47 70 Q 60 69.5 73 71.5" stroke={tint(c.shirt, 0.4)} strokeWidth="1.5" fill="none" opacity="0.6" />
-            <line x1="74" y1="70" x2="87" y2="77" stroke={`url(#pg${uid})`} strokeWidth="9" strokeLinecap="round" />
-            <line x1="87" y1="77" x2="98" y2="85" stroke={`url(#pg${uid})`} strokeWidth="6.5" strokeLinecap="round" />
-            <line x1="98" y1="85" x2="105" y2="88" stroke="#e7e5e4" strokeWidth="4.5" strokeLinecap="round" />
-            <circle cx="36" cy="60" r="6.5" fill={`url(#hg${uid})`} />
-            <path d="M 29.8 58.4 Q 28 60.4 29.6 62.4" fill={c.skin} />
-            <circle cx="34.5" cy="59" r="0.8" fill="#1c1917" />
-            <path d="M 29.5 60 A 6.5 6.5 0 0 1 42.5 60 Z" fill={`url(#fh${uid})`} />
-            <line x1="41.5" y1="63" x2="45" y2="66" stroke={c.skinD} strokeWidth="4" strokeLinecap="round" />
-          </g>
-        </g>
-      </g>
-    </svg>
-  );
-}
-
-function CorePose({ c, v = 0, mir = false, uid }: { c: FC; v?: number; mir?: boolean; uid: string }) {
-  return (
-    <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
-      <FigDefs uid={uid} c={c} />
-      <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
-        <ellipse cx="66" cy="98" rx="32" ry="3.2" fill="#000" opacity="0.5" filter={`url(#bl${uid})`} />
-        <g className="fc-body">
-          <g className="fc-thighB" style={{ transformOrigin: "74px 72px" }}>
-            <line x1="74" y1="72" x2="86" y2="84" stroke={c.pantsD} strokeWidth="9" strokeLinecap="round" />
-            <g className="fc-shinB" style={{ transformOrigin: "86px 84px" }}>
-              <line x1="86" y1="84" x2="97" y2="88" stroke={c.pantsD} strokeWidth="6.5" strokeLinecap="round" />
-            </g>
-          </g>
-          <g className="fc-body2">
-            <line x1="44" y1="68" x2="74" y2="71" stroke={`url(#tg${uid})`} strokeWidth="12" strokeLinecap="round" />
-            <path d="M 46 72 Q 60 70.5 73 72.5" stroke={tint(c.shirt, 0.4)} strokeWidth="1.5" fill="none" opacity="0.6" />
-            <circle cx="35.5" cy="62" r="6" fill={`url(#hg${uid})`} />
-            <path d="M 29.6 60.4 Q 27.8 62.4 29.4 64.4" fill={c.skin} />
-            <circle cx="34" cy="61" r="0.8" fill="#1c1917" />
-            <path d="M 29.5 62 A 6 6 0 0 1 41.5 62 Z" fill={`url(#fh${uid})`} />
-            <line x1="41" y1="66" x2="44" y2="68" stroke={c.skinD} strokeWidth="4" strokeLinecap="round" />
-            <line x1="46" y1="68" x2="46" y2="85" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />
-            <line x1="46" y1="85" x2="60" y2="89" stroke={`url(#sg${uid})`} strokeWidth="4.5" strokeLinecap="round" />
-            <circle cx="61" cy="89.5" r="2.2" fill={c.skin} />
-          </g>
-          <g className="fc-thigh" style={{ transformOrigin: "74px 72px" }}>
-            <line x1="74" y1="72" x2="88" y2="83" stroke={`url(#pg${uid})`} strokeWidth="9.5" strokeLinecap="round" />
-            <g className="fc-shin" style={{ transformOrigin: "88px 83px" }}>
-              <line x1="88" y1="83" x2="99" y2="87" stroke={`url(#pg${uid})`} strokeWidth="7" strokeLinecap="round" />
-              <line x1="99" y1="87" x2="106" y2="90" stroke="#e7e5e4" strokeWidth="4.5" strokeLinecap="round" />
-            </g>
-          </g>
-        </g>
-      </g>
-    </svg>
-  );
-}
-
-function YogaPose({ c, v = 0, mir = false, uid }: { c: FC; v?: number; mir?: boolean; uid: string }) {
-  return (
-    <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
-      <FigDefs uid={uid} c={c} />
-      <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
-        <ellipse cx="62" cy="98" rx="31" ry="3.2" fill="#000" opacity="0.5" filter={`url(#bl${uid})`} />
-        <g className="fc-body">
-          <line x1="46" y1="70" x2="36" y2="93" stroke={c.skinD} strokeWidth="5.5" strokeLinecap="round" />
-          <line x1="46" y1="70" x2="68" y2="46" stroke={`url(#tg${uid})`} strokeWidth="12" strokeLinecap="round" />
-          <path d="M 48 66 Q 58 55 66 48" stroke={tint(c.shirt, 0.4)} strokeWidth="1.5" fill="none" opacity="0.6" />
-          <line x1="68" y1="46" x2="80" y2="64" stroke={`url(#pg${uid})`} strokeWidth="9.5" strokeLinecap="round" />
-          <line x1="80" y1="64" x2="93" y2="85" stroke={`url(#pg${uid})`} strokeWidth="7" strokeLinecap="round" />
-          <g className="fc-foot">
-            <path d="M 91 84 L 99 86 Q 102 87.5 101 90 L 90 89 Z" fill="#e7e5e4" />
-          </g>
-          {v === 2 && <line x1="68" y1="46" x2="62" y2="30" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />}
-          {v === 2 && <circle cx="62" cy="28" r="2.4" fill={c.skin} />}
-          <circle cx="46" cy="79" r="5.5" fill={`url(#hg${uid})`} />
-          <path d="M 40.5 77.4 Q 38.8 79.4 40.4 81.4" fill={c.skin} />
-          <circle cx="45" cy="78" r="0.7" fill="#1c1917" />
-          <path d="M 40.5 79 A 5.5 5.5 0 0 1 51.5 79 Z" fill={`url(#fh${uid})`} />
-          <line x1="49" y1="71" x2="39" y2="94" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />
-          <circle cx="47" cy="80" r="5.5" fill={`url(#hg${uid})`} />
-          <path d="M 41.5 78.4 Q 39.8 80.4 41.4 82.4" fill={c.skin} />
-          <path d="M 41.5 80 A 5.5 5.5 0 0 1 52.5 80 Z" fill={`url(#fh${uid})`} />
-          {v !== 2 && <line x1="52" y1="60" x2="42" y2="50" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />}
-          {v !== 2 && <circle cx="41" cy="48" r="2.4" fill={c.skin} />}
-        </g>
-      </g>
-    </svg>
-  );
-}
-
-function BridgeRig({ c, mir = false, uid }: { c: FC; mir?: boolean; uid: string }) {
-  return (
-    <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
-      <FigDefs uid={uid} c={c} />
-      <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
-        <ellipse cx="66" cy="98" rx="32" ry="3.2" fill="#000" opacity="0.5" filter={`url(#bl${uid})`} />
-        <g className="fc-body">
-          <line x1="38" y1="80" x2="46" y2="78" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />
-          <g className="fc-torso">
-            <line x1="40" y1="80" x2="68" y2="74" stroke={`url(#tg${uid})`} strokeWidth="12" strokeLinecap="round" />
-            <circle cx="32" cy="82" r="6" fill={`url(#hg${uid})`} />
-            <path d="M 26.4 80.4 Q 24.8 82.4 26.4 84.4" fill={c.skin} />
-            <circle cx="30.5" cy="81" r="0.7" fill="#1c1917" />
-            <path d="M 26 82 A 6 6 0 0 1 38 82 Z" fill={`url(#fh${uid})`} />
-          </g>
-          <g className="fc-thigh" style={{ transformOrigin: "68px 74px" }}>
-            <line x1="68" y1="74" x2="88" y2="62" stroke={`url(#pg${uid})`} strokeWidth="9.5" strokeLinecap="round" />
-            <g className="fc-shin" style={{ transformOrigin: "88px 62px" }}>
-              <line x1="88" y1="62" x2="97" y2="84" stroke={`url(#pg${uid})`} strokeWidth="7" strokeLinecap="round" />
-              <line x1="97" y1="84" x2="105" y2="86" stroke="#e7e5e4" strokeWidth="4.5" strokeLinecap="round" />
-            </g>
-          </g>
-        </g>
-      </g>
-    </svg>
-  );
-}
-
-const FXK: Record<string, string[]> = {
-  squat: ["fx-squat1", "fx-squat2", "fx-squat3"],
-  lunge: ["fx-lunge1", "fx-lunge2"],
-  hinge: ["fx-hinge1", "fx-hinge2"],
-  pushup: ["fx-pushup"],
-  press: ["fx-press"],
-  row: ["fx-row"],
-  lateral: ["fx-lateral"],
-  curl: ["fx-curl"],
-  bridge: ["fx-bridge"],
-  coreH: ["fx-coreh"],
-  plankLow: ["fx-planklow"],
-  stretch: ["fx-stretch1", "fx-stretch2"],
-  calf: ["fx-calf"],
-  jack: ["fx-jack1", "fx-jack2", "fx-jack3"],
-};
-
-function FigBody({ cat, id, tk }: { cat: string; id: number; tk: string }) {
-  const c = PALS[id % PALS.length];
-  const v = id % 3;
-  const mir = id % 2 === 1;
-  const uid = `f${id}`;
-  if (tk === "pushup") return <PushPose c={c} mir={mir} uid={uid} />;
-  if (tk === "coreH") return <CorePose c={c} mir={mir} uid={uid} />;
-  if (tk === "plankLow") return <CorePose c={c} v={2} mir={mir} uid={uid} />;
-  if (tk === "bridge") return <BridgeRig c={c} mir={mir} uid={uid} />;
-  if (tk === "stretch") return <YogaPose c={c} v={v} mir={mir} uid={uid} />;
-  if (tk === "jack") return <FrontRig c={c} v={v} mir={mir} uid={uid} />;
-  return <SideRig c={c} v={v} mir={mir} uid={uid} />;
-}
-
-function ExFig({ ex, cls = "", big = false }: { ex: Exercise; cls?: string; big?: boolean }) {
-  const classes = FXK[ex.tpl.key] ?? FXK.squat;
-  return (
-    <div
-      className={`${classes[ex.id % classes.length]} fxr relative w-full ${big ? "h-44" : "h-24"} flex items-end justify-center overflow-hidden ${cls}`}
-      style={{ "--fcd": `${(-(ex.id * 0.53) % 2.1).toFixed(2)}s` } as React.CSSProperties}
+    <svg
+      ref={rootRef} viewBox="0 0 120 118" className={cls || height} aria-hidden="true"
+      style={orbit ? { touchAction: "none", cursor: dragRef.current ? "grabbing" : "grab" } : undefined}
+      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
     >
-      <div className={`relative ${big ? "scale-125 origin-bottom" : ""} pb-1`}>
-        <FigBody cat={ex.cat} id={ex.id} tk={ex.tpl.key} />
-      </div>
-    </div>
+      <defs>
+        <radialGradient id={`hg3d${uid}`} cx="0.38" cy="0.32" r="0.95">
+          <stop offset="0" stopColor={tint(pal.skin, 0.25)} />
+          <stop offset="0.65" stopColor={pal.skin} />
+          <stop offset="1" stopColor={shade(pal.skin, 0.32)} />
+        </radialGradient>
+        <filter id={`bl3d${uid}`} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6" /></filter>
+      </defs>
+      <ellipse ref={ref("shd")} cx="60" cy="106.5" rx="16" ry="3.2" fill="#000" opacity="0.3" filter={`url(#bl3d${uid})`} />
+      <g ref={backG} />
+      <g>
+        <line ref={ref("o_pc")} strokeLinecap="round" /><line ref={ref("t_pc")} strokeLinecap="round" />
+        <line ref={ref("o_cn")} strokeLinecap="round" /><line ref={ref("t_cn")} strokeLinecap="round" />
+        <line ref={ref("o_csL")} strokeLinecap="round" /><line ref={ref("t_csL")} strokeLinecap="round" />
+        <line ref={ref("o_csR")} strokeLinecap="round" /><line ref={ref("t_csR")} strokeLinecap="round" />
+        <line ref={ref("o_hpL")} strokeLinecap="round" /><line ref={ref("t_hpL")} strokeLinecap="round" />
+        <line ref={ref("o_hpR")} strokeLinecap="round" /><line ref={ref("t_hpR")} strokeLinecap="round" />
+        <circle ref={ref("hd")} cx="60" cy="20" r="6" fill={`url(#hg3d${uid})`} stroke="#241c14" />
+        <circle ref={ref("nose")} cx="60" cy="20" r="1" fill={shade(pal.skinD, 0.25)} opacity="0" />
+      </g>
+      <g ref={frontG}>
+        {leg("L")}{leg("R")}{arm("L")}{arm("R")}
+      </g>
+    </svg>
   );
 }
+
 
 interface Exercise { id: number; name: string; nameBn: string; cat: string; tpl: Template; down: number; up: number; }
 const EXERCISES: Exercise[] = EX_DEFS.map(([name, nameBn, cat, tpl, d, u], i) => ({
@@ -787,11 +858,11 @@ async function loadPoseEngine() {
   const visionUrl = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
   const vision: any = await dynImport(visionUrl);
   const files = await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-  const landmarker = await vision.PoseLandmarker.createFromOptions(files, {
-    baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate: "GPU" },
+  const make = (delegate: string) => vision.PoseLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate },
     runningMode: "VIDEO", numPoses: 1,
   });
-  return landmarker;
+  try { return await make("GPU"); } catch { return await make("CPU"); }
 }
 
 /* ============================================================
@@ -817,7 +888,8 @@ function ExDetail({ ex, t, lang, onClose, onStart }: {
           className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-[#14120E]/[0.04] border border-amber-300/30 text-stone-300 hover:text-white hover:border-amber-300/30/60 flex items-center justify-center transition-colors">
           <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-        <ExFig ex={ex} big />
+        <ExFig ex={ex} big orbit />
+        <p className="text-[11px] text-center text-amber-200/50 -mt-1 mb-2">{t.drag360}</p>
         <div className="p-5">
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="text-[11px] px-2.5 py-1 rounded-full bg-amber-400/10 border border-amber-300/40 text-amber-300 font-medium">{lang === "bn" ? CATS_BN[ex.cat] : ex.cat}</span>
@@ -879,6 +951,7 @@ function App() {
   const [secs, setSecs] = useState(0);
   const [fb, setFb] = useState({ text: STR.en.ready, tone: "good" as "good" | "warn" | "bad" });
   const [status, setStatus] = useState<"idle" | "loading" | "live" | "sim" | "error">("idle");
+  const [streamOn, setStreamOn] = useState(false);
   const [angle, setAngle] = useState(0);
   const [log, setLog] = useState<RepRec[]>([]);
   const [running, setRunning] = useState(false);
@@ -922,8 +995,9 @@ function App() {
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+        try { await videoRef.current.play(); } catch {}
       }
+      setStreamOn(true);
       if (!lmRef.current) lmRef.current = await loadPoseEngine();
       setStatus("live");
       setFb({ text: t.ready, tone: "good" });
@@ -937,6 +1011,7 @@ function App() {
     cancelAnimationFrame(rafRef.current);
     streamRef.current?.getTracks().forEach((tr) => tr.stop());
     streamRef.current = null;
+    setStreamOn(false);
     setRunning(false);
     setStatus("idle");
   }, []);
@@ -1071,7 +1146,6 @@ function App() {
   if (view === "landing") {
     return (
       <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans relative overflow-hidden">
-        <style>{FIG_CSS}</style>
         <div className="absolute -top-32 -right-32 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-40 -left-24 w-96 h-96 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute top-1/3 left-1/2 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
@@ -1114,6 +1188,9 @@ function App() {
             </div>
           </section>
           <p className="text-xs text-amber-200/50 text-center mt-12">{t.disclaimer}</p>
+          <footer className="mt-4 text-center">
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026</p>
+          </footer>
         </main>
         {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
       </div>
@@ -1124,7 +1201,6 @@ function App() {
   if (view === "home") {
     return (
       <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans">
-        <style>{FIG_CSS}</style>
         <header className="border-b border-white/10 bg-[#0B0A08]/90 backdrop-blur sticky top-0 z-10">
           <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
             <div>
@@ -1172,6 +1248,9 @@ function App() {
             ))}
           </div>
           <p className="text-xs text-amber-200/50 mt-8 text-center">{t.disclaimer}</p>
+          <footer className="mt-4 pb-2 text-center">
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026</p>
+          </footer>
         </main>
         {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
       </div>
@@ -1184,7 +1263,6 @@ function App() {
     const bad = log.length - clean;
     return (
       <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans">
-        <style>{FIG_CSS}</style>
         <main className="max-w-lg mx-auto px-4 py-10">
           <h1 className="font-display text-2xl font-bold mb-1">{t.summary}</h1>
           <p className="text-sm text-stone-400 mb-6">{fmt(ex)}</p>
@@ -1219,6 +1297,9 @@ function App() {
             <button onClick={() => setView("home")}
               className="flex-1 bg-[#14120E] border border-amber-300/30 py-3 rounded-xl text-stone-200 hover:border-amber-300/30/60 transition-colors">{t.back}</button>
           </div>
+          <footer className="mt-6 text-center">
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026</p>
+          </footer>
         </main>
       </div>
     );
@@ -1227,7 +1308,6 @@ function App() {
   /* ================= SESSION ================= */
   return (
     <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans">
-      <style>{FIG_CSS}</style>
       <header className="border-b border-white/10 sticky top-0 bg-[#0B0A08]/90 backdrop-blur z-10">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           <button onClick={() => { stopCamera(); setView("home"); }} className="text-sm text-stone-400 hover:text-stone-200">‹ {t.back}</button>
@@ -1247,16 +1327,22 @@ function App() {
       <main className="max-w-5xl mx-auto px-4 py-5 grid md:grid-cols-5 gap-4">
         <div className="md:col-span-3">
           <div className="relative bg-[#14120E] border border-white/10 rounded-2xl overflow-hidden aspect-[4/3]">
-            <video ref={videoRef} playsInline muted className={`absolute inset-0 w-full h-full object-cover ${status === "live" ? "" : "opacity-0"}`} style={{ transform: "scaleX(-1)" }} />
+            <video ref={videoRef} playsInline muted className={`absolute inset-0 w-full h-full object-cover ${streamOn ? "" : "opacity-0"}`} style={{ transform: "scaleX(-1)" }} />
             <canvas ref={canvasRef} className={`absolute inset-0 w-full h-full ${status === "live" ? "" : "hidden"}`} style={{ transform: "scaleX(-1)" }} />
-            {status !== "live" && (
+            {status !== "live" && !streamOn && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-                {ex && <div className="w-44 rounded-2xl overflow-hidden border border-white/10 shadow-lg shadow-amber-500/5"><ExFig ex={ex} /></div>}
+                {ex && <div className="w-44 rounded-2xl overflow-hidden border border-white/10 shadow-lg shadow-amber-500/5"><ExFig ex={ex} orbit /></div>}
                 <p className="text-sm text-stone-400 max-w-xs">{status === "loading" ? t.modelLoad : status === "sim" ? t.modelFail : t.camHint}</p>
                 {(status === "idle" || status === "error") && (
                   <button onClick={startCamera} className="bg-gradient-to-r from-amber-300 to-yellow-500 hover:from-amber-200 hover:to-yellow-400 text-black font-bold px-6 py-2.5 rounded-xl text-sm transition-colors">{t.startCam}</button>
                 )}
                 {status === "loading" && <div className="w-6 h-6 border-2 border-amber-300 border-t-transparent rounded-full animate-spin" />}
+              </div>
+            )}
+            {status !== "live" && streamOn && (
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-slate-950/70 border-t border-slate-600 px-3 py-2.5 text-center">
+                {status === "loading" && <div className="w-4 h-4 shrink-0 border-2 border-amber-300 border-t-transparent rounded-full animate-spin" />}
+                <p className="text-xs text-stone-300">{status === "loading" ? t.modelLoad : t.modelFail}</p>
               </div>
             )}
             {status === "live" && (
@@ -1287,6 +1373,12 @@ function App() {
           </div>
         </div>
         <div className="md:col-span-2 space-y-3">
+          {ex && (
+            <div className="relative bg-[#14120E] border border-white/10 rounded-2xl overflow-hidden">
+              <ExFig ex={ex} orbit cls="w-full h-40" />
+              <span className="absolute top-2 right-2 text-[10px] font-semibold uppercase tracking-wider text-amber-300/80 bg-black/40 border border-amber-300/30 rounded-full px-2 py-0.5">360°</span>
+            </div>
+          )}
           <div className="bg-[#14120E] border border-white/10 rounded-2xl p-4">
             <div className="flex justify-between text-xs text-amber-200/50 uppercase tracking-wide mb-1">
               <span>{ex?.tpl.hold ? t.time : t.reps}</span><span>{t.formScore}</span>
@@ -1318,7 +1410,10 @@ function App() {
           </div>
         </div>
       </main>
-      <p className="text-xs text-amber-200/50 text-center pb-6 max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
+      <p className="text-xs text-amber-200/50 text-center max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
+      <footer className="pb-6 pt-3 text-center">
+        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026</p>
+      </footer>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
   );
@@ -1326,7 +1421,6 @@ function App() {
 
 
 ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-
 </script>
 </body>
 </html>
