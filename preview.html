@@ -412,7 +412,130 @@ function genHinge(p: number, v: number): Joints {
   });
 }
 function genPush(p: number, v: number): Joints {
+  const k = v - 44;
   const w = wave(p);
+  const ep: V3 = v3(-1, -0.15, -0.25);
+  const epo = mul3(ep, -1) as V3;
+  if (k === 1) {
+    const dy = 4 * w;
+    return floorBase(
+      v3(0, 12 - 3 * w, 0), v3(0, 16 - 4.5 * w, 22), v3(0, 18 - 5 * w, 33),
+      v3(-6.5, 17 - 4.5 * w, 23), v3(6.5, 17 - 4.5 * w, 23),
+      v3(-7, 3, 34), v3(7, 3, 34), ep, epo,
+      v3(-3.5, 11 - 3 * w, -14), v3(3.5, 11 - 3 * w, -14),
+      v3(-3, 9, -33), v3(3, 9, -33), v3(-3, 6.5, -38), v3(3, 6.5, -38),
+      v3(0, -0.6, 0.8), v3(0, -0.6, 0.8));
+  }
+  if (k === 2) {
+    const dy = 6 * w;
+    return floorBase(
+      v3(0, 20 - 5 * w, 0), v3(0, 23 - dy, 24), v3(0, 24.5 - dy, 35.5),
+      v3(-6.5, 24.5 - dy, 25), v3(6.5, 24.5 - dy, 25),
+      v3(-11.5, 3, 34), v3(11.5, 3, 34),
+      v3(-1.2, -0.1, -0.15), v3(1.2, -0.1, -0.15),
+      v3(-3.5, 19 - 5 * w, 0), v3(3.5, 19 - 5 * w, 0),
+      v3(-2.5, 5, -42), v3(2.5, 5, -42), v3(-2.5, 1, -47), v3(2.5, 1, -47),
+      v3(0, -0.6, 0.8), v3(0, -0.6, 0.8));
+  }
+  if (k === 3) {
+    const dy = 6.5 * w;
+    return floorBase(
+      v3(0, 20 - 5 * w, 0), v3(0, 23 - dy, 24), v3(0, 24.5 - dy, 35.5),
+      v3(-6.5, 24.5 - dy, 25), v3(6.5, 24.5 - dy, 25),
+      v3(-1.6, 3, 34), v3(1.6, 3, 34),
+      v3(-1.5, -0.05, 0.15), v3(1.5, -0.05, 0.15),
+      v3(-3.5, 19 - 5 * w, 0), v3(3.5, 19 - 5 * w, 0),
+      v3(-2.5, 5, -42), v3(2.5, 5, -42), v3(-2.5, 1, -47), v3(2.5, 1, -47),
+      v3(0, -0.6, 0.8), v3(0, -0.6, 0.8));
+  }
+  if (k === 4) {
+    const dy = 4 * w;
+    return floorBase(
+      v3(0, 13 - 3 * w, 2), v3(0, 21 - 4 * w, 20), v3(0, 24 - 5 * w, 31),
+      v3(-6.5, 22 - 4 * w, 21), v3(6.5, 22 - 4 * w, 21),
+      v3(-6.5, 14, 38), v3(6.5, 14, 38),
+      v3(-1, -0.3, -0.2), v3(1, -0.3, -0.2),
+      v3(-3.5, 12 - 3 * w, -10), v3(3.5, 12 - 3 * w, -10),
+      v3(-2.5, 5, -40), v3(2.5, 5, -40), v3(-2.5, 1, -45), v3(2.5, 1, -45),
+      v3(0, -0.6, 0.8), v3(0, -0.6, 0.8));
+  }
+  if (k === 5) {
+    const dy = 5 * w;
+    return floorBase(
+      v3(0, 19 - 4 * w, -2), v3(0, 22 - 5 * w, 24), v3(0, 23 - 6 * w, 35),
+      v3(-6.5, 23.5 - 5 * w, 25), v3(6.5, 23.5 - 5 * w, 25),
+      v3(-7, 3, 36), v3(7, 3, 36), ep, epo,
+      v3(-3.5, 18 - 4 * w, -6), v3(3.5, 18 - 4 * w, -6),
+      v3(-2.5, 13, -48), v3(2.5, 13, -48), v3(-2.5, 12, -52), v3(2.5, 12, -52),
+      v3(0, -0.6, 0.8), v3(0, -0.6, 0.8));
+  }
+  if (k === 6) {
+    const dy = 3.5 * w;
+    return floorBase(
+      v3(0, 25 - 2 * w, -2), v3(0, 20 - dy, 26), v3(0, 16.5 - 5 * w, 35),
+      v3(-6.5, 21 - dy, 27), v3(6.5, 21 - dy, 27),
+      v3(-6.5, 3, 38), v3(6.5, 3, 38),
+      v3(-1.2, -0.2, 0.3), v3(1.2, -0.2, 0.3),
+      v3(-3.5, 24 - 2 * w, -8), v3(3.5, 24 - 2 * w, -8),
+      v3(-2.5, 5, -40), v3(2.5, 5, -40), v3(-2.5, 1, -44), v3(2.5, 1, -44),
+      v3(0, -0.6, 0.8), v3(0, -0.6, 0.8));
+  }
+  if (k === 7) {
+    const dy = 5 * w;
+    const swoop = Math.max(0, Math.sin(p * Math.PI * 2));
+    return floorBase(
+      v3(0, 19 - 6.5 * w, 0), v3(0, 22 - dy, 22 + 9 * swoop), v3(0, 24 - 6 * w + 3 * swoop, 33 + 13 * swoop),
+      v3(-6.5, 23.5 - dy, 23 + 9 * swoop), v3(6.5, 23.5 - dy, 23 + 9 * swoop),
+      v3(-7.5, 3, 34), v3(7.5, 3, 34), ep, epo,
+      v3(-3.5, 18.5 - 6 * w, -2), v3(3.5, 18.5 - 6 * w, -2),
+      v3(-2.5, 4, -43), v3(2.5, 4, -43), v3(-2.5, 1, -47), v3(2.5, 1, -47),
+      v3(0, -0.6, 0.8), v3(0, -0.6, 0.8));
+  }
+  if (k === 8) {
+    const dy = 5.3 + 0.22 * Math.sin(p * Math.PI * 12);
+    return floorBase(
+      v3(0, 20 - 5 * w, 0), v3(0, 23 - dy, 24), v3(0, 24.5 - dy, 35.5),
+      v3(-6.5, 24.5 - dy, 25), v3(6.5, 24.5 - dy, 25),
+      v3(-7.5, 3, 34), v3(7.5, 3, 34), ep, epo,
+      v3(-3.5, 19 - 5 * w, 0), v3(3.5, 19 - 5 * w, 0),
+      v3(-2.5, 5, -42), v3(2.5, 5, -42), v3(-2.5, 1, -47), v3(2.5, 1, -47),
+      v3(0, -0.6, 0.8), v3(0, -0.6, 0.8));
+  }
+  if (k === 9) {
+    const dy = 6.5 * w;
+    return floorBase(
+      v3(0, 20 - 5 * w, 0), v3(0, 23 - dy, 24), v3(0, 24.5 - 7 * w, 35.5),
+      v3(-6.5, 24.5 - 6.5 * w, 25), v3(6.5, 24.5 - 6.5 * w, 25),
+      v3(-12.5, 3, 34), v3(3, 3, 34),
+      v3(-1, -0.12, -0.1), v3(1.6, -0.1, 0.25),
+      v3(-3.5, 19 - 5 * w, 0), v3(3.5, 19 - 5 * w, 0),
+      v3(-2.5, 5, -42), v3(2.5, 5, -42), v3(-2.5, 1, -47), v3(2.5, 1, -47),
+      v3(0, -0.6, 0.8), v3(0, -0.6, 0.8));
+  }
+  if (k === 10) {
+    const lift = Math.pow(Math.max(0, Math.sin(p * Math.PI * 2)), 3);
+    const dy = 5 * w;
+    const ly = 3.5 * lift;
+    return floorBase(
+      v3(0, 20 - 5 * w + ly, 0), v3(0, 23 - dy + ly, 24), v3(0, 24.5 - dy + ly, 35.5),
+      v3(-6.5, 24.5 - dy + ly, 25), v3(6.5, 24.5 - dy + ly, 25),
+      v3(-7.5, 3 + 10 * lift, 34 + 2 * lift), v3(7.5, 3 + 10 * lift, 34 + 2 * lift), ep, epo,
+      v3(-3.5, 19 - 5 * w + ly, 0), v3(3.5, 19 - 5 * w + ly, 0),
+      v3(-2.5, 5 + 2 * lift, -42), v3(2.5, 5 + 2 * lift, -42), v3(-2.5, 1 + 1.5 * lift, -47), v3(2.5, 1 + 1.5 * lift, -47),
+      v3(0, -0.6, 0.8), v3(0, -0.6, 0.8));
+  }
+  if (k === 11) {
+    const pw = p < 0.6 ? (p / 0.6) * 0.46 : p < 0.8 ? 0.46 + ((p - 0.6) / 0.2) * 0.04 : 0.5 + ((p - 0.8) / 0.2) * 0.5;
+    const wt = wave(pw);
+    const dy = 6.5 * wt;
+    return floorBase(
+      v3(0, 20 - 5 * wt, 0), v3(0, 23 - dy, 24), v3(0, 24.5 - dy, 35.5),
+      v3(-6.5, 24.5 - dy, 25), v3(6.5, 24.5 - dy, 25),
+      v3(-7.5, 3, 34), v3(7.5, 3, 34), ep, epo,
+      v3(-3.5, 19 - 5 * wt, 0), v3(3.5, 19 - 5 * wt, 0),
+      v3(-2.5, 5, -42), v3(2.5, 5, -42), v3(-2.5, 1, -47), v3(2.5, 1, -47),
+      v3(0, -0.6, 0.8), v3(0, -0.6, 0.8));
+  }
   const av = v % 3;
   const hx = [7.5, 10.5, 2.5][av];
   const dy = 6 * w;
@@ -1811,7 +1934,7 @@ function App() {
               className="flex-1 bg-[#14120E] border border-amber-300/30 py-3 rounded-xl text-stone-200 hover:border-amber-300/30/60 transition-colors">{t.back}</button>
           </div>
           <footer className="mt-6 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.0</p>
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.1</p>
           </footer>
         </main>
       </div>
@@ -1925,7 +2048,7 @@ function App() {
       </main>
       <p className="text-xs text-amber-200/50 text-center max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
       <footer className="pb-6 pt-3 text-center">
-        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.0</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.1</p>
       </footer>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
