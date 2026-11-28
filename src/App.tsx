@@ -218,89 +218,187 @@ const EX_DEFS: [string, string, string, Template, number?, number?][] = [
 ];
 
 /* ============================================================
-   Figures — articulated human rigs, per-exercise variety,
-   transparent (page provides the background)
+   Figures — gradient-shaded 3D-look human rigs; every template
+   performs its own exercise motion, per-exercise variety
    ============================================================ */
+function shade(hex: string, k = 0.28): string {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v: number) => Math.round(v * (1 - k));
+  return `#${((f((n >> 16) & 255) << 16) | (f((n >> 8) & 255) << 8) | f(n & 255)).toString(16).padStart(6, "0")}`;
+}
+function tint(hex: string, k = 0.35): string {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v: number) => Math.round(v + (255 - v) * k);
+  return `#${((f((n >> 16) & 255) << 16) | (f((n >> 8) & 255) << 8) | f(n & 255)).toString(16).padStart(6, "0")}`;
+}
+
 const FIG_CSS = `
-.fc-body,.fc-torso,.fc-thigh,.fc-shin,.fc-uarm,.fc-farm,.fc-thighB,.fc-shinB,.fc-uarmB,.fc-farmB,.fc-shadow{transform-box:view-box}
-@keyframes fcDrop{from{transform:translateY(0)}to{transform:translateY(7px)}}
-@keyframes fcHop{from{transform:translateY(0)}to{transform:translateY(-3px)}}
-@keyframes fcBreath{from{transform:translateY(0)}to{transform:translateY(3px)}}
-@keyframes fcSway{from{transform:rotate(0deg)}to{transform:rotate(2deg)}}
-@keyframes fcShadowIn{from{transform:scaleX(1)}to{transform:scaleX(.86)}}
+.fc-body,.fc-body2,.fc-torso,.fc-thigh,.fc-shin,.fc-uarm,.fc-farm,.fc-thighB,.fc-shinB,.fc-uarmB,.fc-farmB,.fc-shadow,.fc-foot{transform-box:view-box}
+@keyframes fcDrop{from{transform:translateY(0)}to{transform:translateY(8px)}}
+@keyframes fcDrop2{from{transform:translateY(0)}to{transform:translateY(5px)}}
+@keyframes fcHop{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes fcBreath{from{transform:translateY(0)}to{transform:translateY(2.5px)}}
+@keyframes fcSway{from{transform:rotate(0deg)}to{transform:rotate(2.5deg)}}
+@keyframes fcShadowIn{from{transform:scaleX(1)}to{transform:scaleX(.84)}}
+@keyframes fcShadowIn2{from{transform:scaleX(1)}to{transform:scaleX(.92)}}
 @keyframes fcShadowOut{from{transform:scaleX(1)}to{transform:scaleX(.96)}}
-@keyframes fcTorsoS{from{transform:rotate(0)}to{transform:rotate(28deg)}}
-@keyframes fcThighS{from{transform:rotate(0)}to{transform:rotate(-72deg)}}
-@keyframes fcShinS{from{transform:rotate(0)}to{transform:rotate(78deg)}}
-@keyframes fcUarmS{from{transform:rotate(0)}to{transform:rotate(-50deg)}}
-@keyframes fcFarmS{from{transform:rotate(0)}to{transform:rotate(-20deg)}}
-@keyframes fcTorsoL{from{transform:rotate(0)}to{transform:rotate(6deg)}}
-@keyframes fcThighL{from{transform:rotate(0)}to{transform:rotate(-48deg)}}
-@keyframes fcShinL{from{transform:rotate(0)}to{transform:rotate(52deg)}}
-@keyframes fcThighLB{from{transform:rotate(0)}to{transform:rotate(26deg)}}
-@keyframes fcShinLB{from{transform:rotate(0)}to{transform:rotate(22deg)}}
-@keyframes fcUarmL{from{transform:rotate(0)}to{transform:rotate(-28deg)}}
-@keyframes fcFarmL{from{transform:rotate(0)}to{transform:rotate(-22deg)}}
-@keyframes fcTorsoH{from{transform:rotate(0)}to{transform:rotate(52deg)}}
-@keyframes fcThighH{from{transform:rotate(0)}to{transform:rotate(-10deg)}}
-@keyframes fcShinH{from{transform:rotate(0)}to{transform:rotate(12deg)}}
-@keyframes fcUarmH{from{transform:rotate(0)}to{transform:rotate(-35deg)}}
-@keyframes fcUarmP{from{transform:rotate(0)}to{transform:rotate(-160deg)}}
-@keyframes fcFarmP{from{transform:rotate(0)}to{transform:rotate(-12deg)}}
+@keyframes fcTorsoS1{from{transform:rotate(0)}to{transform:rotate(34deg)}}
+@keyframes fcThighS1{from{transform:rotate(0)}to{transform:rotate(-78deg)}}
+@keyframes fcShinS1{from{transform:rotate(0)}to{transform:rotate(84deg)}}
+@keyframes fcUarmS1{from{transform:rotate(0)}to{transform:rotate(-55deg)}}
+@keyframes fcFarmS1{from{transform:rotate(0)}to{transform:rotate(-25deg)}}
+@keyframes fcTorsoS2{from{transform:rotate(0)}to{transform:rotate(20deg)}}
+@keyframes fcThighS2{from{transform:rotate(0)}to{transform:rotate(-52deg)}}
+@keyframes fcShinS2{from{transform:rotate(0)}to{transform:rotate(58deg)}}
+@keyframes fcUarmS2{from{transform:rotate(0)}to{transform:rotate(-35deg)}}
+@keyframes fcTorsoS3{from{transform:rotate(0)}to{transform:rotate(10deg)}}
+@keyframes fcThighS3{from{transform:rotate(0)}to{transform:rotate(-26deg)}}
+@keyframes fcShinS3{from{transform:rotate(0)}to{transform:rotate(30deg)}}
+@keyframes fcUarmS3{from{transform:rotate(0)}to{transform:rotate(-18deg)}}
+@keyframes fcTorsoL1{from{transform:rotate(0)}to{transform:rotate(8deg)}}
+@keyframes fcThighL1{from{transform:rotate(0)}to{transform:rotate(-56deg)}}
+@keyframes fcShinL1{from{transform:rotate(0)}to{transform:rotate(62deg)}}
+@keyframes fcThighLB1{from{transform:rotate(0)}to{transform:rotate(26deg)}}
+@keyframes fcShinLB1{from{transform:rotate(0)}to{transform:rotate(24deg)}}
+@keyframes fcUarmL1{from{transform:rotate(0)}to{transform:rotate(-30deg)}}
+@keyframes fcFarmL1{from{transform:rotate(0)}to{transform:rotate(-24deg)}}
+@keyframes fcTorsoL2{from{transform:rotate(0)}to{transform:rotate(12deg)}}
+@keyframes fcThighL2{from{transform:rotate(0)}to{transform:rotate(-40deg)}}
+@keyframes fcShinL2{from{transform:rotate(0)}to{transform:rotate(44deg)}}
+@keyframes fcThighLB2{from{transform:rotate(0)}to{transform:rotate(58deg)}}
+@keyframes fcShinLB2{from{transform:rotate(0)}to{transform:rotate(60deg)}}
+@keyframes fcTorsoH1{from{transform:rotate(0)}to{transform:rotate(56deg)}}
+@keyframes fcUarmH1{from{transform:rotate(0)}to{transform:rotate(-56deg)}}
+@keyframes fcFarmH1{from{transform:rotate(0)}to{transform:rotate(-6deg)}}
+@keyframes fcTorsoH2{from{transform:rotate(0)}to{transform:rotate(38deg)}}
+@keyframes fcThighH2{from{transform:rotate(0)}to{transform:rotate(-14deg)}}
+@keyframes fcShinH2{from{transform:rotate(0)}to{transform:rotate(16deg)}}
+@keyframes fcUarmH2{from{transform:rotate(0)}to{transform:rotate(-38deg)}}
+@keyframes fcBodyP{from{transform:rotate(0) translateY(0)}to{transform:rotate(-5deg) translateY(2px)}}
+@keyframes fcUarmP{from{transform:rotate(0)}to{transform:rotate(14deg)}}
+@keyframes fcFarmP{from{transform:rotate(0)}to{transform:rotate(-18deg)}}
+@keyframes fcUarmPr{from{transform:rotate(0)}to{transform:rotate(-158deg)}}
+@keyframes fcFarmPr{from{transform:rotate(0)}to{transform:rotate(-14deg)}}
 @keyframes fcTorsoR{from{transform:rotate(0)}to{transform:rotate(45deg)}}
 @keyframes fcThighR{from{transform:rotate(0)}to{transform:rotate(-8deg)}}
 @keyframes fcShinR{from{transform:rotate(0)}to{transform:rotate(10deg)}}
-@keyframes fcUarmR{from{transform:rotate(0)}to{transform:rotate(-30deg)}}
-@keyframes fcFarmR{from{transform:rotate(0)}to{transform:rotate(-65deg)}}
-@keyframes fcUarmC{from{transform:rotate(0)}to{transform:rotate(-8deg)}}
-@keyframes fcFarmC{from{transform:rotate(0)}to{transform:rotate(-118deg)}}
-@keyframes fcUarmJ{from{transform:rotate(0)}to{transform:rotate(150deg)}}
-@keyframes fcUarmJR{from{transform:rotate(0)}to{transform:rotate(-150deg)}}
+@keyframes fcUarmR{from{transform:rotate(0)}to{transform:rotate(-28deg)}}
+@keyframes fcFarmR{from{transform:rotate(0)}to{transform:rotate(-68deg)}}
+@keyframes fcUarmLa{from{transform:rotate(0)}to{transform:rotate(-88deg)}}
+@keyframes fcFarmLa{from{transform:rotate(0)}to{transform:rotate(-4deg)}}
+@keyframes fcUarmC{from{transform:rotate(0)}to{transform:rotate(-6deg)}}
+@keyframes fcFarmC{from{transform:rotate(0)}to{transform:rotate(-122deg)}}
+@keyframes fcTorsoBr{from{transform:rotate(0)}to{transform:rotate(-11deg)}}
+@keyframes fcThighBr{from{transform:rotate(0)}to{transform:rotate(-16deg)}}
+@keyframes fcThighC{from{transform:rotate(0)}to{transform:rotate(-38deg)}}
+@keyframes fcShinC{from{transform:rotate(0)}to{transform:rotate(30deg)}}
+@keyframes fcCalf{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes fcFootC{from{transform:rotate(0)}to{transform:rotate(-26deg)}}
+@keyframes fcUarmJ{from{transform:rotate(0)}to{transform:rotate(148deg)}}
+@keyframes fcUarmJR{from{transform:rotate(0)}to{transform:rotate(-148deg)}}
 @keyframes fcThighJ{from{transform:rotate(0)}to{transform:rotate(13deg)}}
 @keyframes fcThighJR{from{transform:rotate(0)}to{transform:rotate(-13deg)}}
+@keyframes fcUarmK{from{transform:rotate(0)}to{transform:rotate(55deg)}}
+@keyframes fcUarmKR{from{transform:rotate(0)}to{transform:rotate(-55deg)}}
+@keyframes fcThighK{from{transform:rotate(0)}to{transform:rotate(-46deg)}}
+@keyframes fcThighKR{from{transform:rotate(0)}to{transform:rotate(-8deg)}}
 .fxr g{animation-delay:var(--fcd,0s)!important}
-.fx-squat .fc-body{animation:fcDrop 1.9s ease-in-out infinite alternate}
-.fx-squat .fc-shadow{animation:fcShadowIn 1.9s ease-in-out infinite alternate}
-.fx-squat .fc-torso{animation:fcTorsoS 1.9s ease-in-out infinite alternate}
-.fx-squat .fc-thigh,.fx-squat .fc-thighB{animation:fcThighS 1.9s ease-in-out infinite alternate}
-.fx-squat .fc-shin,.fx-squat .fc-shinB{animation:fcShinS 1.9s ease-in-out infinite alternate}
-.fx-squat .fc-uarm,.fx-squat .fc-uarmB{animation:fcUarmS 1.9s ease-in-out infinite alternate}
-.fx-squat .fc-farm,.fx-squat .fc-farmB{animation:fcFarmS 1.9s ease-in-out infinite alternate}
-.fx-lunge .fc-body{animation:fcDrop 2s ease-in-out infinite alternate}
-.fx-lunge .fc-shadow{animation:fcShadowIn 2s ease-in-out infinite alternate}
-.fx-lunge .fc-torso{animation:fcTorsoL 2s ease-in-out infinite alternate}
-.fx-lunge .fc-thigh{animation:fcThighL 2s ease-in-out infinite alternate}
-.fx-lunge .fc-shin{animation:fcShinL 2s ease-in-out infinite alternate}
-.fx-lunge .fc-thighB{animation:fcThighLB 2s ease-in-out infinite alternate}
-.fx-lunge .fc-shinB{animation:fcShinLB 2s ease-in-out infinite alternate}
-.fx-lunge .fc-uarm,.fx-lunge .fc-uarmB{animation:fcUarmL 2s ease-in-out infinite alternate}
-.fx-lunge .fc-farm,.fx-lunge .fc-farmB{animation:fcFarmL 2s ease-in-out infinite alternate}
-.fx-hinge .fc-torso{animation:fcTorsoH 2.2s ease-in-out infinite alternate}
-.fx-hinge .fc-thigh,.fx-hinge .fc-thighB{animation:fcThighH 2.2s ease-in-out infinite alternate}
-.fx-hinge .fc-shin,.fx-hinge .fc-shinB{animation:fcShinH 2.2s ease-in-out infinite alternate}
-.fx-hinge .fc-uarm,.fx-hinge .fc-uarmB{animation:fcUarmH 2.2s ease-in-out infinite alternate}
-.fx-push .fc-body{animation:fcBreath 2.4s ease-in-out infinite alternate}
-.fx-push .fc-shadow{animation:fcShadowIn 2.4s ease-in-out infinite alternate}
+.fx-squat1 .fc-body{animation:fcDrop 2s ease-in-out infinite alternate}
+.fx-squat1 .fc-shadow{animation:fcShadowIn 2s ease-in-out infinite alternate}
+.fx-squat1 .fc-torso{animation:fcTorsoS1 2s ease-in-out infinite alternate}
+.fx-squat1 .fc-thigh,.fx-squat1 .fc-thighB{animation:fcThighS1 2s ease-in-out infinite alternate}
+.fx-squat1 .fc-shin,.fx-squat1 .fc-shinB{animation:fcShinS1 2s ease-in-out infinite alternate}
+.fx-squat1 .fc-uarm,.fx-squat1 .fc-uarmB{animation:fcUarmS1 2s ease-in-out infinite alternate}
+.fx-squat1 .fc-farm,.fx-squat1 .fc-farmB{animation:fcFarmS1 2s ease-in-out infinite alternate}
+.fx-squat2 .fc-body{animation:fcDrop2 1.7s ease-in-out infinite alternate}
+.fx-squat2 .fc-shadow{animation:fcShadowIn2 1.7s ease-in-out infinite alternate}
+.fx-squat2 .fc-torso{animation:fcTorsoS2 1.7s ease-in-out infinite alternate}
+.fx-squat2 .fc-thigh,.fx-squat2 .fc-thighB{animation:fcThighS2 1.7s ease-in-out infinite alternate}
+.fx-squat2 .fc-shin,.fx-squat2 .fc-shinB{animation:fcShinS2 1.7s ease-in-out infinite alternate}
+.fx-squat2 .fc-uarm,.fx-squat2 .fc-uarmB{animation:fcUarmS2 1.7s ease-in-out infinite alternate}
+.fx-squat3 .fc-body{animation:fcDrop2 1.2s ease-in-out infinite alternate}
+.fx-squat3 .fc-shadow{animation:fcShadowIn2 1.2s ease-in-out infinite alternate}
+.fx-squat3 .fc-torso{animation:fcTorsoS3 1.2s ease-in-out infinite alternate}
+.fx-squat3 .fc-thigh,.fx-squat3 .fc-thighB{animation:fcThighS3 1.2s ease-in-out infinite alternate}
+.fx-squat3 .fc-shin,.fx-squat3 .fc-shinB{animation:fcShinS3 1.2s ease-in-out infinite alternate}
+.fx-squat3 .fc-uarm,.fx-squat3 .fc-uarmB{animation:fcUarmS3 1.2s ease-in-out infinite alternate}
+.fx-lunge1 .fc-body{animation:fcDrop 2.1s ease-in-out infinite alternate}
+.fx-lunge1 .fc-shadow{animation:fcShadowIn 2.1s ease-in-out infinite alternate}
+.fx-lunge1 .fc-torso{animation:fcTorsoL1 2.1s ease-in-out infinite alternate}
+.fx-lunge1 .fc-thigh{animation:fcThighL1 2.1s ease-in-out infinite alternate}
+.fx-lunge1 .fc-shin{animation:fcShinL1 2.1s ease-in-out infinite alternate}
+.fx-lunge1 .fc-thighB{animation:fcThighLB1 2.1s ease-in-out infinite alternate}
+.fx-lunge1 .fc-shinB{animation:fcShinLB1 2.1s ease-in-out infinite alternate}
+.fx-lunge1 .fc-uarm,.fx-lunge1 .fc-uarmB{animation:fcUarmL1 2.1s ease-in-out infinite alternate}
+.fx-lunge1 .fc-farm,.fx-lunge1 .fc-farmB{animation:fcFarmL1 2.1s ease-in-out infinite alternate}
+.fx-lunge2 .fc-body{animation:fcDrop2 1.9s ease-in-out infinite alternate}
+.fx-lunge2 .fc-shadow{animation:fcShadowIn2 1.9s ease-in-out infinite alternate}
+.fx-lunge2 .fc-torso{animation:fcTorsoL2 1.9s ease-in-out infinite alternate}
+.fx-lunge2 .fc-thigh{animation:fcThighL2 1.9s ease-in-out infinite alternate}
+.fx-lunge2 .fc-shin{animation:fcShinL2 1.9s ease-in-out infinite alternate}
+.fx-lunge2 .fc-thighB{animation:fcThighLB2 1.9s ease-in-out infinite alternate}
+.fx-lunge2 .fc-shinB{animation:fcShinLB2 1.9s ease-in-out infinite alternate}
+.fx-lunge2 .fc-uarm,.fx-lunge2 .fc-uarmB{animation:fcUarmL1 1.9s ease-in-out infinite alternate}
+.fx-hinge1 .fc-torso{animation:fcTorsoH1 2.3s ease-in-out infinite alternate}
+.fx-hinge1 .fc-thigh,.fx-hinge1 .fc-thighB{animation:fcThighR 2.3s ease-in-out infinite alternate}
+.fx-hinge1 .fc-shin,.fx-hinge1 .fc-shinB{animation:fcShinR 2.3s ease-in-out infinite alternate}
+.fx-hinge1 .fc-uarm,.fx-hinge1 .fc-uarmB{animation:fcUarmH1 2.3s ease-in-out infinite alternate}
+.fx-hinge1 .fc-farm,.fx-hinge1 .fc-farmB{animation:fcFarmH1 2.3s ease-in-out infinite alternate}
+.fx-hinge2 .fc-torso{animation:fcTorsoH2 2.1s ease-in-out infinite alternate}
+.fx-hinge2 .fc-thigh,.fx-hinge2 .fc-thighB{animation:fcThighH2 2.1s ease-in-out infinite alternate}
+.fx-hinge2 .fc-shin,.fx-hinge2 .fc-shinB{animation:fcShinH2 2.1s ease-in-out infinite alternate}
+.fx-hinge2 .fc-uarm,.fx-hinge2 .fc-uarmB{animation:fcUarmH2 2.1s ease-in-out infinite alternate}
+.fx-pushup .fc-body2{animation:fcBodyP 1.7s ease-in-out infinite alternate;transform-origin:96px 86px}
+.fx-pushup .fc-shadow{animation:fcShadowIn2 1.7s ease-in-out infinite alternate}
+.fx-pushup .fc-uarm{animation:fcUarmP 1.7s ease-in-out infinite alternate}
+.fx-pushup .fc-farm{animation:fcFarmP 1.7s ease-in-out infinite alternate}
 .fx-press .fc-body{animation:fcHop 1.8s ease-in-out infinite alternate}
 .fx-press .fc-shadow{animation:fcShadowOut 1.8s ease-in-out infinite alternate}
-.fx-press .fc-uarm,.fx-press .fc-uarmB{animation:fcUarmP 1.8s ease-in-out infinite alternate}
-.fx-press .fc-farm,.fx-press .fc-farmB{animation:fcFarmP 1.8s ease-in-out infinite alternate}
-.fx-pull .fc-torso{animation:fcTorsoR 1.8s ease-in-out infinite alternate}
-.fx-pull .fc-thigh,.fx-pull .fc-thighB{animation:fcThighR 1.8s ease-in-out infinite alternate}
-.fx-pull .fc-shin,.fx-pull .fc-shinB{animation:fcShinR 1.8s ease-in-out infinite alternate}
-.fx-pull .fc-uarm,.fx-pull .fc-uarmB{animation:fcUarmR 1.8s ease-in-out infinite alternate}
-.fx-pull .fc-farm,.fx-pull .fc-farmB{animation:fcFarmR 1.8s ease-in-out infinite alternate}
-.fx-arms .fc-uarm,.fx-arms .fc-uarmB{animation:fcUarmC 1.5s ease-in-out infinite alternate}
-.fx-arms .fc-farm,.fx-arms .fc-farmB{animation:fcFarmC 1.5s ease-in-out infinite alternate}
-.fx-core .fc-body{animation:fcBreath 2s ease-in-out infinite alternate}
-.fx-yoga .fc-body{animation:fcSway 2.6s ease-in-out infinite alternate}
-.fx-cardio .fc-body{animation:fcHop .9s ease-in-out infinite alternate}
-.fx-cardio .fc-shadow{animation:fcShadowOut .9s ease-in-out infinite alternate}
-.fx-cardio .fc-uarm{animation:fcUarmJ .9s ease-in-out infinite alternate}
-.fx-cardio .fc-uarmB{animation:fcUarmJR .9s ease-in-out infinite alternate}
-.fx-cardio .fc-thigh{animation:fcThighJ .9s ease-in-out infinite alternate}
-.fx-cardio .fc-thighB{animation:fcThighJR .9s ease-in-out infinite alternate}
-@media (prefers-reduced-motion:reduce){.fx-squat *,.fx-lunge *,.fx-hinge *,.fx-push *,.fx-press *,.fx-pull *,.fx-arms *,.fx-core *,.fx-yoga *,.fx-cardio *{animation:none!important}}
+.fx-press .fc-uarm,.fx-press .fc-uarmB{animation:fcUarmPr 1.8s ease-in-out infinite alternate}
+.fx-press .fc-farm,.fx-press .fc-farmB{animation:fcFarmPr 1.8s ease-in-out infinite alternate}
+.fx-row .fc-torso{animation:fcTorsoR 1.8s ease-in-out infinite alternate}
+.fx-row .fc-thigh,.fx-row .fc-thighB{animation:fcThighR 1.8s ease-in-out infinite alternate}
+.fx-row .fc-shin,.fx-row .fc-shinB{animation:fcShinR 1.8s ease-in-out infinite alternate}
+.fx-row .fc-uarm,.fx-row .fc-uarmB{animation:fcUarmR 1.8s ease-in-out infinite alternate}
+.fx-row .fc-farm,.fx-row .fc-farmB{animation:fcFarmR 1.8s ease-in-out infinite alternate}
+.fx-lateral .fc-uarm,.fx-lateral .fc-uarmB{animation:fcUarmLa 1.9s ease-in-out infinite alternate}
+.fx-lateral .fc-farm,.fx-lateral .fc-farmB{animation:fcFarmLa 1.9s ease-in-out infinite alternate}
+.fx-curl .fc-uarm,.fx-curl .fc-uarmB{animation:fcUarmC 1.4s ease-in-out infinite alternate}
+.fx-curl .fc-farm,.fx-curl .fc-farmB{animation:fcFarmC 1.4s ease-in-out infinite alternate}
+.fx-bridge .fc-torso{animation:fcTorsoBr 1.9s ease-in-out infinite alternate;transform-origin:40px 80px}
+.fx-bridge .fc-thigh{animation:fcThighBr 1.9s ease-in-out infinite alternate}
+.fx-bridge .fc-shadow{animation:fcShadowIn2 1.9s ease-in-out infinite alternate}
+.fx-coreh .fc-body2{animation:fcBreath 2.2s ease-in-out infinite alternate;transform-origin:96px 86px}
+.fx-coreh .fc-shadow{animation:fcShadowIn2 2.2s ease-in-out infinite alternate}
+.fx-planklow .fc-body2{animation:fcBreath .8s ease-in-out infinite alternate;transform-origin:96px 86px}
+.fx-planklow .fc-thigh{animation:fcThighC .8s ease-in-out infinite alternate}
+.fx-planklow .fc-shin{animation:fcShinC .8s ease-in-out infinite alternate}
+.fx-planklow .fc-thighB{animation:fcThighC .8s ease-in-out infinite alternate;animation-delay:calc(var(--fcd,0s) - .4s)!important}
+.fx-planklow .fc-shinB{animation:fcShinC .8s ease-in-out infinite alternate;animation-delay:calc(var(--fcd,0s) - .4s)!important}
+.fx-stretch1 .fc-torso{animation:fcSway 2.8s ease-in-out infinite alternate}
+.fx-stretch1 .fc-body{animation:fcBreath 2.8s ease-in-out infinite alternate}
+.fx-stretch2 .fc-torso{animation:fcTorsoS2 2.6s ease-in-out infinite alternate}
+.fx-stretch2 .fc-uarm,.fx-stretch2 .fc-uarmB{animation:fcUarmS2 2.6s ease-in-out infinite alternate}
+.fx-calf .fc-body{animation:fcCalf 1.6s ease-in-out infinite alternate}
+.fx-calf .fc-foot{animation:fcFootC 1.6s ease-in-out infinite alternate;transform-origin:52px 93px}
+.fx-calf .fc-shadow{animation:fcShadowIn2 1.6s ease-in-out infinite alternate}
+.fx-jack1 .fc-body{animation:fcHop .9s ease-in-out infinite alternate}
+.fx-jack1 .fc-shadow{animation:fcShadowOut .9s ease-in-out infinite alternate}
+.fx-jack1 .fc-uarm{animation:fcUarmJ .9s ease-in-out infinite alternate}
+.fx-jack1 .fc-uarmB{animation:fcUarmJR .9s ease-in-out infinite alternate}
+.fx-jack1 .fc-thigh{animation:fcThighJ .9s ease-in-out infinite alternate}
+.fx-jack1 .fc-thighB{animation:fcThighJR .9s ease-in-out infinite alternate}
+.fx-jack2 .fc-body{animation:fcBreath .75s ease-in-out infinite alternate}
+.fx-jack2 .fc-uarm{animation:fcUarmK .75s ease-in-out infinite alternate}
+.fx-jack2 .fc-uarmB{animation:fcUarmKR .75s ease-in-out infinite alternate}
+.fx-jack2 .fc-thigh{animation:fcThighK .75s ease-in-out infinite alternate}
+.fx-jack2 .fc-thighB{animation:fcThighKR .75s ease-in-out infinite alternate}
+.fx-jack3 .fc-body{animation:fcBreath 1.3s ease-in-out infinite alternate}
+.fx-jack3 .fc-uarm{animation:fcUarmK 1.3s ease-in-out infinite alternate}
+.fx-jack3 .fc-uarmB{animation:fcUarmKR 1.3s ease-in-out infinite alternate}
+.fx-jack3 .fc-thigh{animation:fcThighK 1.3s ease-in-out infinite alternate}
+.fx-jack3 .fc-thighB{animation:fcThighKR 1.3s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.fx-squat1 *,.fx-squat2 *,.fx-squat3 *,.fx-lunge1 *,.fx-lunge2 *,.fx-hinge1 *,.fx-hinge2 *,.fx-pushup *,.fx-press *,.fx-row *,.fx-lateral *,.fx-curl *,.fx-bridge *,.fx-coreh *,.fx-planklow *,.fx-stretch1 *,.fx-stretch2 *,.fx-calf *,.fx-jack1 *,.fx-jack2 *,.fx-jack3 *{animation:none!important}}
 `;
 
 type FC = { shirt: string; pants: string; skin: string; skinD: string; pantsD: string; hair: string };
@@ -317,52 +415,87 @@ const PALS: FC[] = [
   { shirt: "#6366f1", pants: "#232c3b", skin: "#8d5a33", skinD: "#6f4526", pantsD: "#171e29", hair: "#171310" },
 ];
 
-function SideRig({ c, v = 0, mir = false }: { c: FC; v?: number; mir?: boolean }) {
+function FigDefs({ uid, c }: { uid: string; c: FC }) {
+  return (
+    <defs>
+      <linearGradient id={`tg${uid}`} gradientUnits="userSpaceOnUse" x1="47" y1="40" x2="65" y2="40">
+        <stop offset="0" stopColor={shade(c.shirt, 0.35)} /><stop offset="0.5" stopColor={c.shirt} /><stop offset="1" stopColor={tint(c.shirt, 0.3)} />
+      </linearGradient>
+      <linearGradient id={`pg${uid}`} gradientUnits="userSpaceOnUse" x1="47" y1="64" x2="64" y2="64">
+        <stop offset="0" stopColor={c.pantsD} /><stop offset="0.5" stopColor={c.pants} /><stop offset="1" stopColor={tint(c.pants, 0.22)} />
+      </linearGradient>
+      <linearGradient id={`sg${uid}`} gradientUnits="userSpaceOnUse" x1="50" y1="33" x2="66" y2="33">
+        <stop offset="0" stopColor={c.skinD} /><stop offset="0.5" stopColor={c.skin} /><stop offset="1" stopColor={tint(c.skin, 0.3)} />
+      </linearGradient>
+      <radialGradient id={`hg${uid}`} cx="0.38" cy="0.35" r="0.85">
+        <stop offset="0" stopColor={tint(c.skin, 0.3)} /><stop offset="0.7" stopColor={c.skin} /><stop offset="1" stopColor={c.skinD} />
+      </radialGradient>
+      <linearGradient id={`fh${uid}`} gradientUnits="userSpaceOnUse" x1="53" y1="10" x2="69" y2="16">
+        <stop offset="0" stopColor={tint(c.hair, 0.4)} /><stop offset="0.6" stopColor={c.hair} /><stop offset="1" stopColor={shade(c.hair, 0.3)} />
+      </linearGradient>
+      <filter id={`bl${uid}`} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.4" /></filter>
+    </defs>
+  );
+}
+
+function SideRig({ c, v = 0, mir = false, uid }: { c: FC; v?: number; mir?: boolean; uid: string }) {
   const armVar = v === 1 ? "rotate(40deg)" : v === 2 ? "rotate(-55deg)" : undefined;
   const wrap = (t?: string) => (t ? { transform: t, transformOrigin: "57px 26px", transformBox: "view-box" } as React.CSSProperties : undefined);
   return (
     <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
+      <FigDefs uid={uid} c={c} />
       <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
-        <g className="fc-shadow" style={{ transformOrigin: "57px 97px" }}>
-          <ellipse cx="57" cy="98" rx="24" ry="3.2" fill="#000000" opacity="0.4" />
-        </g>
+        <ellipse cx="58" cy="99" rx="26" ry="3.4" fill="#000" opacity="0.5" filter={`url(#bl${uid})`} />
         <g className="fc-body">
-          <g opacity="0.5">
+          <g opacity="0.55">
             <g style={wrap(armVar)}>
               <g className="fc-uarmB" style={{ transformOrigin: "57px 26px" }}>
-                <line x1="57" y1="26" x2="57" y2="40" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
+                <line x1="57" y1="26" x2="57" y2="40" stroke={c.skinD} strokeWidth="5.5" strokeLinecap="round" />
                 <g className="fc-farmB" style={{ transformOrigin: "57px 40px" }}>
-                  <line x1="57" y1="40" x2="57" y2="52" stroke={c.skinD} strokeWidth="5" strokeLinecap="round" />
+                  <line x1="57" y1="40" x2="57" y2="51" stroke={c.skinD} strokeWidth="4.5" strokeLinecap="round" />
+                  <circle cx="57" cy="52" r="2.4" fill={c.skinD} />
                 </g>
               </g>
             </g>
             <g className="fc-thighB" style={{ transformOrigin: "55px 54px" }}>
               <line x1="55" y1="54" x2="53" y2="74" stroke={c.pantsD} strokeWidth="9" strokeLinecap="round" />
               <g className="fc-shinB" style={{ transformOrigin: "53px 74px" }}>
-                <line x1="53" y1="74" x2="53" y2="92" stroke={c.pantsD} strokeWidth="7" strokeLinecap="round" />
-                <line x1="53" y1="92" x2="61" y2="95" stroke={c.pantsD} strokeWidth="5" strokeLinecap="round" />
+                <line x1="53" y1="74" x2="53" y2="92" stroke={c.pantsD} strokeWidth="6.5" strokeLinecap="round" />
+                <line x1="53" y1="92" x2="61" y2="95" stroke={c.pantsD} strokeWidth="4.5" strokeLinecap="round" />
               </g>
             </g>
           </g>
           <g className="fc-torso" style={{ transformOrigin: "55px 54px" }}>
-            <line x1="55" y1="54" x2="57" y2="26" stroke={c.shirt} strokeWidth="13" strokeLinecap="round" />
+            <line x1="55" y1="54" x2="57" y2="26" stroke={`url(#tg${uid})`} strokeWidth="13" strokeLinecap="round" />
+            <path d="M 50.5 54 Q 49.5 40 52.5 27 L 55 26.5 Q 53.5 40 54.5 54 Z" fill="#000" opacity="0.14" />
+            <path d="M 61 30 Q 62.5 40 60.5 52" stroke={tint(c.shirt, 0.45)} strokeWidth="1.6" fill="none" opacity="0.7" />
             <g style={wrap(armVar)}>
               <g className="fc-uarm" style={{ transformOrigin: "57px 26px" }}>
-                <line x1="57" y1="26" x2="57" y2="40" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
+                <circle cx="57.5" cy="27" r="4" fill={`url(#sg${uid})`} />
+                <line x1="57" y1="26" x2="57" y2="40" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />
                 <g className="fc-farm" style={{ transformOrigin: "57px 40px" }}>
-                  <line x1="57" y1="40" x2="57" y2="52" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />
+                  <line x1="57" y1="40" x2="57" y2="51" stroke={`url(#sg${uid})`} strokeWidth="4.5" strokeLinecap="round" />
+                  <circle cx="57" cy="52" r="2.4" fill={c.skin} />
                 </g>
               </g>
             </g>
-            <circle cx="61" cy="15.5" r="6.5" fill={c.skin} />
-            <path d="M 54.5 15.5 A 6.5 6.5 0 0 1 67.5 15.5 Z" fill={c.hair} />
+            <line x1="57" y1="26" x2="59.5" y2="21.5" stroke={c.skinD} strokeWidth="4.5" strokeLinecap="round" />
+            <circle cx="61" cy="15.5" r="6.5" fill={`url(#hg${uid})`} />
+            <path d="M 67.4 14.6 Q 69.4 15.4 68.7 17.4 Q 68 18.8 66.6 18.2" fill={c.skin} />
+            <circle cx="63" cy="14.3" r="0.8" fill="#1c1917" />
+            <circle cx="58.8" cy="15.8" r="1.2" fill={c.skinD} />
+            <path d="M 54.5 15.5 A 6.5 6.5 0 0 1 67.5 15.5 Z" fill={`url(#fh${uid})`} />
+            <path d="M 55 12.5 q 2.5 -3.2 5.5 -3.4" stroke={tint(c.hair, 0.4)} strokeWidth="1.1" fill="none" opacity="0.8" />
             <circle cx="54" cy="12.5" r="2.4" fill={c.hair} />
           </g>
           <g className="fc-thigh" style={{ transformOrigin: "55px 54px" }}>
-            <line x1="55" y1="54" x2="53" y2="74" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
+            <line x1="55" y1="54" x2="53" y2="74" stroke={`url(#pg${uid})`} strokeWidth="9.5" strokeLinecap="round" />
             <g className="fc-shin" style={{ transformOrigin: "53px 74px" }}>
-              <line x1="53" y1="74" x2="53" y2="92" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
-              <line x1="53" y1="92" x2="61" y2="95" stroke="#64748b" strokeWidth="4.5" strokeLinecap="round" />
+              <line x1="53" y1="74" x2="53" y2="92" stroke={`url(#pg${uid})`} strokeWidth="7" strokeLinecap="round" />
+              <g className="fc-foot">
+                <path d="M 52 91.5 L 60.5 91.5 Q 64.5 92.5 64 95.5 L 52 95.5 Z" fill="#e7e5e4" />
+                <line x1="52" y1="95.5" x2="64" y2="95.5" stroke="#57534e" strokeWidth="1.4" strokeLinecap="round" />
+              </g>
             </g>
           </g>
         </g>
@@ -371,7 +504,7 @@ function SideRig({ c, v = 0, mir = false }: { c: FC; v?: number; mir?: boolean }
   );
 }
 
-function FrontRig({ c, v = 0, mir = false }: { c: FC; v?: number; mir?: boolean }) {
+function FrontRig({ c, v = 0, mir = false, uid }: { c: FC; v?: number; mir?: boolean; uid: string }) {
   const armVar = v === 1 ? "rotate(70deg)" : undefined;
   const armVarB = v === 1 ? "rotate(-70deg)" : undefined;
   const thighVar = v === 2 ? "rotate(-18deg)" : undefined;
@@ -380,38 +513,47 @@ function FrontRig({ c, v = 0, mir = false }: { c: FC; v?: number; mir?: boolean 
   const wrapT = (t?: string, ox = 0) => (t ? { transform: t, transformOrigin: `${ox}px 56px`, transformBox: "view-box" } as React.CSSProperties : undefined);
   return (
     <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
+      <FigDefs uid={uid} c={c} />
       <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
-        <g className="fc-shadow" style={{ transformOrigin: "60px 97px" }}>
-          <ellipse cx="60" cy="98" rx="26" ry="3.2" fill="#000000" opacity="0.4" />
-        </g>
+        <ellipse cx="60" cy="99" rx="27" ry="3.4" fill="#000" opacity="0.5" filter={`url(#bl${uid})`} />
         <g className="fc-body">
           <g style={wrap(armVarB, 68)}>
             <g className="fc-uarmB" style={{ transformOrigin: "68px 34px" }}>
-              <line x1="68" y1="34" x2="73" y2="46" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
-              <line x1="73" y1="46" x2="76" y2="57" stroke={c.skinD} strokeWidth="5" strokeLinecap="round" />
+              <line x1="68" y1="34" x2="73" y2="46" stroke={c.skinD} strokeWidth="5.5" strokeLinecap="round" />
+              <line x1="73" y1="46" x2="76" y2="56" stroke={c.skinD} strokeWidth="4.5" strokeLinecap="round" />
             </g>
           </g>
           <g style={wrapT(thighVarB, 62)}>
             <g className="fc-thighB" style={{ transformOrigin: "62px 56px" }}>
               <line x1="62" y1="56" x2="68" y2="75" stroke={c.pantsD} strokeWidth="9" strokeLinecap="round" />
-              <line x1="68" y1="75" x2="69" y2="93" stroke={c.pantsD} strokeWidth="7" strokeLinecap="round" />
-              <line x1="69" y1="93" x2="76" y2="96" stroke={c.pantsD} strokeWidth="4.5" strokeLinecap="round" />
+              <line x1="68" y1="75" x2="69" y2="92" stroke={c.pantsD} strokeWidth="6.5" strokeLinecap="round" />
+              <line x1="69" y1="92" x2="76" y2="95" stroke={c.pantsD} strokeWidth="4.5" strokeLinecap="round" />
             </g>
           </g>
-          <line x1="60" y1="32" x2="60" y2="56" stroke={c.shirt} strokeWidth="14" strokeLinecap="round" />
-          <circle cx="60" cy="21.5" r="6.5" fill={c.skin} />
-          <path d="M 53.5 21.5 A 6.5 6.5 0 0 1 66.5 21.5 Z" fill={c.hair} />
+          <line x1="60" y1="32" x2="60" y2="56" stroke={`url(#tg${uid})`} strokeWidth="14" strokeLinecap="round" />
+          <path d="M 55.5 34 Q 55.5 45 56 55 L 60 55 Q 59.5 44 59.5 34 Z" fill="#000" opacity="0.12" />
+          <circle cx="60" cy="21.5" r="6.5" fill={`url(#hg${uid})`} />
+          <circle cx="57.4" cy="21" r="0.8" fill="#1c1917" />
+          <circle cx="62.6" cy="21" r="0.8" fill="#1c1917" />
+          <path d="M 57 24.5 Q 60 26 63 24.5" stroke={shade(c.skin, 0.3)} strokeWidth="0.9" fill="none" />
+          <path d="M 53.5 21.5 A 6.5 6.5 0 0 1 66.5 21.5 Z" fill={`url(#fh${uid})`} />
+          <path d="M 55 17.5 q 2.5 -2.6 5 -2.8" stroke={tint(c.hair, 0.4)} strokeWidth="1.1" fill="none" opacity="0.8" />
           <g style={wrap(armVar, 52)}>
             <g className="fc-uarm" style={{ transformOrigin: "52px 34px" }}>
-              <line x1="52" y1="34" x2="47" y2="46" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
-              <line x1="47" y1="46" x2="44" y2="57" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />
+              <circle cx="52.5" cy="35" r="4" fill={`url(#sg${uid})`} />
+              <line x1="52" y1="34" x2="47" y2="46" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />
+              <line x1="47" y1="46" x2="44" y2="56" stroke={`url(#sg${uid})`} strokeWidth="4.5" strokeLinecap="round" />
+              <circle cx="43.5" cy="57" r="2.4" fill={c.skin} />
             </g>
           </g>
           <g style={wrapT(thighVar, 58)}>
             <g className="fc-thigh" style={{ transformOrigin: "58px 56px" }}>
-              <line x1="58" y1="56" x2="52" y2="75" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
-              <line x1="52" y1="75" x2="51" y2="93" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
-              <line x1="51" y1="93" x2="58" y2="96" stroke="#64748b" strokeWidth="4.5" strokeLinecap="round" />
+              <line x1="58" y1="56" x2="52" y2="75" stroke={`url(#pg${uid})`} strokeWidth="9.5" strokeLinecap="round" />
+              <line x1="52" y1="75" x2="51" y2="92" stroke={`url(#pg${uid})`} strokeWidth="7" strokeLinecap="round" />
+              <g className="fc-foot">
+                <path d="M 48 91.5 L 56 91.5 Q 59.5 92.5 59 95.5 L 47 95.5 Z" fill="#e7e5e4" />
+                <line x1="47" y1="95.5" x2="59" y2="95.5" stroke="#57534e" strokeWidth="1.4" strokeLinecap="round" />
+              </g>
             </g>
           </g>
         </g>
@@ -420,111 +562,174 @@ function FrontRig({ c, v = 0, mir = false }: { c: FC; v?: number; mir?: boolean 
   );
 }
 
-function PushPose({ c, mir = false }: { c: FC; mir?: boolean }) {
+function PushPose({ c, mir = false, uid }: { c: FC; mir?: boolean; uid: string }) {
   return (
     <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
+      <FigDefs uid={uid} c={c} />
       <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
-        <g className="fc-shadow" style={{ transformOrigin: "65px 97px" }}>
-          <ellipse cx="65" cy="98" rx="30" ry="3.2" fill="#000000" opacity="0.4" />
-        </g>
+        <ellipse cx="66" cy="98" rx="32" ry="3.2" fill="#000" opacity="0.5" filter={`url(#bl${uid})`} />
         <g className="fc-body">
-          <line x1="43" y1="67" x2="43" y2="82" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
-          <line x1="43" y1="82" x2="48" y2="95" stroke={c.skinD} strokeWidth="5" strokeLinecap="round" />
-          <line x1="43" y1="67" x2="74" y2="71" stroke={c.shirt} strokeWidth="12" strokeLinecap="round" />
-          <line x1="74" y1="71" x2="87" y2="77" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
-          <line x1="87" y1="77" x2="98" y2="85" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
-          <line x1="98" y1="85" x2="105" y2="88" stroke="#64748b" strokeWidth="4.5" strokeLinecap="round" />
-          <circle cx="32" cy="61" r="6.5" fill={c.skinD} />
-          <path d="M 25.5 61 A 6.5 6.5 0 0 1 38.5 61 Z" fill={c.hair} />
-          <circle cx="34" cy="59" r="6.5" fill={c.skin} />
-          <path d="M 27.5 59 A 6.5 6.5 0 0 1 40.5 59 Z" fill={c.hair} />
-          <circle cx="28" cy="56" r="2.4" fill={c.hair} />
-          <line x1="45" y1="67" x2="45" y2="82" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
-          <line x1="45" y1="82" x2="50" y2="95" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />
+          <line x1="45" y1="66" x2="45" y2="82" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />
+          <g className="fc-farm" style={{ transformOrigin: "45px 82px" }}>
+            <line x1="45" y1="82" x2="49" y2="94" stroke={`url(#sg${uid})`} strokeWidth="4.5" strokeLinecap="round" />
+          </g>
+          <g className="fc-body2">
+            <line x1="45" y1="66" x2="74" y2="70" stroke={`url(#tg${uid})`} strokeWidth="12" strokeLinecap="round" />
+            <path d="M 47 70 Q 60 69.5 73 71.5" stroke={tint(c.shirt, 0.4)} strokeWidth="1.5" fill="none" opacity="0.6" />
+            <line x1="74" y1="70" x2="87" y2="77" stroke={`url(#pg${uid})`} strokeWidth="9" strokeLinecap="round" />
+            <line x1="87" y1="77" x2="98" y2="85" stroke={`url(#pg${uid})`} strokeWidth="6.5" strokeLinecap="round" />
+            <line x1="98" y1="85" x2="105" y2="88" stroke="#e7e5e4" strokeWidth="4.5" strokeLinecap="round" />
+            <circle cx="36" cy="60" r="6.5" fill={`url(#hg${uid})`} />
+            <path d="M 29.8 58.4 Q 28 60.4 29.6 62.4" fill={c.skin} />
+            <circle cx="34.5" cy="59" r="0.8" fill="#1c1917" />
+            <path d="M 29.5 60 A 6.5 6.5 0 0 1 42.5 60 Z" fill={`url(#fh${uid})`} />
+            <line x1="41.5" y1="63" x2="45" y2="66" stroke={c.skinD} strokeWidth="4" strokeLinecap="round" />
+          </g>
         </g>
       </g>
     </svg>
   );
 }
 
-function CorePose({ c, v = 0, mir = false }: { c: FC; v?: number; mir?: boolean }) {
+function CorePose({ c, v = 0, mir = false, uid }: { c: FC; v?: number; mir?: boolean; uid: string }) {
   return (
     <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
+      <FigDefs uid={uid} c={c} />
       <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
-        <g className="fc-shadow" style={{ transformOrigin: "65px 97px" }}>
-          <ellipse cx="65" cy="98" rx="30" ry="3.2" fill="#000000" opacity="0.4" />
-        </g>
+        <ellipse cx="66" cy="98" rx="32" ry="3.2" fill="#000" opacity="0.5" filter={`url(#bl${uid})`} />
         <g className="fc-body">
-          <line x1="42" y1="69" x2="42" y2="86" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
-          <line x1="42" y1="86" x2="58" y2="90" stroke={c.skinD} strokeWidth="5" strokeLinecap="round" />
-          <line x1="42" y1="69" x2="74" y2="72" stroke={c.shirt} strokeWidth="12" strokeLinecap="round" />
-          <line x1="74" y1="72" x2="87" y2="78" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
-          <line x1="87" y1="78" x2="98" y2="86" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
-          <line x1="98" y1="86" x2="105" y2="89" stroke="#64748b" strokeWidth="4.5" strokeLinecap="round" />
-          <circle cx="30" cy="63" r="6" fill={c.skinD} />
-          <path d="M 24 63 A 6 6 0 0 1 36 63 Z" fill={c.hair} />
-          <circle cx="32" cy="61" r="6" fill={c.skin} />
-          <path d="M 26 61 A 6 6 0 0 1 38 61 Z" fill={c.hair} />
-          <circle cx="26" cy="58" r="2.2" fill={c.hair} />
-          <line x1="44" y1="69" x2="44" y2="86" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
-          <line x1="44" y1="86" x2="60" y2="90" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />
-          {v === 1 && <line x1="76" y1="70" x2="88" y2="61" stroke={c.pants} strokeWidth="8" strokeLinecap="round" />}
-          {v === 2 && <line x1="42" y1="69" x2="30" y2="62" stroke={c.skin} strokeWidth="5" strokeLinecap="round" />}
+          <g className="fc-thighB" style={{ transformOrigin: "74px 72px" }}>
+            <line x1="74" y1="72" x2="86" y2="84" stroke={c.pantsD} strokeWidth="9" strokeLinecap="round" />
+            <g className="fc-shinB" style={{ transformOrigin: "86px 84px" }}>
+              <line x1="86" y1="84" x2="97" y2="88" stroke={c.pantsD} strokeWidth="6.5" strokeLinecap="round" />
+            </g>
+          </g>
+          <g className="fc-body2">
+            <line x1="44" y1="68" x2="74" y2="71" stroke={`url(#tg${uid})`} strokeWidth="12" strokeLinecap="round" />
+            <path d="M 46 72 Q 60 70.5 73 72.5" stroke={tint(c.shirt, 0.4)} strokeWidth="1.5" fill="none" opacity="0.6" />
+            <circle cx="35.5" cy="62" r="6" fill={`url(#hg${uid})`} />
+            <path d="M 29.6 60.4 Q 27.8 62.4 29.4 64.4" fill={c.skin} />
+            <circle cx="34" cy="61" r="0.8" fill="#1c1917" />
+            <path d="M 29.5 62 A 6 6 0 0 1 41.5 62 Z" fill={`url(#fh${uid})`} />
+            <line x1="41" y1="66" x2="44" y2="68" stroke={c.skinD} strokeWidth="4" strokeLinecap="round" />
+            <line x1="46" y1="68" x2="46" y2="85" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />
+            <line x1="46" y1="85" x2="60" y2="89" stroke={`url(#sg${uid})`} strokeWidth="4.5" strokeLinecap="round" />
+            <circle cx="61" cy="89.5" r="2.2" fill={c.skin} />
+          </g>
+          <g className="fc-thigh" style={{ transformOrigin: "74px 72px" }}>
+            <line x1="74" y1="72" x2="88" y2="83" stroke={`url(#pg${uid})`} strokeWidth="9.5" strokeLinecap="round" />
+            <g className="fc-shin" style={{ transformOrigin: "88px 83px" }}>
+              <line x1="88" y1="83" x2="99" y2="87" stroke={`url(#pg${uid})`} strokeWidth="7" strokeLinecap="round" />
+              <line x1="99" y1="87" x2="106" y2="90" stroke="#e7e5e4" strokeWidth="4.5" strokeLinecap="round" />
+            </g>
+          </g>
         </g>
       </g>
     </svg>
   );
 }
 
-function YogaPose({ c, mir = false }: { c: FC; mir?: boolean }) {
+function YogaPose({ c, v = 0, mir = false, uid }: { c: FC; v?: number; mir?: boolean; uid: string }) {
   return (
     <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
+      <FigDefs uid={uid} c={c} />
       <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
-        <g className="fc-shadow" style={{ transformOrigin: "62px 97px" }}>
-          <ellipse cx="62" cy="98" rx="30" ry="3.2" fill="#000000" opacity="0.4" />
-        </g>
+        <ellipse cx="62" cy="98" rx="31" ry="3.2" fill="#000" opacity="0.5" filter={`url(#bl${uid})`} />
         <g className="fc-body">
-          <line x1="46" y1="70" x2="36" y2="94" stroke={c.skinD} strokeWidth="6" strokeLinecap="round" />
-          <line x1="46" y1="70" x2="68" y2="46" stroke={c.shirt} strokeWidth="12" strokeLinecap="round" />
-          <line x1="68" y1="46" x2="80" y2="64" stroke={c.pants} strokeWidth="9" strokeLinecap="round" />
-          <line x1="80" y1="64" x2="93" y2="86" stroke={c.pants} strokeWidth="7" strokeLinecap="round" />
-          <line x1="93" y1="86" x2="99" y2="90" stroke="#64748b" strokeWidth="4.5" strokeLinecap="round" />
-          <circle cx="45" cy="79" r="5.5" fill={c.skinD} />
-          <path d="M 39.5 79 A 5.5 5.5 0 0 1 50.5 79 Z" fill={c.hair} />
-          <line x1="49" y1="71" x2="39" y2="95" stroke={c.skin} strokeWidth="6" strokeLinecap="round" />
-          <circle cx="47" cy="80" r="5.5" fill={c.skin} />
-          <path d="M 41.5 80 A 5.5 5.5 0 0 1 52.5 80 Z" fill={c.hair} />
-          <circle cx="41.5" cy="77.5" r="2.2" fill={c.hair} />
+          <line x1="46" y1="70" x2="36" y2="93" stroke={c.skinD} strokeWidth="5.5" strokeLinecap="round" />
+          <line x1="46" y1="70" x2="68" y2="46" stroke={`url(#tg${uid})`} strokeWidth="12" strokeLinecap="round" />
+          <path d="M 48 66 Q 58 55 66 48" stroke={tint(c.shirt, 0.4)} strokeWidth="1.5" fill="none" opacity="0.6" />
+          <line x1="68" y1="46" x2="80" y2="64" stroke={`url(#pg${uid})`} strokeWidth="9.5" strokeLinecap="round" />
+          <line x1="80" y1="64" x2="93" y2="85" stroke={`url(#pg${uid})`} strokeWidth="7" strokeLinecap="round" />
+          <g className="fc-foot">
+            <path d="M 91 84 L 99 86 Q 102 87.5 101 90 L 90 89 Z" fill="#e7e5e4" />
+          </g>
+          {v === 2 && <line x1="68" y1="46" x2="62" y2="30" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />}
+          {v === 2 && <circle cx="62" cy="28" r="2.4" fill={c.skin} />}
+          <circle cx="46" cy="79" r="5.5" fill={`url(#hg${uid})`} />
+          <path d="M 40.5 77.4 Q 38.8 79.4 40.4 81.4" fill={c.skin} />
+          <circle cx="45" cy="78" r="0.7" fill="#1c1917" />
+          <path d="M 40.5 79 A 5.5 5.5 0 0 1 51.5 79 Z" fill={`url(#fh${uid})`} />
+          <line x1="49" y1="71" x2="39" y2="94" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />
+          <circle cx="47" cy="80" r="5.5" fill={`url(#hg${uid})`} />
+          <path d="M 41.5 78.4 Q 39.8 80.4 41.4 82.4" fill={c.skin} />
+          <path d="M 41.5 80 A 5.5 5.5 0 0 1 52.5 80 Z" fill={`url(#fh${uid})`} />
+          {v !== 2 && <line x1="52" y1="60" x2="42" y2="50" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />}
+          {v !== 2 && <circle cx="41" cy="48" r="2.4" fill={c.skin} />}
         </g>
       </g>
     </svg>
   );
 }
 
-const FXK: Record<string, string> = {
-  Squat: "fx-squat", Lunge: "fx-lunge", Hinge: "fx-hinge", Push: "fx-push", Press: "fx-press",
-  Pull: "fx-pull", Arms: "fx-arms", Core: "fx-core", Yoga: "fx-yoga", Cardio: "fx-cardio",
+function BridgeRig({ c, mir = false, uid }: { c: FC; mir?: boolean; uid: string }) {
+  return (
+    <svg viewBox="0 0 120 110" className="h-24" aria-hidden="true">
+      <FigDefs uid={uid} c={c} />
+      <g transform={mir ? "translate(120,0) scale(-1,1)" : undefined}>
+        <ellipse cx="66" cy="98" rx="32" ry="3.2" fill="#000" opacity="0.5" filter={`url(#bl${uid})`} />
+        <g className="fc-body">
+          <line x1="38" y1="80" x2="46" y2="78" stroke={`url(#sg${uid})`} strokeWidth="5.5" strokeLinecap="round" />
+          <g className="fc-torso">
+            <line x1="40" y1="80" x2="68" y2="74" stroke={`url(#tg${uid})`} strokeWidth="12" strokeLinecap="round" />
+            <circle cx="32" cy="82" r="6" fill={`url(#hg${uid})`} />
+            <path d="M 26.4 80.4 Q 24.8 82.4 26.4 84.4" fill={c.skin} />
+            <circle cx="30.5" cy="81" r="0.7" fill="#1c1917" />
+            <path d="M 26 82 A 6 6 0 0 1 38 82 Z" fill={`url(#fh${uid})`} />
+          </g>
+          <g className="fc-thigh" style={{ transformOrigin: "68px 74px" }}>
+            <line x1="68" y1="74" x2="88" y2="62" stroke={`url(#pg${uid})`} strokeWidth="9.5" strokeLinecap="round" />
+            <g className="fc-shin" style={{ transformOrigin: "88px 62px" }}>
+              <line x1="88" y1="62" x2="97" y2="84" stroke={`url(#pg${uid})`} strokeWidth="7" strokeLinecap="round" />
+              <line x1="97" y1="84" x2="105" y2="86" stroke="#e7e5e4" strokeWidth="4.5" strokeLinecap="round" />
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+const FXK: Record<string, string[]> = {
+  squat: ["fx-squat1", "fx-squat2", "fx-squat3"],
+  lunge: ["fx-lunge1", "fx-lunge2"],
+  hinge: ["fx-hinge1", "fx-hinge2"],
+  pushup: ["fx-pushup"],
+  press: ["fx-press"],
+  row: ["fx-row"],
+  lateral: ["fx-lateral"],
+  curl: ["fx-curl"],
+  bridge: ["fx-bridge"],
+  coreH: ["fx-coreh"],
+  plankLow: ["fx-planklow"],
+  stretch: ["fx-stretch1", "fx-stretch2"],
+  calf: ["fx-calf"],
+  jack: ["fx-jack1", "fx-jack2", "fx-jack3"],
 };
 
-function FigBody({ cat, id }: { cat: string; id: number }) {
+function FigBody({ cat, id, tk }: { cat: string; id: number; tk: string }) {
   const c = PALS[id % PALS.length];
   const v = id % 3;
   const mir = id % 2 === 1;
-  if (cat === "Cardio") return <FrontRig c={c} v={v} mir={mir} />;
-  if (cat === "Push") return <PushPose c={c} mir={mir} />;
-  if (cat === "Core") return <CorePose c={c} v={v} mir={mir} />;
-  if (cat === "Yoga") return <YogaPose c={c} mir={mir} />;
-  return <SideRig c={c} v={v} mir={mir} />;
+  const uid = `f${id}`;
+  if (tk === "pushup") return <PushPose c={c} mir={mir} uid={uid} />;
+  if (tk === "coreH") return <CorePose c={c} mir={mir} uid={uid} />;
+  if (tk === "plankLow") return <CorePose c={c} v={2} mir={mir} uid={uid} />;
+  if (tk === "bridge") return <BridgeRig c={c} mir={mir} uid={uid} />;
+  if (tk === "stretch") return <YogaPose c={c} v={v} mir={mir} uid={uid} />;
+  if (tk === "jack") return <FrontRig c={c} v={v} mir={mir} uid={uid} />;
+  return <SideRig c={c} v={v} mir={mir} uid={uid} />;
 }
 
 function ExFig({ ex, cls = "", big = false }: { ex: Exercise; cls?: string; big?: boolean }) {
+  const classes = FXK[ex.tpl.key] ?? FXK.squat;
   return (
     <div
-      className={`${FXK[ex.cat] ?? "fx-squat"} fxr relative w-full ${big ? "h-44" : "h-24"} flex items-end justify-center overflow-hidden ${cls}`}
+      className={`${classes[ex.id % classes.length]} fxr relative w-full ${big ? "h-44" : "h-24"} flex items-end justify-center overflow-hidden ${cls}`}
       style={{ "--fcd": `${(-(ex.id * 0.53) % 2.1).toFixed(2)}s` } as React.CSSProperties}
     >
       <div className={`relative ${big ? "scale-125 origin-bottom" : ""} pb-1`}>
-        <FigBody cat={ex.cat} id={ex.id} />
+        <FigBody cat={ex.cat} id={ex.id} tk={ex.tpl.key} />
       </div>
     </div>
   );
@@ -602,7 +807,9 @@ function ExDetail({ ex, t, lang, onClose, onStart }: {
               {ex.tpl.hold ? `${t.hold}: 30` : `${t.repTarget}: 10`}
             </span>
           </div>
-          <h2 className="font-display text-xl font-bold leading-snug">{lang === "bn" ? ex.nameBn : ex.name}</h2>
+          <button onClick={onClose} className="block text-left w-full">
+            <h2 className="font-display text-xl font-bold leading-snug hover:text-amber-300 transition-colors">{lang === "bn" ? ex.nameBn : ex.name}</h2>
+          </button>
           <p className="mt-1 text-xs font-medium text-amber-400">{t.tip}: {lang === "bn" ? ex.tpl.cue.bn : ex.tpl.cue.en}</p>
 
           <h3 className="mt-5 text-[11px] uppercase tracking-wider text-amber-200/50 font-semibold">{t.about}</h3>
@@ -902,7 +1109,9 @@ export default function App() {
         <header className="border-b border-white/10 bg-[#0B0A08]/90 backdrop-blur sticky top-0 z-10">
           <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
             <div>
+              <button onClick={() => setView("landing")} className="text-left">
               <h1 className="font-display text-xl font-bold">Form<span className="text-amber-300">Coach</span></h1>
+            </button>
               <p className="text-xs text-amber-200/50">{t.tagline}</p>
             </div>
             <LangBtn />
@@ -1004,10 +1213,13 @@ export default function App() {
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
           <button onClick={() => { stopCamera(); setView("home"); }} className="text-sm text-stone-400 hover:text-stone-200">‹ {t.back}</button>
           <p className="text-sm font-semibold flex items-center gap-2 truncate">
-            {ex ? fmt(ex) : ""}
+            {ex && (
+              <button onClick={() => { stopCamera(); setView("home"); }} title={t.back}
+                className="truncate hover:text-amber-300 transition-colors">{fmt(ex)}</button>
+            )}
             {ex && (
               <button onClick={() => setDetail(ex)} title={t.details}
-                className="w-6 h-6 shrink-0 rounded-full border border-amber-300/30 text-stone-400 hover:text-amber-300 hover:border-amber-300/30/60 text-xs font-bold flex items-center justify-center transition-colors">i</button>
+                className="w-6 h-6 shrink-0 rounded-full border border-amber-300/30 text-stone-400 hover:text-amber-300 hover:border-amber-300/60 text-xs font-bold flex items-center justify-center transition-colors">i</button>
             )}
           </p>
           <LangBtn cls="text-xs" />
