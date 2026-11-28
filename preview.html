@@ -52,6 +52,14 @@ const STR = {
     details: "Details", about: "About this exercise", howTo: "How to do it", muscles: "Muscles worked",
     level: "Level", close: "Close", startSet: "Start set", tapHint: "Tap any exercise to see how it's done",
     lvl1: "Beginner", lvl2: "Intermediate", lvl3: "Advanced",
+    aiCoach: "AI Coach", plannerS: "Tell the coach your goal — it builds your routine with sets, reps and rest.",
+    gMuscle: "Build muscle", gFat: "Lose fat", gMob: "Mobility",
+    daysLbl: "Days / week", genPlan: "Generate my plan", planFor: "Your plan",
+    savePlan: "Save plan", planSaved: "Saved ✓", savedPlan: "Saved plan",
+    chatT: "Ask the coach", askPh: "Ask about reps, sets, exercises...",
+    clear: "Clear", hotHint: "Gold glow = muscles this exercise targets",
+    dayW: "Day", noSave: "Generate a plan first, then save it.",
+    coachHi: "Hi! I'm your FormCoach AI. Ask me about reps, sets or any exercise — or build a plan beside me.",
   },
   bn: {
     tagline: "ফোনের ক্যামেরা দিয়ে সরাসরি ফর্ম সংশোধন",
@@ -81,6 +89,14 @@ const STR = {
     details: "বিস্তারিত", about: "এই ব্যায়াম সম্পর্কে", howTo: "কীভাবে করবেন", muscles: "যেসব পেশি কাজ করে",
     level: "লেভেল", close: "বন্ধ", startSet: "সেট শুরু করুন", tapHint: "বিস্তারিত দেখতে যেকোনো ব্যায়ামে চাপ দিন",
     lvl1: "সহজ", lvl2: "মাঝারি", lvl3: "কঠিন",
+    aiCoach: "এআই কোচ", plannerS: "কোচকে আপনার লক্ষ্য বলুন — সে সেট, রেপ ও বিরতিসহ রুটিন বানিয়ে দেবে।",
+    gMuscle: "পেশি বাড়ানো", gFat: "ওজন কমানো", gMob: "ফ্লেক্সিবিলিটি",
+    daysLbl: "দিন / সপ্তাহ", genPlan: "আমার প্ল্যান বানাও", planFor: "আপনার প্ল্যান",
+    savePlan: "প্ল্যান সেভ", planSaved: "সেভ হয়েছে ✓", savedPlan: "সেভ করা প্ল্যান",
+    chatT: "কোচকে জিজ্ঞেস করুন", askPh: "রেপ, সেট, ব্যায়াম নিয়ে জিজ্ঞেস করুন...",
+    clear: "মুছুন", hotHint: "সোনালি রং = এই ব্যায়ামের টার্গেট পেশি",
+    dayW: "দিন", noSave: "আগে প্ল্যান বানান, তারপর সেভ করুন।",
+    coachHi: "হাই! আমি আপনার FormCoach এআই। রেপ, সেট বা যেকোনো ব্যায়াম নিয়ে জিজ্ঞেস করুন — আর পাশে প্ল্যান বানান।",
   },
 };
 
@@ -688,7 +704,7 @@ const PALS: FC[] = [
   { shirt: "#f59e0b", pants: "#2b3a55", skin: "#e8a878", skinD: "#c08357", pantsD: "#1f2b40", hair: "#2f2723" },
   { shirt: "#f97316", pants: "#232c3b", skin: "#6b4423", skinD: "#54341c", pantsD: "#171e29", hair: "#0d0a08" },
   { shirt: "#06b6d4", pants: "#334155", skin: "#f2b48c", skinD: "#d3936c", pantsD: "#1f2b40", hair: "#6b4423" },
-  { shirt: "#ec4899", pants: "#2b3a55", skin: "#c98d5f", skinD: "#a97046", pantsD: "#1f2b40", hair: "#171310" },
+  { shirt: "#dc2626", pants: "#2b3a55", skin: "#c98d5f", skinD: "#a97046", pantsD: "#1f2b40", hair: "#171310" },
   { shirt: "#22c55e", pants: "#1e293b", skin: "#e8a878", skinD: "#c08357", pantsD: "#0f172a", hair: "#4a3423" },
   { shirt: "#6366f1", pants: "#232c3b", skin: "#8d5a33", skinD: "#6f4526", pantsD: "#171e29", hair: "#171310" },
 ];
@@ -702,6 +718,16 @@ function rgbOf(hex: string): number[] {
 function shadeRgb(c: number[], k: number): string {
   return `rgb(${Math.round(c[0] * (1 - k) + SHADOW_RGB[0] * k)},${Math.round(c[1] * (1 - k) + SHADOW_RGB[1] * k)},${Math.round(c[2] * (1 - k) + SHADOW_RGB[2] * k)})`;
 }
+
+/* target zones per template: gold-highlighted body parts */
+const TZONE: Record<string, string[]> = {
+  squat: ["legs", "hips"], lunge: ["legs", "hips"], hinge: ["legs", "hips"],
+  bridge: ["hips", "legs"], pushup: ["torso", "arms"], press: ["delts", "arms"],
+  row: ["torso", "arms"], lateral: ["delts", "arms"], curl: ["arms", "farms"],
+  coreH: ["torso"], plankLow: ["torso", "legs"], stretch: ["torso", "legs"],
+  calf: ["shins"], jack: ["legs", "delts"],
+};
+const HOT_RGB = [250, 191, 40];
 
 function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls?: string; big?: boolean; orbit?: boolean }) {
   const rootRef = useRef<SVGSVGElement | null>(null);
@@ -718,6 +744,8 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
 
   const gen = MOT[ex.tpl.key] ?? genSquat;
   const pal = PALS[ex.id % PALS.length];
+  const bulk = 1.1 + 0.12 * ((ex.id % 3) / 2);
+  const hotZones = TZONE[ex.tpl.key] ?? [];
   const dur = (DUR[ex.tpl.key] ?? 2) * (0.88 + 0.28 * (((ex.id * 7) % 5) / 4));
   const uid = `f${ex.id}`;
   const height = big ? "w-full h-52 sm:h-60" : "w-full h-24";
@@ -726,6 +754,9 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
     const cols: Record<ColKey, number[]> = {
       shirt: rgbOf(pal.shirt), pants: rgbOf(pal.pants), skin: rgbOf(pal.skin), shoe: rgbOf(pal.pantsD),
     };
+    const hot = new Set(hotZones);
+    const hotShade = (zn: number) => shadeRgb(HOT_RGB, 0.2 * (1 - zn * 0.55));
+    const isHot = (zk?: string) => !!zk && hot.has(zk);
     const LIGHT_RGB = [255, 243, 218];
     const litRgb = (c: number[], k: number): string =>
       `rgb(${Math.round(c[0] + (LIGHT_RGB[0] - c[0]) * k)},${Math.round(c[1] + (LIGHT_RGB[1] - c[1]) * k)},${Math.round(c[2] + (LIGHT_RGB[2] - c[2]) * k)})`;
@@ -755,20 +786,22 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
       for (const k of keys) { P[k] = PS(j[k]); sumX += P[k][0]; }
       shift = 60 - sumX / keys.length;
       for (const k of keys) P[k][0] += shift;
-      const bone = (a: string, b: string, w: number, ck: ColKey, ok: string, tk: string, hk?: string) => {
+      const bone = (a: string, b: string, w: number, ck: ColKey, ok: string, tk: string, hk?: string, zk?: string) => {
         const A = P[a], B = P[b]; if (!A || !B) return;
         const s = (A[2] + B[2]) / 2, zn = (A[3] + B[3]) / 2;
+        const W = w * bulk;
+        const tkCol = isHot(zk) ? hotShade(zn) : colOf(ck, zn, 0.42 + (1 - zn) * 0.18);
         const x1 = A[0].toFixed(1), y1 = A[1].toFixed(1), x2 = B[0].toFixed(1), y2 = B[1].toFixed(1);
         set(ok, "x1", x1); set(ok, "y1", y1); set(ok, "x2", x2); set(ok, "y2", y2);
         set(tk, "x1", x1); set(tk, "y1", y1); set(tk, "x2", x2); set(tk, "y2", y2);
-        set(ok, "stroke-width", ((w + 2.6) * s).toFixed(2));
+        set(ok, "stroke-width", ((W + 2.6) * s).toFixed(2));
         set(ok, "stroke", colOf(ck, zn, 0.72));
-        set(tk, "stroke-width", (w * s).toFixed(2));
-        set(tk, "stroke", colOf(ck, zn, 0.42 + (1 - zn) * 0.18));
+        set(tk, "stroke-width", (W * s).toFixed(2));
+        set(tk, "stroke", tkCol);
         if (hk) {
-          set(hk, "x1", (A[0] - w * 0.16).toFixed(1)); set(hk, "y1", (A[1] - w * 0.22).toFixed(1));
-          set(hk, "x2", (B[0] - w * 0.16).toFixed(1)); set(hk, "y2", (B[1] - w * 0.22).toFixed(1));
-          set(hk, "stroke-width", (w * 0.34 * s).toFixed(2));
+          set(hk, "x1", (A[0] - W * 0.16).toFixed(1)); set(hk, "y1", (A[1] - W * 0.22).toFixed(1));
+          set(hk, "x2", (B[0] - W * 0.16).toFixed(1)); set(hk, "y2", (B[1] - W * 0.22).toFixed(1));
+          set(hk, "stroke-width", (W * 0.34 * s).toFixed(2));
           set(hk, "stroke", litRgb(cols[ck], 0.42 * (1 - zn * 0.5)));
         }
       };
@@ -780,35 +813,44 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
       const mid = mix3(pel, che, 0.55);
       const path = (pts: PP[]) => "M" + pts.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L") + "Z";
       const ring = [
-        tp(che, -7.4, 2.8, -0.8), tp(che, -6.0, 1.8, 2.6), tp(che, -3.4, 1.2, 4.4),
-        tp(che, 0, 0.9, 5.0), tp(che, 3.4, 1.2, 4.4), tp(che, 6.0, 1.8, 2.6), tp(che, 7.4, 2.8, -0.8),
-        tp(mid, 4.6, -1.2, 0.4), tp(pel, 5.6, -1.0, -0.8), tp(pel, 0, -1.2, 3.4),
-        tp(pel, -5.6, -1.0, -0.8), tp(mid, -4.6, -1.2, 0.4),
+        tp(che, -8.0, 2.8, -0.8), tp(che, -6.4, 1.8, 3.0), tp(che, -3.4, 1.2, 5.0),
+        tp(che, 0, 0.9, 5.6), tp(che, 3.4, 1.2, 5.0), tp(che, 6.4, 1.8, 3.0), tp(che, 8.0, 2.8, -0.8),
+        tp(mid, 4.0, -1.2, 0.4), tp(pel, 5.2, -1.0, -0.8), tp(pel, 0, -1.2, 3.4),
+        tp(pel, -5.2, -1.0, -0.8), tp(mid, -4.0, -1.2, 0.4),
       ].map(PS);
       const torS = (P.pel[2] + P.che[2]) / 2, torZn = (P.pel[3] + P.che[3]) / 2;
       set("tor", "d", path(ring));
       set("tor", "stroke-width", (1.2 * torS).toFixed(2));
+      set("tor", "fill", isHot("torso") ? `url(#hotg${uid})` : `url(#tg${uid})`);
       const hips = [
-        tp(pel, -5.7, 1.8, -1.0), tp(pel, -3.2, 1.2, 2.8), tp(pel, 0, 0.8, 3.4),
-        tp(pel, 3.2, 1.2, 2.8), tp(pel, 5.7, 1.8, -1.0), tp(pel, 4.0, -2.8, -1.6),
-        tp(pel, 0, -3.2, 2.8), tp(pel, -4.0, -2.8, -1.6),
+        tp(pel, -5.2, 1.8, -1.0), tp(pel, -3.0, 1.2, 2.8), tp(pel, 0, 0.8, 3.4),
+        tp(pel, 3.0, 1.2, 2.8), tp(pel, 5.2, 1.8, -1.0), tp(pel, 3.8, -2.8, -1.6),
+        tp(pel, 0, -3.2, 2.8), tp(pel, -3.8, -2.8, -1.6),
       ].map(PS);
       set("hip", "d", path(hips));
-      set("hip", "fill", colOf("pants", torZn, 0.4 + (1 - torZn) * 0.14));
+      set("hip", "fill", isHot("hips") ? hotShade(torZn) : colOf("pants", torZn, 0.4 + (1 - torZn) * 0.14));
       set("hip", "stroke-width", (1.0 * torS).toFixed(2));
-      bone("che", "nec", 4.2, "skin", "o_cn", "t_cn", "h_cn");
-      bone("che", "shL", 5.4, "shirt", "o_csL", "t_csL", "h_csL");
-      bone("che", "shR", 5.4, "shirt", "o_csR", "t_csR", "h_csR");
-      bone("pel", "hiL", 6, "pants", "o_hpL", "t_hpL");
-      bone("pel", "hiR", 6, "pants", "o_hpR", "t_hpR");
-      bone("hiL", "knL", 6.6, "pants", "o_hkL", "t_hkL", "h_hkL");
-      bone("knL", "anL", 5.2, "pants", "o_kaL", "t_kaL", "h_kaL");
-      bone("hiR", "knR", 6.6, "pants", "o_hkR", "t_hkR", "h_hkR");
-      bone("knR", "anR", 5.2, "pants", "o_kaR", "t_kaR", "h_kaR");
-      bone("shL", "elL", 4.6, "shirt", "o_seL", "t_seL", "h_seL");
-      bone("elL", "haL", 3.7, "skin", "o_ehL", "t_ehL", "h_ehL");
-      bone("shR", "elR", 4.6, "shirt", "o_seR", "t_seR", "h_seR");
-      bone("elR", "haR", 3.7, "skin", "o_ehR", "t_ehR", "h_ehR");
+      for (const sd of ["L", "R"] as const) {
+        const sign = sd === "L" ? -1 : 1;
+        const dC = PS(tp(che, sign * 7.3, 2.6, 0.3));
+        set(`dd${sd}`, "cx", dC[0].toFixed(1)); set(`dd${sd}`, "cy", dC[1].toFixed(1));
+        set(`dd${sd}`, "r", (3.4 * dC[2]).toFixed(2));
+        set(`dd${sd}`, "fill", isHot("delts") ? hotShade(dC[3]) : colOf("shirt", dC[3], 0.4 + (1 - dC[3]) * 0.12));
+        set(`dd${sd}`, "stroke-width", (1.0 * dC[2]).toFixed(2));
+      }
+      bone("che", "nec", 5.0, "skin", "o_cn", "t_cn", "h_cn");
+      bone("che", "shL", 5.6, "shirt", "o_csL", "t_csL", "h_csL");
+      bone("che", "shR", 5.6, "shirt", "o_csR", "t_csR", "h_csR");
+      bone("pel", "hiL", 6.4, "pants", "o_hpL", "t_hpL");
+      bone("pel", "hiR", 6.4, "pants", "o_hpR", "t_hpR");
+      bone("hiL", "knL", 7.4, "pants", "o_hkL", "t_hkL", "h_hkL", "legs");
+      bone("knL", "anL", 5.8, "pants", "o_kaL", "t_kaL", "h_kaL", "shins");
+      bone("hiR", "knR", 7.4, "pants", "o_hkR", "t_hkR", "h_hkR", "legs");
+      bone("knR", "anR", 5.8, "pants", "o_kaR", "t_kaR", "h_kaR", "shins");
+      bone("shL", "elL", 5.2, "shirt", "o_seL", "t_seL", "h_seL", "arms");
+      bone("elL", "haL", 4.2, "skin", "o_ehL", "t_ehL", "h_ehL", "farms");
+      bone("shR", "elR", 5.2, "shirt", "o_seR", "t_seR", "h_seR", "arms");
+      bone("elR", "haR", 4.2, "skin", "o_ehR", "t_ehR", "h_ehR", "farms");
       const H = P.hed;
       if (H) {
         const s = H[2];
@@ -964,6 +1006,11 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
           <stop offset="0.55" stopColor={pal.shirt} />
           <stop offset="1" stopColor={shade(pal.shirt, 0.34)} />
         </linearGradient>
+        <linearGradient id={`hotg${uid}`} x1="0" y1="0" x2="0.2" y2="1">
+          <stop offset="0" stopColor="#fde047" />
+          <stop offset="0.55" stopColor="#f5b21b" />
+          <stop offset="1" stopColor="#a16207" />
+        </linearGradient>
         <filter id={`bl3d${uid}`} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6" /></filter>
       </defs>
       <ellipse ref={ref("shd")} cx="60" cy="106.5" rx="16" ry="3.2" fill="#000" opacity="0.3" filter={`url(#bl3d${uid})`} />
@@ -974,6 +1021,8 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
         <line ref={ref("o_cn")} strokeLinecap="round" /><line ref={ref("t_cn")} strokeLinecap="round" /><line ref={ref("h_cn")} strokeLinecap="round" opacity="0.45" />
         <line ref={ref("o_csL")} strokeLinecap="round" /><line ref={ref("t_csL")} strokeLinecap="round" /><line ref={ref("h_csL")} strokeLinecap="round" opacity="0.45" />
         <line ref={ref("o_csR")} strokeLinecap="round" /><line ref={ref("t_csR")} strokeLinecap="round" /><line ref={ref("h_csR")} strokeLinecap="round" opacity="0.45" />
+        <circle ref={ref("ddL")} stroke="#17110b" />
+        <circle ref={ref("ddR")} stroke="#17110b" />
         <line ref={ref("o_hpL")} strokeLinecap="round" /><line ref={ref("t_hpL")} strokeLinecap="round" />
         <line ref={ref("o_hpR")} strokeLinecap="round" /><line ref={ref("t_hpR")} strokeLinecap="round" />
         <circle ref={ref("hdB")} fill={pal.hair} stroke="#150f0a" />
@@ -1005,6 +1054,86 @@ const ADJ = [
   { en: "keep 2 clean reps in the tank — stop before form breaks", bn: "ফর্ম ভাঙার আগেই থামুন, ২টি ভালো রেপ জমা রাখুন" },
   { en: "your range improved this session — keep the same depth next set", bn: "এই সেশনে রেঞ্জ বেড়েছে — পরের সেটে একই গভীরতা রাখুন" },
 ];
+
+/* ============================================================
+   AI coach — offline planner & Q&A engine (runs 100% in-browser)
+   ============================================================ */
+type PlanItem = { exId: number; sets: number; reps: string };
+type Plan = { goal: string; days: number; lvl: number; items: PlanItem[][] };
+
+const FOCUS: Record<string, { en: string[]; bn: string[] }> = {
+  muscle: { en: ["Full Body A", "Full Body B", "Upper Push", "Lower Body", "Upper Pull", "Legs & Core"], bn: ["ফুল বডি এ", "ফুল বডি বি", "আপার পুশ", "লোয়ার বডি", "আপার পুল", "পা ও কোর"] },
+  fat: { en: ["HIIT Lower", "Cardio Core", "Full Body Burn", "Legs & Sweat", "Upper Burn"], bn: ["HIIT লোয়ার", "কার্ডিও কোর", "ফুল বডি বার্ন", "পা ও ঘাম", "আপার বার্ন"] },
+  mobility: { en: ["Flow A", "Flow B", "Deep Stretch", "Core & Balance"], bn: ["ফ্লো এ", "ফ্লো বি", "ডিপ স্ট্রেচ", "কোর ও ব্যালান্স"] },
+};
+
+function genPlan(goal: string, days: number, lvl: number): Plan {
+  const maxLvl = goal === "mobility" ? 3 : lvl === 1 ? 2 : lvl === 2 ? 2 : 3;
+  const pools: Record<string, string[]> = {
+    muscle: ["Push", "Press", "Pull", "Arms", "Squat", "Lunge", "Hinge", "Core"],
+    fat: ["Cardio", "Squat", "Lunge", "Core", "Hinge", "Push", "Cardio", "Core"],
+    mobility: ["Yoga", "Core", "Yoga", "Hinge"],
+  };
+  const pool = pools[goal] ?? pools.muscle;
+  const per = goal === "mobility" ? 4 : lvl === 1 ? 4 : 5;
+  const items: PlanItem[][] = [];
+  for (let d = 0; d < days; d++) {
+    const dayItems: PlanItem[] = [];
+    for (let k = 0; k < per; k++) {
+      const c = pool[(d * 2 + k) % pool.length];
+      const opts = EXERCISES.filter((e) => e.cat === c && e.tpl.info.lvl <= maxLvl);
+      if (!opts.length) continue;
+      let idx = (d * 3 + k * 2) % opts.length;
+      let tries = 0;
+      while (tries < opts.length && dayItems.some((it) => it.exId === opts[idx].id)) { idx = (idx + 1) % opts.length; tries++; }
+      const e = opts[idx];
+      const sets = goal === "mobility" ? 2 : goal === "fat" ? 3 : lvl === 3 ? 4 : 3;
+      const reps = e.tpl.hold ? "30s" : goal === "mobility" ? "45s" : goal === "fat" ? "12-15" : lvl === 1 ? "10-12" : lvl === 2 ? "8-12" : "6-10";
+      dayItems.push({ exId: e.id, sets, reps });
+    }
+    if (dayItems.length) items.push(dayItems);
+  }
+  return { goal, days, lvl, items };
+}
+
+function coachReply(qRaw: string, lang: "en" | "bn", goal: string): string {
+  const q = qRaw.toLowerCase();
+  const has = (...ws: string[]) => ws.some((w) => q.includes(w));
+  const bn = lang === "bn";
+  if (has("rep", "set", "রেপ", "সেট")) {
+    return bn
+      ? goal === "fat" ? "ওজন কমাতে: প্রতি ব্যায়ামে ৩ সেট × ১২-১৫ রেপ, ৩০-৪৫ সেকেন্ড বিরতি।" : goal === "mobility" ? "ফ্লেক্সিবিলিটির জন্য: ২ সেট × ৩০-৪৫ সেকেন্ড ধরে রাখুন।" : "পেশি বাড়াতে: ৩-৪ সেট × ৮-১২ রেপ। শেষ দুই রেপ কঠিন লাগলেই কঠিনতা ঠিক আছে।"
+      : goal === "fat" ? "For fat loss: 3 sets × 12-15 reps per exercise, short 30-45s rests." : goal === "mobility" ? "For mobility: 2 sets of 30-45s holds." : "For muscle: 3-4 sets × 8-12 reps. The last 2 reps should feel hard.";
+  }
+  if (has("plan", "routine", "schedule", "প্ল্যান", "রুটিন")) {
+    return bn ? "উপরে লক্ষ্য, লেভেল ও দিন বাছুন, তারপর \"আমার প্ল্যান বানাও\" চাপুন — আমি সেট ও রেপসহ পুরো রুটিন সাজিয়ে দেব।" : "Pick your goal, level and days on the left, then press Generate my plan — I'll build the full routine with sets and reps.";
+  }
+  if (has("fat", "weight", "lose", "ওজন", "চর্বি")) {
+    return bn ? "ওজন কমাতে: সপ্তাহে ৩-৪ দিন Jumping Jack, High Knees, Squat ও Mountain Climber — কম বিরতিতে বেশি রেপ, সাথে হালকা ক্যালরি ঘাটতি।" : "For fat loss: 3-4 days a week of Jumping Jacks, High Knees, Squats and Mountain Climbers — high reps, short rests, plus a mild calorie deficit.";
+  }
+  if (has("muscle", "bulk", "strong", "মাসল", "পেশি", "শক্ত")) {
+    return bn ? "পেশির জন্য: Push-up, Squat, Lunge ও Row ধরনের ব্যায়াম ৩-৪ সেট × ৮-১২ রেপ। প্রতি সপ্তাহে ১-২ রেপ বাড়ান।" : "For muscle: prioritize Push-ups, Squats, Lunges and Rows at 3-4 sets × 8-12 reps. Add 1-2 reps each week — progressive overload.";
+  }
+  if (has("begin", "start", "new", "শুরু", "নতুন")) {
+    return bn ? "নতুন হলে: সপ্তাহে ৩ দিন, প্রতিদিন ৪টি ব্যায়াম × ২ সেট। আগে ফর্ম, পরে সংখ্যা।" : "Beginner: 3 days a week, 4 exercises × 2 sets each. Form first, numbers later.";
+  }
+  if (has("pain", "hurt", "knee", "ব্যাথা", "ব্যথা")) {
+    return bn ? "ব্যাথা হলে থামুন। হাঁটুর ব্যাথায় Squat-এ হাঁটু বাইরের দিকে রাখুন; পিঠের ব্যাথায় Hinge-এ পিঠ সোজা রাখুন। দীর্ঘস্থায়ী ব্যাথায় ডাক্তার দেখান।" : "Stop if you feel pain. For knees: push knees outward and squat shallower. For back: keep the spine neutral in hinges. See a doctor for persistent pain.";
+  }
+  if (has("protein", "diet", "eat", "food", "খাবার", "প্রোটিন")) {
+    return bn ? "খাবার: প্রতিদিন শরীরের ওজন × ১.৬ গ্রাম প্রোটিন টার্গেট করুন, প্রতি বেলায় প্রোটিন রাখুন, পানি বেশি পান করুন।" : "Nutrition: aim for ~1.6g of protein per kg of body weight daily, include protein in every meal, and stay hydrated.";
+  }
+  if (q.length >= 4) {
+    const hit = EXERCISES.find((e) => e.name.toLowerCase().includes(q));
+    if (hit) {
+      const m = hit.tpl.info.m.slice(0, 3).join(", ");
+      const cue = bn ? hit.tpl.cue.bn : hit.tpl.cue.en;
+      const name = bn ? hit.nameBn : hit.name;
+      return bn ? `${name}: ${cue} এটা ${m}-কে কাজ করায়। ৩ সেট × ৮-১২ রেপ দিয়ে শুরু করুন।` : `${name}: ${cue} It targets ${m}. Start with 3 sets × 8-12 reps.`;
+    }
+  }
+  return bn ? "আমি রেপ, সেট, রুটিন আর ব্যায়াম নিয়ে সাহায্য করতে পারি। যেমন: \"squat কীভাবে করব?\" বা \"ওজন কমানোর প্ল্যান\"।" : "I can help with reps, sets, routines and specific exercises. Try: \"how do I squat?\" or \"fat loss plan\".";
+}
 
 /* ============================================================
    Pose engine (MediaPipe via CDN, with graceful fallback)
@@ -1055,7 +1184,8 @@ function ExDetail({ ex, t, lang, onClose, onStart }: {
           <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
         <ExFig ex={ex} big orbit />
-        <p className="text-[11px] text-center text-amber-200/50 -mt-1 mb-2">{t.drag360}</p>
+        <p className="text-[11px] text-center text-amber-200/50 -mt-1 mb-1">{t.drag360}</p>
+        <p className="text-[11px] text-center text-amber-300/80 -mt-1 mb-2">{t.hotHint}</p>
         <div className="p-5">
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="text-[11px] px-2.5 py-1 rounded-full bg-amber-400/10 border border-amber-300/40 text-amber-300 font-medium">{lang === "bn" ? CATS_BN[ex.cat] : ex.cat}</span>
@@ -1121,7 +1251,7 @@ function SiteFooter({ t }: { t: (typeof STR)["en"] }) {
 function App() {
   const [langState, setLangState] = useState<"en" | "bn">("en");
   const t = STR[langState];
-  const [view, setView] = useState<"landing" | "home" | "session" | "results">("landing");
+  const [view, setView] = useState<"landing" | "home" | "planner" | "session" | "results">("landing");
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState("All");
   const [ex, setEx] = useState<Exercise | null>(null);
@@ -1136,6 +1266,13 @@ function App() {
   const [log, setLog] = useState<RepRec[]>([]);
   const [running, setRunning] = useState(false);
   const [target] = useState(10);
+  const [goal, setGoal] = useState("muscle");
+  const [pdays, setPdays] = useState(3);
+  const [plvl, setPlvl] = useState(1);
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [planSaved, setPlanSaved] = useState(false);
+  const [chat, setChat] = useState<{ who: "you" | "ai"; text: string }[]>([]);
+  const [chatIn, setChatIn] = useState("");
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1163,6 +1300,24 @@ function App() {
     setReps(0); setScore(100); setSecs(0); setLog([]);
     setFb({ text: STR[langState].ready, tone: "good" });
     stRef.current = { zone: 0, lastRepT: 0, started: false };
+  };
+
+  /* ---- AI planner ---- */
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("fc_plan_v1");
+      if (raw) { setPlan(JSON.parse(raw) as Plan); setPlanSaved(true); }
+    } catch {}
+  }, []);
+  const sendQ = (text: string) => {
+    const q = text.trim();
+    if (!q) return;
+    setChat((c) => [...c, { who: "you" as const, text: q }, { who: "ai" as const, text: coachReply(q, langState, goal) }].slice(-14));
+  };
+  const doGen = () => { setPlan(genPlan(goal, pdays, plvl)); setPlanSaved(false); };
+  const doSave = () => {
+    if (!plan) return;
+    try { localStorage.setItem("fc_plan_v1", JSON.stringify(plan)); setPlanSaved(true); } catch {}
   };
 
   const openExercise = (e: Exercise) => { setEx(e); setDetail(null); setView("session"); resetSession(); };
@@ -1343,10 +1498,16 @@ function App() {
                 {langState === "en" ? <>Your phone is now a<br /><span className="text-amber-300">personal form coach</span></> : <>আপনার ফোন এখন<br /><span className="text-amber-300">ব্যক্তিগত ফর্ম কোচ</span></>}
               </h1>
               <p className="text-stone-300 mt-5 max-w-xl mx-auto text-sm md:text-base leading-relaxed drop-shadow">{t.heroSub}</p>
-              <button onClick={() => setView("home")}
-                className="mt-8 bg-gradient-to-r from-amber-300 to-yellow-500 hover:from-amber-200 hover:to-yellow-400 text-black font-bold text-base px-10 py-3.5 rounded-2xl shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02]">
-                {t.cta} →
-              </button>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <button onClick={() => setView("home")}
+                  className="bg-gradient-to-r from-amber-300 to-yellow-500 hover:from-amber-200 hover:to-yellow-400 text-black font-bold text-base px-10 py-3.5 rounded-2xl shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02]">
+                  {t.cta} →
+                </button>
+                <button onClick={() => setView("planner")}
+                  className="border border-amber-300/50 bg-black/30 backdrop-blur-sm text-amber-300 font-semibold text-sm px-6 py-3.5 rounded-2xl hover:bg-black/50 transition-colors">
+                  ✦ {t.aiCoach}
+                </button>
+              </div>
             </div>
           </section>
           <section className="grid md:grid-cols-3 gap-4">
@@ -1378,6 +1539,110 @@ function App() {
     );
   }
 
+  /* ================= AI PLANNER ================= */
+  if (view === "planner") {
+    const chip = (on: boolean) => `text-xs px-3 py-1.5 rounded-full border transition-colors ${on ? "bg-amber-400/10 border-amber-300/60 text-amber-300" : "bg-[#14120E] border-white/10 text-stone-400 hover:border-amber-300/40"}`;
+    const chatAll: { who: "you" | "ai"; text: string }[] = [{ who: "ai", text: t.coachHi }, ...chat];
+    const CHIPS = langState === "bn" ? ["কত সেট করব?", "ওজন কমানোর প্ল্যান", "পেশি বাড়ানোর প্ল্যান"] : ["How many sets?", "Fat loss plan", "Muscle building plan"];
+    return (
+      <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans">
+        <header className="border-b border-white/10 bg-[#0B0A08]/90 backdrop-blur sticky top-0 z-10">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between">
+            <button onClick={() => setView("home")} className="text-sm text-stone-400 hover:text-stone-200">‹ {t.back}</button>
+            <p className="font-display text-lg font-bold">✦ {t.aiCoach}</p>
+            <LangBtn />
+          </div>
+        </header>
+        <main className="max-w-7xl mx-auto px-5 sm:px-8 py-6 grid lg:grid-cols-2 gap-4 items-start">
+          <section className="bg-[#14120E] border border-white/10 rounded-2xl p-5">
+            <p className="text-xs text-amber-200/50 leading-relaxed">{t.plannerS}</p>
+            <h3 className="mt-4 text-[11px] uppercase tracking-wider text-amber-200/50 font-semibold">{t.goal}</h3>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[["muscle", t.gMuscle], ["fat", t.gFat], ["mobility", t.gMob]].map(([v, l]) => (
+                <button key={v} onClick={() => setGoal(v)} className={chip(goal === v)}>{l}</button>
+              ))}
+            </div>
+            <h3 className="mt-4 text-[11px] uppercase tracking-wider text-amber-200/50 font-semibold">{t.level}</h3>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[[1, t.lvl1], [2, t.lvl2], [3, t.lvl3]].map(([v, l]) => (
+                <button key={v} onClick={() => setPlvl(v as number)} className={chip(plvl === v)}>{l}</button>
+              ))}
+            </div>
+            <h3 className="mt-4 text-[11px] uppercase tracking-wider text-amber-200/50 font-semibold">{t.daysLbl}</h3>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[2, 3, 4, 5].map((v) => (
+                <button key={v} onClick={() => setPdays(v)} className={chip(pdays === v)}>{v}</button>
+              ))}
+            </div>
+            <button onClick={doGen}
+              className="mt-5 w-full bg-gradient-to-r from-amber-300 to-yellow-500 hover:from-amber-200 hover:to-yellow-400 text-black font-bold py-3 rounded-xl transition-colors">
+              ✦ {t.genPlan}
+            </button>
+            {plan && (
+              <div className="mt-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[11px] uppercase tracking-wider text-amber-200/50 font-semibold">{t.planFor}</h3>
+                  <button onClick={doSave}
+                    className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${planSaved ? "border-emerald-400/60 text-emerald-300 bg-emerald-400/10" : "border-amber-300/60 text-amber-300 hover:bg-amber-400/10"}`}>
+                    {planSaved ? t.planSaved : t.savePlan}
+                  </button>
+                </div>
+                <div className="mt-3 space-y-3">
+                  {plan.items.map((day, di) => (
+                    <div key={di} className="bg-[#0B0A08] border border-white/10 rounded-xl p-3">
+                      <p className="text-xs font-bold text-amber-300 mb-2">
+                        {t.dayW} {di + 1} · {(FOCUS[plan.goal] ?? FOCUS.muscle)[langState][di % (FOCUS[plan.goal] ?? FOCUS.muscle)[langState].length]}
+                      </p>
+                      <ul className="space-y-1.5">
+                        {day.map((it) => {
+                          const e = EXERCISES[it.exId];
+                          if (!e) return null;
+                          return (
+                            <li key={it.exId} className="flex items-center justify-between gap-2">
+                              <button onClick={() => openExercise(e)} className="text-sm text-stone-200 hover:text-amber-300 transition-colors text-left truncate">
+                                {fmt(e)}
+                              </button>
+                              <span className="shrink-0 text-xs tabular-nums text-amber-300/90">{it.sets} × {it.reps}</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+          <section className="bg-[#14120E] border border-white/10 rounded-2xl p-5 flex flex-col lg:sticky lg:top-24">
+            <h3 className="text-[11px] uppercase tracking-wider text-amber-200/50 font-semibold">{t.chatT}</h3>
+            <div className="mt-3 space-y-2 max-h-[400px] overflow-y-auto pr-1">
+              {chatAll.map((m, i) => (
+                <div key={i} className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.who === "ai" ? "bg-[#0B0A08] border border-white/10 text-stone-200" : "ml-auto bg-amber-400/15 border border-amber-300/40 text-amber-100"}`}>
+                  {m.text}
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-1.5 mt-3">
+              {CHIPS.map((c) => (
+                <button key={c} onClick={() => sendQ(c)} className="text-[11px] px-2.5 py-1 rounded-full border border-amber-300/30 text-amber-200/80 hover:bg-amber-400/10 transition-colors">{c}</button>
+              ))}
+              {chat.length > 0 && (
+                <button onClick={() => setChat([])} className="text-[11px] px-2.5 py-1 rounded-full border border-white/10 text-stone-500 hover:text-stone-300 transition-colors">{t.clear}</button>
+              )}
+            </div>
+            <form onSubmit={(e) => { e.preventDefault(); sendQ(chatIn); setChatIn(""); }} className="mt-3 flex gap-2">
+              <input value={chatIn} onChange={(e) => setChatIn(e.target.value)} placeholder={t.askPh}
+                className="flex-1 bg-[#0B0A08] border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-400" />
+              <button type="submit" aria-label={t.chatT}
+                className="shrink-0 w-10 h-10 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-500 text-black font-bold flex items-center justify-center hover:from-amber-200 hover:to-yellow-400 transition-colors">→</button>
+            </form>
+          </section>
+        </main>
+        <SiteFooter t={t} />
+      </div>
+    );
+  }
+
   /* ================= HOME ================= */
   if (view === "home") {
     return (
@@ -1390,7 +1655,11 @@ function App() {
             </button>
               <p className="text-xs text-amber-200/50">{t.tagline}</p>
             </div>
-            <LangBtn />
+            <div className="flex items-center gap-2">
+              <button onClick={() => setView("planner")}
+                className="text-xs px-3 py-1.5 rounded-full border border-amber-300/60 bg-amber-400/10 text-amber-300 font-semibold hover:bg-amber-400/20 transition-colors">✦ {t.aiCoach}</button>
+              <LangBtn />
+            </div>
           </div>
         </header>
         <main className="max-w-7xl mx-auto px-5 sm:px-8 py-6">
