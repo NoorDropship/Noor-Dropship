@@ -315,10 +315,11 @@ function floorBase(pel: V3, che: V3, hed: V3, shL: V3, shR: V3, haL: V3, haR: V3
 /* ---- motion generators (p = cycle phase 0..1, v = per-exercise variant) ---- */
 function genSquat(p: number, v: number): Joints {
   const w = wave(p);
-  const av = v % 3;
-  const D = [19, 12, 25][av];
+  const av = v % 4;
+  const D = [19, 12, 25, 16][av];
+  const spread = 5.5 + (v % 3);
   const pel = v3(0, 45 - D * w, 0);
-  const lean = (8 + (av === 2 ? 8 : 3)) * D2R * (0.25 + w);
+  const lean = (8 + (av === 2 ? 8 : 3) + (v % 3)) * D2R * (0.25 + w);
   const che = chestOf(pel, lean);
   let haL: V3, haR: V3, epL: V3, epR: V3, tilt = -0.25 * w;
   if (av === 0) {
@@ -327,32 +328,40 @@ function genSquat(p: number, v: number): Joints {
   } else if (av === 1) {
     haL = v3(-7, che[1] + 15, -3); haR = v3(7, che[1] + 15, -3);
     epL = v3(-0.6, 0.2, -0.8); epR = v3(0.6, 0.2, -0.8);
-  } else {
+  } else if (av === 2) {
     haL = v3(-5.5, che[1] + 24, 3); haR = v3(5.5, che[1] + 24, 3);
     epL = v3(-0.5, -0.4, 0.4); epR = v3(0.5, -0.4, 0.4);
     tilt = 0.2 * w;
+  } else {
+    haL = v3(5, che[1] + 9, 5); haR = v3(-5, che[1] + 9, 5);
+    epL = v3(0.5, -0.5, 0.4); epR = v3(-0.5, -0.5, 0.4);
   }
   return buildBase({
-    pel, lean, feet: [v3(-6, 4, 0), v3(6, 4, 0)], toes: [v3(-6, 1.5, 8.5), v3(6, 1.5, 8.5)],
+    pel, lean, feet: [v3(-spread, 4, 0), v3(spread, 4, 0)], toes: [v3(-spread, 1.5, 8.5), v3(spread, 1.5, 8.5)],
     haL, haR, epL, epR, tilt,
   });
 }
 function genLunge(p: number, v: number): Joints {
   const w = wave(p);
-  const av = v % 3;
-  const drop = [12, 16, 9][av];
+  const av = v % 4;
+  const drop = [12, 16, 9, 13][av];
   const pel = v3(0, 44.5 - drop * w, av === 1 ? -2 - 3 * w : 2 - 2 * w);
   const lean = (8 + (av === 1 ? 10 : 4)) * D2R * (0.2 + w);
   const che = chestOf(pel, lean);
   const backLift = av === 1 ? 9 * w : 11 * w;
+  const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
   let haL: V3, haR: V3, epL: V3, epR: V3;
   if (av === 2) {
     haL = v3(-4.5, che[1] + 21, 2); haR = v3(4.5, che[1] + 21, 2);
     epL = v3(-0.5, 0.5, -0.2); epR = v3(0.5, 0.5, -0.2);
+  } else if (av === 3) {
+    haL = v3(-5, che[1] - 8 + 10 * w, 9 - 6 * w); haR = v3(5, che[1] - 8 + 10 * (1 - w), 9 - 6 * (1 - w));
+    epL = v3(-0.5, -0.6, 0.3); epR = v3(0.5, -0.6, 0.3);
   } else {
     haL = v3(-4, che[1] - 13 + 3 * w, 7 + 2 * w); haR = v3(4, che[1] - 13 + 3 * w, 5);
     epL = v3(-0.4, -0.8, 0.3); epR = v3(0.4, -0.8, 0.3);
   }
+  void shL; void shR;
   return buildBase({
     pel, lean, feet: [v3(-1.5, 4, 12), v3(1.5, 4 + backLift, -16)],
     toes: [v3(-1.5, 1.5, 20), v3(1.5, 1.5 + backLift, -23)],
@@ -361,121 +370,157 @@ function genLunge(p: number, v: number): Joints {
 }
 function genHinge(p: number, v: number): Joints {
   const w = wave(p);
-  const deep = v % 2 === 0;
+  const av = v % 3;
+  const deep = av !== 1;
   const pel = v3(0, 44.5 - 5 * w, -6 * w);
-  const lean = (deep ? 50 : 30) * D2R * (0.2 + 0.8 * w);
+  const lean = (deep ? (av === 2 ? 40 : 50) : 30) * D2R * (0.2 + 0.8 * w);
   const che = chestOf(pel, lean);
   const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  const reach = av === 2 ? 12 : 16;
   const haL = deep
-    ? v3(-2.5, Math.min(che[1] - 20, 22), Math.min(che[2] + 16, 15))
+    ? v3(-2.5 - (av === 2 ? 2 : 0), Math.min(che[1] - 20, 22), Math.min(che[2] + reach, 15))
     : v3(shL[0] - 0.8, shL[1] - 20, shL[2] + 2);
   const haR = deep
-    ? v3(2.5, Math.min(che[1] - 20, 22), Math.min(che[2] + 16, 15))
+    ? v3(2.5 + (av === 2 ? 2 : 0), Math.min(che[1] - 20, 22), Math.min(che[2] + reach, 15))
     : v3(shR[0] + 0.8, shR[1] - 20, shR[2] + 2);
+  const spread = av === 2 ? 7.5 : 5.5;
   return buildBase({
-    pel, lean, feet: [v3(-5.5, 4, -2), v3(5.5, 4, -2)], toes: [v3(-5.5, 1.5, 6.5), v3(5.5, 1.5, 6.5)],
+    pel, lean, feet: [v3(-spread, 4, -2), v3(spread, 4, -2)], toes: [v3(-spread, 1.5, 6.5), v3(spread, 1.5, 6.5)],
     haL, haR, epL: v3(-0.3, -0.5, -0.7), epR: v3(0.3, -0.5, -0.7), tilt: 0.3,
   });
 }
-function genPush(p: number, _v: number): Joints {
+function genPush(p: number, v: number): Joints {
   const w = wave(p);
+  const av = v % 3;
+  const hx = [7.5, 10.5, 2.5][av];
   const dy = 6 * w;
+  const ePole: V3 = av === 2 ? v3(-0.9, -0.1, -0.35) : v3(-1, -0.15, -0.25);
   return floorBase(
     v3(0, 20 - 5 * w, 0), v3(0, 23 - dy, 24), v3(0, 24.5 - dy, 35.5),
     v3(-6.5, 24.5 - dy, 25), v3(6.5, 24.5 - dy, 25),
-    v3(-7.5, 3, 34), v3(7.5, 3, 34),
-    v3(-1, -0.15, -0.25), v3(1, -0.15, -0.25),
+    v3(-hx, 3, 34), v3(hx, 3, 34),
+    ePole, mul3(ePole, -1) as V3,
     v3(-3.5, 19 - 5 * w, 0), v3(3.5, 19 - 5 * w, 0),
     v3(-2.5, 5, -42), v3(2.5, 5, -42), v3(-2.5, 1, -47), v3(2.5, 1, -47),
     v3(0, -0.6, 0.8), v3(0, -0.6, 0.8),
   );
 }
 function genPlank(p: number, v: number): Joints {
-  const climber = v % 2 === 0;
-  const br = climber ? 0 : Math.sin(p * Math.PI * 2) * 1.2;
+  const av = v % 4;
+  const climber = av === 0;
+  const br = av === 2 ? Math.sin(p * Math.PI * 2) * 1.4 : climber ? 0 : Math.sin(p * Math.PI * 2) * 1.2;
   const cL = (1 - Math.cos(p * Math.PI * 2)) / 2;
   const cR = (1 - Math.cos((p + 0.5) * Math.PI * 2)) / 2;
   const fl = Math.sin(p * Math.PI * 4);
+  const lr = Math.max(0, Math.sin(p * Math.PI * 2));
   return floorBase(
     v3(0, 14 + br, 0), v3(0, 16 + br, 24), v3(0, 17.5 + br, 35.5),
     v3(-6.5, 17.5 + br, 25), v3(6.5, 17.5 + br, 25),
     v3(-6.5, 3.5, 37), v3(6.5, 3.5, 37),
     v3(-0.2, -1, 0.1), v3(0.2, -1, 0.1),
     v3(-3.5, 13 + br, 0), v3(3.5, 13 + br, 0),
-    climber ? v3(-2.5, 5 + 10 * cL, -44 + 36 * cL) : v3(-2.5, 4 + 4.5 * fl, -44),
-    climber ? v3(2.5, 5 + 10 * cR, -44 + 36 * cR) : v3(2.5, 4 - 4.5 * fl, -44),
+    climber ? v3(-2.5, 5 + 10 * cL, -44 + 36 * cL) : v3(-2.5, av === 3 ? 4 + 22 * lr : 4 + 4.5 * fl, -44),
+    climber ? v3(2.5, 5 + 10 * cR, -44 + 36 * cR) : v3(2.5, av === 3 ? 4 + 22 * lr : 4 - 4.5 * fl, -44),
     v3(-2.5, 1, -49), v3(2.5, 1, -49),
     v3(0, -1, 0.4), v3(0, -1, 0.4),
   );
 }
-function genBridge(p: number, _v: number): Joints {
+function genBridge(p: number, v: number): Joints {
   const w = wave(p);
+  const av = v % 3;
   const pel = v3(0, 6 + 13 * w, -23);
+  const hiL = v3(-4, pel[1] - 1.5, -23.5);
+  const hiR = v3(4, pel[1] - 1.5, -23.5);
+  const single = av === 1;
+  const anL = v3(-6.5, 4, -6);
+  const knL = ik(hiL, anL, THIGH, SHIN, v3(0, 1, 0.1));
+  const anR = single ? v3(4, 2.5, -34) : v3(6.5, 4, -6);
+  const knR = single ? ik(hiR, anR, THIGH, SHIN, v3(0, 0.2, 1)) : ik(hiR, anR, THIGH, SHIN, v3(0, 1, 0.1));
+  const toR = single ? v3(4, 1.5, -42) : v3(6.5, 1.5, 1);
+  const haY = av === 2 ? 2 : 2;
+  const haL = av === 2 ? v3(-6.5, haY + 1, 16) : v3(-7.5, haY, -18);
+  const haR = av === 2 ? v3(6.5, haY + 1, 16) : v3(7.5, haY, -18);
+  const eP = av === 2 ? v3(-0.5, -0.6, 0.5) : v3(-0.4, -1, 0);
   return floorBase(
     pel, v3(0, 5.5, 0), v3(0, 3.5, 10.5),
     v3(-6, 5, 1), v3(6, 5, 1),
-    v3(-7.5, 2, -18), v3(7.5, 2, -18),
-    v3(-0.4, -1, 0), v3(0.4, -1, 0),
-    v3(-4, pel[1] - 1.5, -23.5), v3(4, pel[1] - 1.5, -23.5),
-    v3(-6.5, 4, -6), v3(6.5, 4, -6), v3(-6.5, 1.5, 1), v3(6.5, 1.5, 1),
+    haL, haR, eP, mul3(eP, -1) as V3,
+    hiL, hiR, anL, anR, v3(-6.5, 1.5, 1), toR,
     v3(0, 1, 0.1), v3(0, 1, 0.1),
   );
 }
 function genPress(p: number, v: number): Joints {
-  const w = wave(p);
-  const pel = v3(0, 45 - 1.5 * w, 1.5 * w);
-  const lean = -3 * D2R * w;
+  const av = v % 3;
+  const alt = av === 1;
+  const cL = alt ? (1 - Math.cos(p * Math.PI * 2)) / 2 : wave(p);
+  const cR = alt ? (1 - Math.cos((p + 0.5) * Math.PI * 2)) / 2 : wave(p);
+  const pel = v3(0, 45 - 1.5 * cL, 1.5 * cL);
+  const lean = -3 * D2R * cL;
   const che = chestOf(pel, lean);
-  const wide = v % 2 === 0;
-  const hx = wide ? 6 : 4.5;
-  const haL = v3(-hx, che[1] + (wide ? 2 : 4) + (wide ? 23 : 21) * w, (wide ? 3 : 4) - 4 * w);
-  const haR = v3(hx, haL[1], haL[2]);
+  const wide = av === 2;
+  const hx = wide ? 7.5 : 5.5;
+  const footX = wide ? 7 : 5;
+  const haL = v3(-hx, che[1] + 2 + 23 * cL, 3 - 4 * cL);
+  const haR = v3(hx, che[1] + 2 + 23 * cR, 3 - 4 * cR);
   return buildBase({
-    pel, lean, feet: [v3(-5, 4, 0), v3(5, 4, 0)], toes: [v3(-5, 1.5, 8), v3(5, 1.5, 8)],
+    pel, lean, feet: [v3(-footX, 4, 0), v3(footX, 4, 0)], toes: [v3(-footX, 1.5, 8), v3(footX, 1.5, 8)],
     haL, haR,
-    epL: mix3(v3(-0.6, -0.5, 0.4), v3(-0.5, 0.5, -0.3), w),
-    epR: mix3(v3(0.6, -0.5, 0.4), v3(0.5, 0.5, -0.3), w),
+    epL: mix3(v3(-0.6, -0.5, 0.4), v3(-0.5, 0.5, -0.3), cL),
+    epR: mix3(v3(0.6, -0.5, 0.4), v3(0.5, 0.5, -0.3), cR),
     tilt: -0.15,
   });
 }
 function genRow(p: number, v: number): Joints {
-  const w = wave(p);
-  const pel = v3(0, 44.5 - 6 * w, -4 - 3 * w);
-  const lean = (26 + (v % 2 === 0 ? 10 : 6) * w) * D2R;
+  const av = v % 3;
+  const alt = av === 1;
+  const cL = alt ? (1 - Math.cos(p * Math.PI * 2)) / 2 : wave(p);
+  const cR = alt ? (1 - Math.cos((p + 0.5) * Math.PI * 2)) / 2 : wave(p);
+  const pel = v3(0, 44.5 - 6 * cL, -4 - 3 * cL);
+  const lean = (26 + (av === 2 ? 4 : 10) * cL) * D2R;
   const che = chestOf(pel, lean);
   const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
-  const haL = mix3(v3(shL[0] - 1.2, shL[1] - 19.5, shL[2] + 2.5), v3(shL[0] + 1.5, che[1] + 1, shL[2] - 3.5), w);
-  const haR = mix3(v3(shR[0] + 1.2, shR[1] - 19.5, shR[2] + 2.5), v3(shR[0] - 1.5, che[1] + 1, shR[2] - 3.5), w);
+  const wide = av === 2;
+  const haL = mix3(v3(shL[0] - (wide ? 2.5 : 1.2), shL[1] - 19.5, shL[2] + 2.5), v3(shL[0] + (wide ? -3.5 : 1.5), che[1] + 1, shL[2] - 3.5), cL);
+  const haR = mix3(v3(shR[0] + (wide ? 2.5 : 1.2), shR[1] - 19.5, shR[2] + 2.5), v3(shR[0] + (wide ? 3.5 : -1.5), che[1] + 1, shR[2] - 3.5), cR);
   return buildBase({
     pel, lean, feet: [v3(-5.5, 4, -3), v3(5.5, 4, -3)], toes: [v3(-5.5, 1.5, 5.5), v3(5.5, 1.5, 5.5)],
     haL, haR,
-    epL: mix3(v3(-0.3, -0.7, -0.6), v3(-0.5, 0.5, -1), w),
-    epR: mix3(v3(0.3, -0.7, -0.6), v3(0.5, 0.5, -1), w),
+    epL: mix3(v3(wide ? -0.9 : -0.3, -0.7, -0.6), v3(wide ? -0.9 : -0.5, 0.5, -1), cL),
+    epR: mix3(v3(wide ? 0.9 : 0.3, -0.7, -0.6), v3(wide ? 0.9 : 0.5, 0.5, -1), cR),
     tilt: 0.25,
   });
 }
-function genLateral(p: number, _v: number): Joints {
-  const w = wave(p);
-  const pel = v3(0, 45 - 1.5 * w, 0);
-  const che = chestOf(pel, 0);
-  const rx = 5.5 + 16.5 * w;
+function genLateral(p: number, v: number): Joints {
+  const av = v % 3;
+  const alt = av === 1;
+  const cL = alt ? (1 - Math.cos(p * Math.PI * 2)) / 2 : wave(p);
+  const cR = alt ? (1 - Math.cos((p + 0.5) * Math.PI * 2)) / 2 : wave(p);
+  const sway = av === 2 ? Math.sin(p * Math.PI * 2) * 3 : 0;
+  const pel = v3(sway, 45 - 1.5 * cL, 0);
+  const che = chestOf(pel, 0, sway * 0.5);
+  const rxL = 5.5 + 16.5 * cL, rxR = 5.5 + 16.5 * cR;
   return buildBase({
     pel, lean: 0, feet: [v3(-5, 4, 0), v3(5, 4, 0)], toes: [v3(-5, 1.5, 8), v3(5, 1.5, 8)],
-    haL: v3(-rx, che[1] - 20 + 22.5 * w, 0.5), haR: v3(rx, che[1] - 20 + 22.5 * w, 0.5),
-    epL: mix3(v3(-0.8, -0.4, 0.2), v3(-1, 0.15, 0), w),
-    epR: mix3(v3(0.8, -0.4, 0.2), v3(1, 0.15, 0), w),
+    haL: v3(-rxL + sway, che[1] - 20 + 22.5 * cL, 0.5), haR: v3(rxR + sway, che[1] - 20 + 22.5 * cR, 0.5),
+    epL: mix3(v3(-0.8, -0.4, 0.2), v3(-1, 0.15, 0), cL),
+    epR: mix3(v3(0.8, -0.4, 0.2), v3(1, 0.15, 0), cR),
   });
 }
-function genCurl(p: number, _v: number): Joints {
-  const w = wave(p);
-  const pel = v3(0, 45 - w, -1.2 * w);
-  const lean = -2 * D2R * w;
+function genCurl(p: number, v: number): Joints {
+  const av = v % 3;
+  const alt = av === 1;
+  const cL = alt ? (1 - Math.cos(p * Math.PI * 2)) / 2 : wave(p);
+  const cR = alt ? (1 - Math.cos((p + 0.5) * Math.PI * 2)) / 2 : wave(p);
+  const pel = v3(0, 45 - cL, -1.2 * cL);
+  const lean = -2 * D2R * cL;
   const che = chestOf(pel, lean);
   const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
-  const elL = add3(shL, [-1.6, -10.8, 0.6]), elR = add3(shR, [1.6, -10.8, 0.6]);
-  const th = (14 + 122 * w) * D2R;
-  const haL = add3(elL, [-0.4, -Math.cos(th) * FOREARM, Math.sin(th) * FOREARM]);
-  const haR = add3(elR, [0.4, -Math.cos(th) * FOREARM, Math.sin(th) * FOREARM]);
+  const hammer = av === 2;
+  const ex = hammer ? 0.8 : 1.6, ez = hammer ? 0.2 : 0.6, hx = hammer ? 0.2 : 0.4;
+  const elL = add3(shL, [-ex, -10.8, ez]), elR = add3(shR, [ex, -10.8, ez]);
+  const thL = (14 + 122 * cL) * D2R, thR = (14 + 122 * cR) * D2R;
+  const haL = add3(elL, [-hx, -Math.cos(thL) * FOREARM, Math.sin(thL) * FOREARM]);
+  const haR = add3(elR, [hx, -Math.cos(thR) * FOREARM, Math.sin(thR) * FOREARM]);
   const hiL = add3(pel, [-4.5, -2, 0]), hiR = add3(pel, [4.5, -2, 0]);
   const [nec, hed] = headChain(che, lean);
   return {
@@ -485,7 +530,7 @@ function genCurl(p: number, _v: number): Joints {
   };
 }
 function genStretch(p: number, v: number): Joints {
-  const av = v % 3;
+  const av = v % 4;
   if (av === 0) {
     const s = Math.sin(p * Math.PI * 2);
     const pel = v3(0, 44.5, 0);
@@ -496,15 +541,15 @@ function genStretch(p: number, v: number): Joints {
       epL: v3(-0.8, 0.4, 0), epR: v3(0.8, 0.4, 0), tilt: s * 0.35,
     });
   }
-  if (av === 1) {
-    const w = wave(p);
+  if (av === 1 || av === 3) {
+    const w = av === 3 ? Math.pow(wave(p), 1.4) : wave(p);
     const pel = v3(0, 44.5 - 6 * w, -7 * w);
     const lean = 58 * D2R * (0.25 + 0.75 * w);
     const che = chestOf(pel, lean);
     return buildBase({
       pel, lean, feet: [v3(-5, 4, -2), v3(5, 4, -2)], toes: [v3(-5, 1.5, 6.5), v3(5, 1.5, 6.5)],
-      haL: v3(-2.5, Math.max(14, che[1] - 34), Math.min(14, che[2] + 14)),
-      haR: v3(2.5, Math.max(14, che[1] - 34), Math.min(14, che[2] + 14)),
+      haL: v3(-2.5, Math.max(av === 3 ? 9 : 14, che[1] - 34), Math.min(14, che[2] + 14)),
+      haR: v3(2.5, Math.max(av === 3 ? 9 : 14, che[1] - 34), Math.min(14, che[2] + 14)),
       epL: v3(-0.3, -0.6, 0.6), epR: v3(0.3, -0.6, 0.6), tilt: 0.35,
     });
   }
@@ -517,21 +562,34 @@ function genStretch(p: number, v: number): Joints {
     epL: v3(-0.6, 0.4, 0), epR: v3(0.6, 0.4, 0),
   });
 }
-function genCalf(p: number, _v: number): Joints {
+function genCalf(p: number, v: number): Joints {
+  const av = v % 3;
   const w = wave(p);
-  const pel = v3(0, 44.5 + 5.5 * w, 0);
+  const single = av === 1;
+  const side = v % 2 === 0 ? 1 : -1;
+  const pel = v3(0, 44.5 + 5.5 * w - (single ? 2.5 : 0), 0);
   const che = chestOf(pel, 0);
   const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
+  const raise = 4 + 8.5 * w;
+  const anL = single
+    ? (side === 1 ? v3(-4.5, raise, -1) : v3(-4.5, 10 + 3 * w, 2))
+    : v3(-4.5, raise, -1);
+  const anR = single
+    ? (side === 1 ? v3(4.5, 10 + 3 * w, 2) : v3(4.5, raise, -1))
+    : v3(4.5, raise, -1);
+  const toL = single && side !== 1 ? v3(-4.5, 7 + 2.5 * w, 9) : v3(-4.5, 1.5, 7);
+  const toR = single && side === 1 ? v3(4.5, 7 + 2.5 * w, 9) : v3(4.5, 1.5, 7);
   return buildBase({
     pel, lean: 0,
-    feet: [v3(-4.5, 4 + 8.5 * w, -1), v3(4.5, 4 + 8.5 * w, -1)],
-    toes: [v3(-4.5, 1.5, 7), v3(4.5, 1.5, 7)],
+    feet: [anL, anR], toes: [toL, toR],
     haL: v3(shL[0] - 0.8, shL[1] - 20, shL[2] + 0.5), haR: v3(shR[0] + 0.8, shR[1] - 20, shR[2] + 0.5),
     epL: v3(-0.3, -0.4, -0.7), epR: v3(0.3, -0.4, -0.7),
+    kpL: single && side !== 1 ? v3(0, 0, 1) : v3(0, 0, 1),
+    kpR: single && side === 1 ? v3(0, 0, 1) : v3(0, 0, 1),
   });
 }
 function genJack(p: number, v: number): Joints {
-  const av = v % 3;
+  const av = v % 4;
   if (av === 0) {
     const w = wave(p);
     const hop = Math.max(0, Math.sin(p * Math.PI * 2)) * 4;
@@ -561,19 +619,32 @@ function genJack(p: number, v: number): Joints {
       kpL: v3(0, 1, 0.6), kpR: v3(0, 1, 0.6),
     });
   }
-  const c = Math.pow(Math.sin(p * Math.PI), 2);
-  const j = Math.max(0, Math.sin(p * Math.PI * 2));
-  const pel = v3(0, 44 - 8 * c + 5 * j * j, 0);
-  const lean = 14 * D2R * c;
-  const che = chestOf(pel, lean);
-  const spread = 4.5 + 7 * c;
-  const fy = 4 + 9 * j * j;
+  if (av === 2) {
+    const c = Math.pow(Math.sin(p * Math.PI), 2);
+    const j = Math.max(0, Math.sin(p * Math.PI * 2));
+    const pel = v3(0, 44 - 8 * c + 5 * j * j, 0);
+    const lean = 14 * D2R * c;
+    const che = chestOf(pel, lean);
+    const spread = 4.5 + 7 * c;
+    const fy = 4 + 9 * j * j;
+    return buildBase({
+      pel, lean,
+      feet: [v3(-spread, fy, 0), v3(spread, fy, 0)], toes: [v3(-spread, fy - 2.5, 7), v3(spread, fy - 2.5, 7)],
+      haL: v3(-5, che[1] - 16 + 34 * c, 2), haR: v3(5, che[1] - 16 + 34 * c, 2),
+      epL: v3(-0.5, -0.4, 0.5), epR: v3(0.5, -0.4, 0.5),
+      kpL: v3(0, 0, 1), kpR: v3(0, 0, 1),
+    });
+  }
+  const s = Math.sin(p * Math.PI * 2);
+  const pel = v3(s * 5, 44.5 - 2.5 * Math.abs(s), 0);
+  const che = chestOf(pel, 0, s * 2);
+  const legX = 6 * (0.55 + 0.45 * s);
   return buildBase({
-    pel, lean,
-    feet: [v3(-spread, fy, 0), v3(spread, fy, 0)], toes: [v3(-spread, fy - 2.5, 7), v3(spread, fy - 2.5, 7)],
-    haL: v3(-5, che[1] - 16 + 34 * c, 2), haR: v3(5, che[1] - 16 + 34 * c, 2),
-    epL: v3(-0.5, -0.4, 0.5), epR: v3(0.5, -0.4, 0.5),
-    kpL: v3(0, 0, 1), kpR: v3(0, 0, 1),
+    pel, lean: 0,
+    feet: [v3(s * 5 - legX, 4, 0), v3(s * 5 + legX, 4, 0)],
+    toes: [v3(s * 5 - legX, 1.5, 7), v3(s * 5 + legX, 1.5, 7)],
+    haL: v3(-4 + s * 4, che[1] - 8, 6), haR: v3(4 + s * 4, che[1] - 8, 6),
+    epL: v3(-0.7, -0.3, 0.4), epR: v3(0.7, -0.3, 0.4),
   });
 }
 
@@ -586,6 +657,11 @@ const DUR: Record<string, number> = {
   squat: 2.0, lunge: 2.1, hinge: 2.2, pushup: 1.8, press: 1.9, row: 1.9, lateral: 1.9,
   curl: 1.5, bridge: 2.0, coreH: 2.6, plankLow: 1.1, stretch: 2.8, calf: 1.6, jack: 1.0,
 };
+function mirrorJ(j: Joints): Joints {
+  const o: Joints = {};
+  for (const k of Object.keys(j)) { const p = j[k]; o[k] = [-p[0], p[1], p[2]]; }
+  return o;
+}
 
 /* ---- shared animation ticker ---- */
 type TickFn = (t: number, dt: number, frame: number) => void;
@@ -657,7 +733,8 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
       const e = refs.current[k]; if (e) e.setAttribute(a, String(val));
     };
     const draw = () => {
-      const j = gen(phaseRef.current, ex.id);
+      const j0 = gen(phaseRef.current, ex.id);
+      const j = ex.id % 2 === 1 ? mirrorJ(j0) : j0;
       const yaw = yawRef.current;
       const cs = Math.cos(yaw), sn = Math.sin(yaw);
       const P: Record<string, [number, number, number, number, number]> = {};
@@ -1164,11 +1241,11 @@ function App() {
         <div className="absolute -top-32 -right-32 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-40 -left-24 w-96 h-96 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute top-1/3 left-1/2 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
-        <header className="relative max-w-5xl mx-auto px-4 py-5 flex items-center justify-between">
+        <header className="relative max-w-7xl mx-auto px-5 sm:px-8 py-5 flex items-center justify-between">
           <span className="font-display text-lg font-bold">Form<span className="text-amber-300">Coach</span></span>
           <LangBtn />
         </header>
-        <main className="relative max-w-5xl mx-auto px-4 pb-16">
+        <main className="relative max-w-7xl mx-auto px-5 sm:px-8 pb-16">
           <section className="relative text-center pt-16 pb-20 px-4 rounded-3xl overflow-hidden border border-white/10">
             <img src={heroImg} alt="" className="absolute inset-0 w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-b from-[#0B0A08]/55 via-[#0B0A08]/70 to-[#0B0A08]/90" />
@@ -1218,7 +1295,7 @@ function App() {
     return (
       <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans">
         <header className="border-b border-white/10 bg-[#0B0A08]/90 backdrop-blur sticky top-0 z-10">
-          <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between">
             <div>
               <button onClick={() => setView("landing")} className="text-left">
               <h1 className="font-display text-xl font-bold">Form<span className="text-amber-300">Coach</span></h1>
@@ -1228,7 +1305,7 @@ function App() {
             <LangBtn />
           </div>
         </header>
-        <main className="max-w-4xl mx-auto px-4 py-6">
+        <main className="max-w-7xl mx-auto px-5 sm:px-8 py-6">
           <div className="flex gap-2 mb-4">
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPh}
               className="w-full bg-[#14120E] border border-white/10 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-400" />
@@ -1246,7 +1323,7 @@ function App() {
             <p className="text-xs text-amber-200/50">{t.tapHint}</p>
           </div>
           {filtered.length === 0 && <p className="text-sm text-amber-200/50">{t.noEx}</p>}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3">
             {filtered.map((e) => (
               <button key={e.id} onClick={() => setDetail(e)}
                 className="text-left bg-[#14120E] border border-white/10 hover:border-amber-300/60 rounded-2xl overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-400/10 group">
@@ -1276,7 +1353,7 @@ function App() {
     const bad = log.length - clean;
     return (
       <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans">
-        <main className="max-w-lg mx-auto px-4 py-10">
+        <main className="max-w-2xl mx-auto px-5 py-10">
           <h1 className="font-display text-2xl font-bold mb-1">{t.summary}</h1>
           <p className="text-sm text-stone-400 mb-6">{fmt(ex)}</p>
           <div className="grid grid-cols-3 gap-2 mb-4">
@@ -1322,7 +1399,7 @@ function App() {
   return (
     <div className="min-h-screen bg-[#0B0A08] text-stone-100 font-sans">
       <header className="border-b border-white/10 sticky top-0 bg-[#0B0A08]/90 backdrop-blur z-10">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-3 flex items-center justify-between gap-2">
           <button onClick={() => { stopCamera(); setView("home"); }} className="text-sm text-stone-400 hover:text-stone-200">‹ {t.back}</button>
           <p className="text-sm font-semibold flex items-center gap-2 truncate">
             {ex && (
@@ -1337,7 +1414,7 @@ function App() {
           <LangBtn cls="text-xs" />
         </div>
       </header>
-      <main className="max-w-5xl mx-auto px-4 py-5 grid md:grid-cols-5 gap-4">
+      <main className="max-w-7xl mx-auto px-5 sm:px-8 py-5 grid md:grid-cols-5 gap-4">
         <div className="md:col-span-3">
           <div className="relative bg-[#14120E] border border-white/10 rounded-2xl overflow-hidden aspect-[4/3]">
             <video ref={videoRef} playsInline muted className={`absolute inset-0 w-full h-full object-cover ${streamOn ? "" : "opacity-0"}`} style={{ transform: "scaleX(-1)" }} />
