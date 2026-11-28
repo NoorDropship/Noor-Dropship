@@ -847,11 +847,6 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         set("nos", "cx", nC[0].toFixed(1)); set("nos", "cy", nC[1].toFixed(1));
         set("nos", "r", (1.0 * s).toFixed(2)); set("nos", "opacity", noseOp.toFixed(2));
       }
-      const txtC = PS(tp(che, 0, -0.4, 5.4));
-      const txtOp = Math.max(0, Math.min(1, (0.25 - fT[2] * cs) * 2.2)) * 0.9;
-      set("txt", "x", txtC[0].toFixed(1)); set("txt", "y", txtC[1].toFixed(1));
-      set("txt", "font-size", (2.05 * torS).toFixed(2));
-      set("txt", "opacity", txtOp.toFixed(2));
       for (const sd of ["L", "R"] as const) {
         const ha = j[`ha${sd}`], el = j[`el${sd}`];
         const dir = nrm3(v3(ha[0] - el[0], ha[1] - el[1], ha[2] - el[2]));
@@ -983,7 +978,8 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         </linearGradient>
         <filter id={`bl3d${uid}`} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6" /></filter>
       </defs>
-      <ellipse ref={ref("shd")} cx="60" cy="106.5" rx="16" ry="3.2" fill="#000" opacity="0.3" filter={`url(#bl3d${uid})`} />
+      <rect x="0" y="0" width="120" height="118" fill="#ffffff" />
+      <ellipse ref={ref("shd")} cx="60" cy="106.5" rx="16" ry="3.2" fill="#000" opacity="0.22" filter={`url(#bl3d${uid})`} />
       <g ref={backG} />
       <g>
         <path ref={ref("tor")} fill={`url(#tg${uid})`} stroke="#57534e" strokeLinejoin="round" />
@@ -997,8 +993,6 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         <line ref={ref("t_hpR1")} strokeLinecap="round" /><line ref={ref("t_hpR2")} strokeLinecap="round" />
         <circle ref={ref("hdF")} fill={`url(#hg3d${uid})`} stroke="#241c14" />
         <circle ref={ref("nos")} fill={shade(pal.skinD, 0.25)} opacity="0" />
-        <text ref={ref("txt")} textAnchor="middle" fill="#e7e5e4" fontWeight="700" letterSpacing="0.3"
-          fontFamily="Inter, system-ui, sans-serif" opacity="0" style={{ pointerEvents: "none" }}>FITNESSCOACH</text>
       </g>
       <g ref={frontG}>
         {leg("L")}{leg("R")}{arm("L")}{arm("R")}
