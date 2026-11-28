@@ -810,11 +810,11 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       for (const k of keys) { P[k] = PS(j[k]); sumX += P[k][0]; }
       shift = 60 - sumX / keys.length;
       for (const k of keys) P[k][0] += shift;
-      const bone = (a: string, b: string, w: number, ck: ColKey, ek: string, zk?: string, dk = 0) => {
+      const bone = (a: string, b: string, w: number, ck: ColKey, ek: string, zk?: string, dk = 0, hz?: string) => {
         const A = P[a], B = P[b]; if (!A || !B) return;
         const s = (A[2] + B[2]) / 2, zn = (A[3] + B[3]) / 2;
         const M = PS(mix3(j[a], j[b], 0.5));
-        const col = isHot(zk) ? hotShade(zn) : shadeRgb(cols[ck], 0.12 * (1 - zn * 0.85) + dk);
+        const col = isHot(zk) || (!!hz && isHot(hz)) ? hotShade(zn) : shadeRgb(cols[ck], 0.12 * (1 - zn * 0.85) + dk);
         set(`${ek}1`, "x1", A[0].toFixed(1)); set(`${ek}1`, "y1", A[1].toFixed(1));
         set(`${ek}1`, "x2", M[0].toFixed(1)); set(`${ek}1`, "y2", M[1].toFixed(1));
         set(`${ek}1`, "stroke-width", (w * bulk * s).toFixed(2));
@@ -913,12 +913,19 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         set(`dd${sd}`, "r", (3.3 * bulk * dC[2]).toFixed(2));
         set(`dd${sd}`, "fill", isHot("delts") ? hotShade(dC[3]) : colOf("shirt", dC[3]));
         set(`dd${sd}`, "stroke-width", (0.9 * dC[2]).toFixed(2));
+        const hC = dC;
+        set(`dh${sd}`, "cx", hC[0].toFixed(1)); set(`dh${sd}`, "cy", hC[1].toFixed(1));
+        set(`dh${sd}`, "r", (3.3 * bulk * hC[2]).toFixed(2));
+        set(`dh${sd}`, "fill", hotShade(hC[3]));
+        set(`dh${sd}`, "stroke", shadeRgb(HOT_RGB, 0.4));
+        set(`dh${sd}`, "stroke-width", (0.9 * hC[2]).toFixed(2));
+        set(`dh${sd}`, "opacity", isHot("delts") ? "0.96" : "0");
       }
-      bone("che", "nec", 5.4, "skin", "t_cn");
-      bone("che", "shL", 6.0, "shirt", "t_csL");
-      bone("che", "shR", 6.0, "shirt", "t_csR");
-      bone("pel", "hiL", 6.6, "pants", "t_hpL");
-      bone("pel", "hiR", 6.6, "pants", "t_hpR");
+      bone("che", "nec", 5.4, "skin", "t_cn", "torso");
+      bone("che", "shL", 6.0, "shirt", "t_csL", "torso", 0, "delts");
+      bone("che", "shR", 6.0, "shirt", "t_csR", "torso", 0, "delts");
+      bone("pel", "hiL", 6.6, "pants", "t_hpL", "hips");
+      bone("pel", "hiR", 6.6, "pants", "t_hpR", "hips");
       bone("hiL", "knL", 8.6, "pants", "t_hkL", "legs");
       bone("knL", "anL", 6.6, "pants", "t_kaL", "shins");
       bone("hiR", "knR", 8.6, "pants", "t_hkR", "legs");
@@ -1090,6 +1097,10 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       </g>
       <g ref={frontG}>
         {leg("L")}{leg("R")}{arm("L")}{arm("R")}
+      </g>
+      <g>
+        <circle ref={ref("dhL")} opacity="0" />
+        <circle ref={ref("dhR")} opacity="0" />
       </g>
     </svg>
   );
@@ -1800,7 +1811,7 @@ function App() {
               className="flex-1 bg-[#14120E] border border-amber-300/30 py-3 rounded-xl text-stone-200 hover:border-amber-300/30/60 transition-colors">{t.back}</button>
           </div>
           <footer className="mt-6 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.9</p>
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.0</p>
           </footer>
         </main>
       </div>
@@ -1914,7 +1925,7 @@ function App() {
       </main>
       <p className="text-xs text-amber-200/50 text-center max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
       <footer className="pb-6 pt-3 text-center">
-        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.9</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.0</p>
       </footer>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
