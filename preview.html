@@ -367,9 +367,15 @@ function genLunge(p: number, v: number): Joints {
   const backLift = av === 1 ? 9 * w : 11 * w;
   const shL = add3(che, [-6.3, 2.8, 0]), shR = add3(che, [6.3, 2.8, 0]);
   let haL: V3, haR: V3, epL: V3, epR: V3;
-  if (av === 2) {
+  if (v === 93 || v === 96 || v === 98) {
     haL = v3(-4.5, che[1] + 21, 2); haR = v3(4.5, che[1] + 21, 2);
     epL = v3(-0.5, 0.5, -0.2); epR = v3(0.5, 0.5, -0.2);
+  } else if (v === 94) {
+    haL = v3(-30, che[1] + 2.8, 0); haR = v3(30, che[1] + 2.8, 0);
+    epL = v3(-18, 3.2, 0); epR = v3(18, 3.2, 0);
+  } else if (av === 2) {
+    haL = v3(-9.6, che[1] - 15 + 1.5 * w, 2); haR = v3(9.6, che[1] - 15 + 1.5 * w, 2);
+    epL = v3(-7.5, 0.4, 0.4); epR = v3(7.5, 0.4, 0.4);
   } else if (av === 3) {
     haL = v3(-5, che[1] - 8 + 10 * w, 9 - 6 * w); haR = v3(5, che[1] - 8 + 10 * (1 - w), 9 - 6 * (1 - w));
     epL = v3(-0.5, -0.6, 0.3); epR = v3(0.5, -0.6, 0.3);
@@ -816,47 +822,90 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       const lowBoost = 2.4 * (1 - Math.abs(upT[1]));
       const tpb = (ref: V3, l: number, u: number, f: number): V3 =>
         (f === 0 ? tp(ref, l, u, f) : tp(ref, l, u, f + Math.sign(f) * lowBoost));
-      const mid = mix3(pel, che, 0.55);
-      const path = (pts: [number, number][]) => "M" + pts.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L") + "Z";
       const crotchY = Math.min(P.hiL[1], P.hiR[1]) + 1.2;
       const spreadGap = Math.abs(P.knL[0] - P.knR[0]) > 9 && Math.abs(P.knL[1] - P.knR[1]) < 6;
       const clampCrotch = (pts: PP[]) => (spreadGap ? pts.map((q) => (q[1] > crotchY ? [q[0], crotchY, q[2], q[3], q[4]] as PP : q)) : pts);
-      const torPts = clampCrotch([
-        tp(che, -8.8, 2.6, -3.0), tp(che, -8.8, 2.6, 2.4),
-        tp(che, -3.2, 1.0, 5.6), tp(che, 0, 0.8, 6.2), tp(che, 3.2, 1.0, 5.6),
-        tp(che, -3.2, 1.0, -3.4), tp(che, 0, 1.6, -4.4), tp(che, 3.2, 1.0, -3.4),
-        tpb(mid, -4.4, -1.4, 2.4), tpb(mid, 4.4, -1.4, 2.4),
-        tpb(mid, -4.4, -1.4, -3.2), tpb(mid, 4.4, -1.4, -3.2),
-        tpb(pel, -5.8, -2.4, 1.8), tpb(pel, 5.8, -2.4, 1.8),
-        tpb(pel, -5.8, -2.4, -2.2), tpb(pel, 5.8, -2.4, -2.2),
-        tpb(pel, 0, -2.4, 2.6), tpb(pel, 0, -2.4, -2.4),
-      ].map(PS));
+      const crPath = (pts: [number, number][]) => {
+        const n = pts.length;
+        let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+        for (let i = 0; i < n; i++) {
+          const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+          d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+        }
+        return d + "Z";
+      };
+      const sil = (r0: V3, W: number, D: number, u: number): [PP, PP] => {
+        let L: PP | null = null, R: PP | null = null;
+        for (let i = 0; i < 22; i++) {
+          const th = (i / 22) * Math.PI * 2;
+          const p0 = PS(tpb(r0, W * Math.cos(th), u, D * Math.sin(th)));
+          const q = spreadGap && p0[1] > crotchY ? ([p0[0], crotchY, p0[2], p0[3], p0[4]] as PP) : p0;
+          if (!L || q[0] < L[0]) L = q;
+          if (!R || q[0] > R[0]) R = q;
+        }
+        return [L as PP, R as PP];
+      };
+      const loftLoop = (SL: [V3, number, number, number][], capB: [number, number][], capT: [number, number][]) => {
+        const rails = SL.map(([r, W, D, u]) => sil(r, W, D, u));
+        return clampCrotch([
+          ...rails.map((r) => [r[0][0], r[0][1], 0, 0, 0] as PP),
+          ...capB.map((q) => [q[0], q[1], 0, 0, 0] as PP),
+          ...rails.slice().reverse().map((r) => [r[1][0], r[1][1], 0, 0, 0] as PP),
+          ...capT.map((q) => [q[0], q[1], 0, 0, 0] as PP),
+        ]).map((q) => [q[0], q[1]] as [number, number]);
+      };
       const torS = (P.pel[2] + P.che[2]) / 2, torZn = (P.pel[3] + P.che[3]) / 2;
-      set("tor", "d", path(hull2(torPts.map((q) => [q[0], q[1]] as [number, number]))));
+      const TOR_SL: [V3, number, number, number][] = [
+        [che, 9.0, 3.0, 2.6], [che, 8.7, 4.6, 0],
+        [mix3(pel, che, 0.78), 7.5, 4.3, 0],
+        [mix3(pel, che, 0.56), 6.5, 3.9, 0],
+        [mix3(pel, che, 0.38), 7.0, 4.9, 0],
+        [mix3(pel, che, 0.10), 7.5, 4.5, 0],
+        [pel, 5.6, 3.6, -2.2],
+      ];
+      const torLoop = loftLoop(TOR_SL,
+        [[...PS(tpb(pel, 0, -2.5, 1.4))].slice(0, 2) as [number, number], [...PS(tpb(pel, 0, -2.7, 0.2))].slice(0, 2) as [number, number], [...PS(tpb(pel, 0, -2.5, -1.0))].slice(0, 2) as [number, number]],
+        [[...PS(tp(che, 3.5, 4.0, 0.2))].slice(0, 2) as [number, number], [...PS(tp(che, 0, 4.6, 0.3))].slice(0, 2) as [number, number], [...PS(tp(che, -3.5, 4.0, 0.2))].slice(0, 2) as [number, number]]);
+      set("tor", "d", crPath(torLoop));
       set("tor", "stroke-width", (0.9 * torS).toFixed(2));
       set("tor", "fill", isHot("torso") ? `url(#hotg${uid})` : `url(#tg${uid})`);
       set("tor", "stroke", isHot("torso") ? shadeRgb(HOT_RGB, 0.35) : shadeRgb(cols.shirt, 0.45));
-      const horiz = Math.abs(upT[1]) < 0.6;
-      const hipExtra: V3[] = horiz ? [
-        tpb(pel, -4.8, -2.8, 2.0), tpb(pel, 4.8, -2.8, 2.0),
-        tpb(pel, -4.8, -2.8, -2.0), tpb(pel, 4.8, -2.8, -2.0),
-        tpb(pel, -4.2, -4.4, 1.8), tpb(pel, 4.2, -4.4, 1.8),
-        tpb(pel, -4.2, -4.4, -1.8), tpb(pel, 4.2, -4.4, -1.8),
-      ] : [];
-      const hipPts = clampCrotch([
-        tp(pel, -5.4, 0.6, 1.8), tp(pel, 5.4, 0.6, 1.8),
-        tp(pel, -5.4, 0.6, -2.0), tp(pel, 5.4, 0.6, -2.0),
-        tpb(pel, -5.0, 0.8, 2.8), tpb(pel, 5.0, 0.8, 2.8),
-        tpb(pel, 0, 0.9, 3.0), tpb(pel, 0, 0.6, -2.6),
-        tpb(pel, -4.4, -2.2, -2.6), tpb(pel, 4.4, -2.2, -2.6),
-        tpb(pel, 0, -2.2, 2.2), tpb(pel, 0, -2.4, -2.8),
-        ...hipExtra,
-      ].map(PS));
-      set("hip", "d", path(hull2(hipPts.map((q) => [q[0], q[1]] as [number, number]))));
+      const HIP_SL: [V3, number, number, number][] = [
+        [mix3(pel, che, 0.16), 7.9, 4.7, 0],
+        [pel, 8.0, 4.9, 0],
+        [pel, 6.8, 4.4, -1.4],
+        [pel, 5.8, 3.8, -2.6],
+      ];
+      const hipLoop = loftLoop(HIP_SL,
+        [[...PS(tpb(pel, 0, -2.6, 1.2))].slice(0, 2) as [number, number], [...PS(tpb(pel, 0, -2.8, 0))].slice(0, 2) as [number, number], [...PS(tpb(pel, 0, -2.6, -1.2))].slice(0, 2) as [number, number]],
+        []);
+      set("hip", "d", crPath(hipLoop));
       const hipFill = isHot("hips") ? hotShade(torZn) : colOf("pants", torZn);
       set("hip", "fill", hipFill);
       set("hip", "stroke", hipFill);
       set("hip", "stroke-width", (0.9 * torS).toFixed(2));
+      const bC = PS(tp(mix3(pel, che, 0.38), 0, 0, 4.0));
+      set("bel", "cx", bC[0].toFixed(1)); set("bel", "cy", bC[1].toFixed(1));
+      set("bel", "rx", (2.8 * bC[2]).toFixed(2)); set("bel", "ry", (2.0 * bC[2]).toFixed(2));
+      set("bel", "opacity", (0.08 * bC[2]).toFixed(2));
+      set("bel", "fill", "#000000");
+      const spA = (Math.atan2(P.che[1] - P.pel[1], P.che[0] - P.pel[0]) * 180) / Math.PI;
+      const front3d = 0.45 + 0.55 * Math.abs(cs);
+      const qL = PS(tp(mix3(pel, che, 0.42), -5.4, 0.6, 0.8));
+      set("tshL", "cx", qL[0].toFixed(1)); set("tshL", "cy", qL[1].toFixed(1));
+      set("tshL", "rx", (3.2 * qL[2]).toFixed(2)); set("tshL", "ry", (7.6 * qL[2]).toFixed(2));
+      set("tshL", "transform", `rotate(${spA.toFixed(1)} ${qL[0].toFixed(1)} ${qL[1].toFixed(1)})`);
+      set("tshL", "opacity", (0.16 * front3d).toFixed(3));
+      const qR = PS(tp(mix3(pel, che, 0.42), 5.4, 0.6, 0.8));
+      set("tshR", "cx", qR[0].toFixed(1)); set("tshR", "cy", qR[1].toFixed(1));
+      set("tshR", "rx", (2.8 * qR[2]).toFixed(2)); set("tshR", "ry", (7.4 * qR[2]).toFixed(2));
+      set("tshR", "transform", `rotate(${spA.toFixed(1)} ${qR[0].toFixed(1)} ${qR[1].toFixed(1)})`);
+      set("tshR", "opacity", (0.09 * front3d).toFixed(3));
+      const qH = PS(tp(mix3(pel, che, 0.55), 0.6, 0.5, 2.4));
+      set("thl", "cx", qH[0].toFixed(1)); set("thl", "cy", qH[1].toFixed(1));
+      set("thl", "rx", (2.4 * qH[2]).toFixed(2)); set("thl", "ry", (6.8 * qH[2]).toFixed(2));
+      set("thl", "transform", `rotate(${spA.toFixed(1)} ${qH[0].toFixed(1)} ${qH[1].toFixed(1)})`);
+      set("thl", "opacity", (0.17 * front3d).toFixed(3));
       for (const sd of ["L", "R"] as const) {
         const sign = sd === "L" ? -1 : 1;
         const dC = PS(tp(che, sign * 9.2, 2.4, 0.4));
@@ -1025,8 +1074,12 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       <ellipse ref={ref("shd")} cx="60" cy="106.5" rx="16" ry="3.2" fill="#000" opacity="0.28" filter={`url(#bl3d${uid})`} />
       <g ref={backG} />
       <g>
-        <path ref={ref("hip")} fill={pal.pants} stroke="#57534e" strokeLinejoin="round" />
-        <path ref={ref("tor")} fill={`url(#tg${uid})`} stroke="#57534e" strokeLinejoin="round" />
+        <path ref={ref("hip")} fill={pal.pants} strokeLinejoin="round" />
+        <path ref={ref("tor")} fill={`url(#tg${uid})`} strokeLinejoin="round" />
+        <ellipse ref={ref("bel")} opacity="0" />
+        <ellipse ref={ref("tshL")} fill="#000" opacity="0" filter={`url(#bl3d${uid})`} />
+        <ellipse ref={ref("tshR")} fill="#000" opacity="0" filter={`url(#bl3d${uid})`} />
+        <ellipse ref={ref("thl")} fill="#ffffff" opacity="0" filter={`url(#bl3d${uid})`} />
         <line ref={ref("t_cn1")} strokeLinecap="round" /><line ref={ref("t_cn2")} strokeLinecap="round" />
         <line ref={ref("t_csL1")} strokeLinecap="round" /><line ref={ref("t_csL2")} strokeLinecap="round" />
         <line ref={ref("t_csR1")} strokeLinecap="round" /><line ref={ref("t_csR2")} strokeLinecap="round" />
@@ -1749,7 +1802,7 @@ function App() {
               className="flex-1 bg-[#14120E] border border-amber-300/30 py-3 rounded-xl text-stone-200 hover:border-amber-300/30/60 transition-colors">{t.back}</button>
           </div>
           <footer className="mt-6 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.6</p>
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.7</p>
           </footer>
         </main>
       </div>
@@ -1863,7 +1916,7 @@ function App() {
       </main>
       <p className="text-xs text-amber-200/50 text-center max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
       <footer className="pb-6 pt-3 text-center">
-        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.6</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v1.7</p>
       </footer>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
