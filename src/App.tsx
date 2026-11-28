@@ -710,7 +710,7 @@ const TZONE: Record<string, string[]> = {
 };
 const HOT_RGB = [250, 191, 40];
 
-function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls?: string; big?: boolean; orbit?: boolean }) {
+function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex: Exercise; cls?: string; big?: boolean; orbit?: boolean; anim?: boolean }) {
   const rootRef = useRef<SVGSVGElement | null>(null);
   const refs = useRef<Record<string, SVGElement | null>>({});
   const backG = useRef<SVGGElement | null>(null);
@@ -725,7 +725,7 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
 
   const gen = MOT[ex.tpl.key] ?? genSquat;
   const pal = PALS[ex.id % PALS.length];
-  const bulk = 1.1 + 0.12 * ((ex.id % 3) / 2);
+  const bulk = 0.96 + 0.1 * ((ex.id % 3) / 2);
   const hotZones = TZONE[ex.tpl.key] ?? [];
   const dur = (DUR[ex.tpl.key] ?? 2) * (0.88 + 0.28 * (((ex.id * 7) % 5) / 4));
   const uid = `f${ex.id}`;
@@ -736,12 +736,9 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
       shirt: rgbOf(pal.shirt), pants: rgbOf(pal.pants), skin: rgbOf(pal.skin), shoe: rgbOf(pal.pantsD),
     };
     const hot = new Set(hotZones);
-    const hotShade = (zn: number) => shadeRgb(HOT_RGB, 0.2 * (1 - zn * 0.55));
+    const hotShade = (zn: number) => shadeRgb(HOT_RGB, 0.18 * (1 - zn * 0.55));
     const isHot = (zk?: string) => !!zk && hot.has(zk);
-    const LIGHT_RGB = [255, 243, 218];
-    const litRgb = (c: number[], k: number): string =>
-      `rgb(${Math.round(c[0] + (LIGHT_RGB[0] - c[0]) * k)},${Math.round(c[1] + (LIGHT_RGB[1] - c[1]) * k)},${Math.round(c[2] + (LIGHT_RGB[2] - c[2]) * k)})`;
-    const colOf = (k: ColKey, zn: number, kMax: number) => shadeRgb(cols[k], kMax * (1 - zn * 0.65));
+    const colOf = (k: ColKey, zn: number) => shadeRgb(cols[k], 0.1 * (1 - zn * 0.85));
     const F = 300, SC = 1.06, FY = 105;
     const place: Record<string, "b" | "f"> = {};
     const set = (k: string, a: string, val: string | number) => {
@@ -767,24 +764,13 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
       for (const k of keys) { P[k] = PS(j[k]); sumX += P[k][0]; }
       shift = 60 - sumX / keys.length;
       for (const k of keys) P[k][0] += shift;
-      const bone = (a: string, b: string, w: number, ck: ColKey, ok: string, tk: string, hk?: string, zk?: string) => {
+      const bone = (a: string, b: string, w: number, ck: ColKey, ek: string, zk?: string) => {
         const A = P[a], B = P[b]; if (!A || !B) return;
         const s = (A[2] + B[2]) / 2, zn = (A[3] + B[3]) / 2;
-        const W = w * bulk;
-        const tkCol = isHot(zk) ? hotShade(zn) : colOf(ck, zn, 0.42 + (1 - zn) * 0.18);
-        const x1 = A[0].toFixed(1), y1 = A[1].toFixed(1), x2 = B[0].toFixed(1), y2 = B[1].toFixed(1);
-        set(ok, "x1", x1); set(ok, "y1", y1); set(ok, "x2", x2); set(ok, "y2", y2);
-        set(tk, "x1", x1); set(tk, "y1", y1); set(tk, "x2", x2); set(tk, "y2", y2);
-        set(ok, "stroke-width", ((W + 2.6) * s).toFixed(2));
-        set(ok, "stroke", colOf(ck, zn, 0.72));
-        set(tk, "stroke-width", (W * s).toFixed(2));
-        set(tk, "stroke", tkCol);
-        if (hk) {
-          set(hk, "x1", (A[0] - W * 0.16).toFixed(1)); set(hk, "y1", (A[1] - W * 0.22).toFixed(1));
-          set(hk, "x2", (B[0] - W * 0.16).toFixed(1)); set(hk, "y2", (B[1] - W * 0.22).toFixed(1));
-          set(hk, "stroke-width", (W * 0.34 * s).toFixed(2));
-          set(hk, "stroke", litRgb(cols[ck], 0.42 * (1 - zn * 0.5)));
-        }
+        set(ek, "x1", A[0].toFixed(1)); set(ek, "y1", A[1].toFixed(1));
+        set(ek, "x2", B[0].toFixed(1)); set(ek, "y2", B[1].toFixed(1));
+        set(ek, "stroke-width", (w * bulk * s).toFixed(2));
+        set(ek, "stroke", isHot(zk) ? hotShade(zn) : colOf(ck, zn));
       };
       const pel = j.pel, che = j.che;
       const upT = nrm3(v3(che[0] - pel[0], che[1] - pel[1], che[2] - pel[2]));
@@ -794,44 +780,44 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
       const mid = mix3(pel, che, 0.55);
       const path = (pts: PP[]) => "M" + pts.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L") + "Z";
       const ring = [
-        tp(che, -8.0, 2.8, -0.8), tp(che, -6.4, 1.8, 3.0), tp(che, -3.4, 1.2, 5.0),
-        tp(che, 0, 0.9, 5.6), tp(che, 3.4, 1.2, 5.0), tp(che, 6.4, 1.8, 3.0), tp(che, 8.0, 2.8, -0.8),
-        tp(mid, 4.0, -1.2, 0.4), tp(pel, 5.2, -1.0, -0.8), tp(pel, 0, -1.2, 3.4),
-        tp(pel, -5.2, -1.0, -0.8), tp(mid, -4.0, -1.2, 0.4),
+        tp(che, -8.8, 2.6, -0.6), tp(che, -6.6, 1.6, 3.2), tp(che, -3.2, 1.0, 5.2),
+        tp(che, 0, 0.8, 5.8), tp(che, 3.2, 1.0, 5.2), tp(che, 6.6, 1.6, 3.2), tp(che, 8.8, 2.6, -0.6),
+        tp(mid, 4.4, -1.4, 0.4), tp(pel, 5.4, -1.2, -0.8), tp(pel, 0, -1.4, 3.2),
+        tp(pel, -5.4, -1.2, -0.8), tp(mid, -4.4, -1.4, 0.4),
       ].map(PS);
       const torS = (P.pel[2] + P.che[2]) / 2, torZn = (P.pel[3] + P.che[3]) / 2;
       set("tor", "d", path(ring));
-      set("tor", "stroke-width", (1.2 * torS).toFixed(2));
+      set("tor", "stroke-width", (0.9 * torS).toFixed(2));
       set("tor", "fill", isHot("torso") ? `url(#hotg${uid})` : `url(#tg${uid})`);
       const hips = [
-        tp(pel, -5.2, 1.8, -1.0), tp(pel, -3.0, 1.2, 2.8), tp(pel, 0, 0.8, 3.4),
-        tp(pel, 3.0, 1.2, 2.8), tp(pel, 5.2, 1.8, -1.0), tp(pel, 3.8, -2.8, -1.6),
-        tp(pel, 0, -3.2, 2.8), tp(pel, -3.8, -2.8, -1.6),
+        tp(pel, -5.4, 1.6, -1.0), tp(pel, -3.0, 1.0, 2.8), tp(pel, 0, 0.6, 3.2),
+        tp(pel, 3.0, 1.0, 2.8), tp(pel, 5.4, 1.6, -1.0), tp(pel, 4.0, -2.8, -1.6),
+        tp(pel, 0, -3.2, 2.8), tp(pel, -4.0, -2.8, -1.6),
       ].map(PS);
       set("hip", "d", path(hips));
-      set("hip", "fill", isHot("hips") ? hotShade(torZn) : colOf("pants", torZn, 0.4 + (1 - torZn) * 0.14));
-      set("hip", "stroke-width", (1.0 * torS).toFixed(2));
+      set("hip", "fill", isHot("hips") ? hotShade(torZn) : colOf("pants", torZn));
+      set("hip", "stroke-width", (0.9 * torS).toFixed(2));
       for (const sd of ["L", "R"] as const) {
         const sign = sd === "L" ? -1 : 1;
-        const dC = PS(tp(che, sign * 7.3, 2.6, 0.3));
+        const dC = PS(tp(che, sign * 7.8, 2.4, 0.4));
         set(`dd${sd}`, "cx", dC[0].toFixed(1)); set(`dd${sd}`, "cy", dC[1].toFixed(1));
-        set(`dd${sd}`, "r", (3.4 * dC[2]).toFixed(2));
-        set(`dd${sd}`, "fill", isHot("delts") ? hotShade(dC[3]) : colOf("shirt", dC[3], 0.4 + (1 - dC[3]) * 0.12));
-        set(`dd${sd}`, "stroke-width", (1.0 * dC[2]).toFixed(2));
+        set(`dd${sd}`, "r", (3.6 * bulk * dC[2]).toFixed(2));
+        set(`dd${sd}`, "fill", isHot("delts") ? hotShade(dC[3]) : colOf("shirt", dC[3]));
+        set(`dd${sd}`, "stroke-width", (0.9 * dC[2]).toFixed(2));
       }
-      bone("che", "nec", 5.0, "skin", "o_cn", "t_cn", "h_cn");
-      bone("che", "shL", 5.6, "shirt", "o_csL", "t_csL", "h_csL");
-      bone("che", "shR", 5.6, "shirt", "o_csR", "t_csR", "h_csR");
-      bone("pel", "hiL", 6.4, "pants", "o_hpL", "t_hpL");
-      bone("pel", "hiR", 6.4, "pants", "o_hpR", "t_hpR");
-      bone("hiL", "knL", 7.4, "pants", "o_hkL", "t_hkL", "h_hkL", "legs");
-      bone("knL", "anL", 5.8, "pants", "o_kaL", "t_kaL", "h_kaL", "shins");
-      bone("hiR", "knR", 7.4, "pants", "o_hkR", "t_hkR", "h_hkR", "legs");
-      bone("knR", "anR", 5.8, "pants", "o_kaR", "t_kaR", "h_kaR", "shins");
-      bone("shL", "elL", 5.2, "shirt", "o_seL", "t_seL", "h_seL", "arms");
-      bone("elL", "haL", 4.2, "skin", "o_ehL", "t_ehL", "h_ehL", "farms");
-      bone("shR", "elR", 5.2, "shirt", "o_seR", "t_seR", "h_seR", "arms");
-      bone("elR", "haR", 4.2, "skin", "o_ehR", "t_ehR", "h_ehR", "farms");
+      bone("che", "nec", 5.6, "skin", "t_cn");
+      bone("che", "shL", 6.0, "shirt", "t_csL");
+      bone("che", "shR", 6.0, "shirt", "t_csR");
+      bone("pel", "hiL", 6.6, "pants", "t_hpL");
+      bone("pel", "hiR", 6.6, "pants", "t_hpR");
+      bone("hiL", "knL", 8.2, "pants", "t_hkL", "legs");
+      bone("knL", "anL", 6.2, "pants", "t_kaL", "shins");
+      bone("hiR", "knR", 8.2, "pants", "t_hkR", "legs");
+      bone("knR", "anR", 6.2, "pants", "t_kaR", "shins");
+      bone("shL", "elL", 6.0, "shirt", "t_seL", "arms");
+      bone("elL", "haL", 4.8, "skin", "t_ehL", "farms");
+      bone("shR", "elR", 6.0, "shirt", "t_seR", "arms");
+      bone("elR", "haR", 4.8, "skin", "t_ehR", "farms");
       const H = P.hed;
       if (H) {
         const s = H[2];
@@ -840,56 +826,48 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
         const at = (f: number, u: number, l: number): PP =>
           PS(v3(j.hed[0] + l, j.hed[1] + upH[1] * u + fH[1] * f, j.hed[2] + upH[2] * u + fH[2] * f));
         const rotZf = fH[2] * cs;
-        const fop = Math.max(0, Math.min(1, (0.6 - rotZf) * 1.7));
-        const hC = at(-1.5, 0.2, 0), fC = at(1.5, 0.2, 0), frC = at(0.6, 3.0, 0);
+        const fop = Math.max(0, Math.min(1, (0.55 - rotZf) * 1.9));
+        const hC = at(-1.3, 0.4, 0), fC = at(1.3, 0.4, 0), frC = at(0.6, 3.6, 0);
         set("hdB", "cx", hC[0].toFixed(1)); set("hdB", "cy", hC[1].toFixed(1));
-        set("hdB", "r", (6.1 * s).toFixed(2)); set("hdB", "stroke-width", (1.3 * s).toFixed(2));
+        set("hdB", "r", (7.0 * s).toFixed(2)); set("hdB", "stroke-width", (1.0 * s).toFixed(2));
         set("hdF", "cx", fC[0].toFixed(1)); set("hdF", "cy", fC[1].toFixed(1));
-        set("hdF", "r", (5.0 * s).toFixed(2)); set("hdF", "stroke-width", (1.2 * s).toFixed(2));
+        set("hdF", "r", (6.0 * s).toFixed(2)); set("hdF", "stroke-width", (1.0 * s).toFixed(2));
         set("hdF", "opacity", fop.toFixed(2));
         set("hdFr", "cx", frC[0].toFixed(1)); set("hdFr", "cy", frC[1].toFixed(1));
-        set("hdFr", "r", (3.5 * s).toFixed(2)); set("hdFr", "opacity", (0.25 + fop * 0.75).toFixed(2));
-        const eL = at(3.5, 1.1, -1.9), eR = at(3.5, 1.1, 1.9), ns = at(4.7, -0.4, 0);
+        set("hdFr", "r", (4.2 * s).toFixed(2)); set("hdFr", "opacity", (0.3 + fop * 0.7).toFixed(2));
+        const eL = at(4.0, 1.5, -2.3), eR = at(4.0, 1.5, 2.3);
         set("eyeL", "cx", eL[0].toFixed(1)); set("eyeL", "cy", eL[1].toFixed(1));
-        set("eyeL", "r", (0.62 * s).toFixed(2)); set("eyeL", "opacity", fop.toFixed(2));
+        set("eyeL", "r", (0.8 * s).toFixed(2)); set("eyeL", "opacity", fop.toFixed(2));
         set("eyeR", "cx", eR[0].toFixed(1)); set("eyeR", "cy", eR[1].toFixed(1));
-        set("eyeR", "r", (0.62 * s).toFixed(2)); set("eyeR", "opacity", fop.toFixed(2));
-        set("nos", "cx", ns[0].toFixed(1)); set("nos", "cy", ns[1].toFixed(1));
-        set("nos", "r", (0.72 * s).toFixed(2)); set("nos", "opacity", (fop * 0.85).toFixed(2));
-        const mA = at(3.2, -2.3, -1.1), mB = at(3.2, -2.3, 1.1);
-        set("mth", "x1", mA[0].toFixed(1)); set("mth", "y1", mA[1].toFixed(1));
-        set("mth", "x2", mB[0].toFixed(1)); set("mth", "y2", mB[1].toFixed(1));
-        set("mth", "stroke-width", (0.8 * s).toFixed(2)); set("mth", "opacity", (fop * 0.7).toFixed(2));
+        set("eyeR", "r", (0.8 * s).toFixed(2)); set("eyeR", "opacity", fop.toFixed(2));
       }
       for (const sd of ["L", "R"] as const) {
         const ha = j[`ha${sd}`], el = j[`el${sd}`];
         const dir = nrm3(v3(ha[0] - el[0], ha[1] - el[1], ha[2] - el[2]));
-        const hp = PS(v3(ha[0] + dir[0] * 1.1, ha[1] + dir[1] * 1.1, ha[2] + dir[2] * 1.1));
+        const hp = PS(v3(ha[0] + dir[0] * 1.2, ha[1] + dir[1] * 1.2, ha[2] + dir[2] * 1.2));
         set(`hn${sd}`, "cx", hp[0].toFixed(1)); set(`hn${sd}`, "cy", hp[1].toFixed(1));
-        set(`hn${sd}`, "r", (1.9 * hp[2]).toFixed(2));
-        set(`hn${sd}`, "fill", colOf("skin", hp[3], 0.38 + (1 - hp[3]) * 0.15));
-        set(`hn${sd}`, "stroke-width", (0.5 * hp[2]).toFixed(2));
+        set(`hn${sd}`, "r", (2.3 * bulk * hp[2]).toFixed(2));
+        set(`hn${sd}`, "fill", colOf("skin", hp[3]));
         const A = P[`an${sd}`], B = P[`to${sd}`];
         const cx = (A[0] + B[0]) / 2, cy = (A[1] + B[1]) / 2;
         const ang = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI;
         const pl = Math.hypot(B[0] - A[0], B[1] - A[1]);
-        const rx = Math.max(2.2, pl * 0.5 + 1.3), ry = Math.max(1.2, pl * 0.17 + 1.0);
+        const rx = Math.max(2.4, pl * 0.5 + 1.5), ry = Math.max(1.3, pl * 0.18 + 1.1);
         const tf = `rotate(${ang.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})`;
-        const zn = (A[3] + B[3]) / 2;
         for (const k of [`fs${sd}`, `ft${sd}`]) {
           set(k, "transform", tf); set(k, "cx", cx.toFixed(1)); set(k, "cy", cy.toFixed(1));
           set(k, "rx", rx.toFixed(2)); set(k, "ry", ry.toFixed(2));
         }
-        set(`fs${sd}`, "ry", (ry + 0.8).toFixed(2));
-        set(`fs${sd}`, "fill", shadeRgb(cols.shoe, 0.58));
-        set(`ft${sd}`, "fill", colOf("shoe", zn, 0.34 + (1 - zn) * 0.14));
+        set(`fs${sd}`, "ry", (ry + 0.9).toFixed(2));
+        set(`fs${sd}`, "fill", shadeRgb(cols.shoe, 0.35));
+        set(`ft${sd}`, "fill", colOf("shoe", (A[3] + B[3]) / 2));
       }
       const baseY = Math.min(P.anL[1], P.anR[1]);
       const lift = Math.max(0, FY - 2 - baseY);
       const cxS = (P.pel[0] + P.anL[0] + P.anR[0]) / 3;
       set("shd", "cx", cxS.toFixed(1)); set("shd", "cy", (FY + 3.5).toFixed(1));
       set("shd", "rx", Math.max(7, 17 * P.pel[2] * (1 - lift / 130)).toFixed(1));
-      set("shd", "opacity", Math.max(0.06, 0.34 * (1 - lift / 150)).toFixed(2));
+      set("shd", "opacity", Math.max(0.06, 0.3 * (1 - lift / 150)).toFixed(2));
       const zOf = (ns2: string[]) => ns2.reduce((acc, n) => acc + (P[n] ? P[n][4] : 0), 0) / ns2.length;
       const zT = zOf(["pel", "che", "nec"]);
       const limbs: [string, string[]][] = [
@@ -912,7 +890,11 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
       io = new IntersectionObserver((es) => { visRef.current = es[0]?.isIntersecting ?? true; }, { rootMargin: "60px" });
       io.observe(root);
     }
-    if (reduced) { draw(); return () => io?.disconnect(); }
+    if (!anim || reduced) {
+      phaseRef.current = 0.3 + 0.1 * ((ex.id % 3) / 2);
+      draw();
+      return () => io?.disconnect();
+    }
     const step: TickFn = (_t, dt, frame) => {
       if (!visRef.current || ((frame + ex.id) & 1)) return;
       phaseRef.current = (phaseRef.current + dt / dur) % 1;
@@ -926,31 +908,23 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
     const unsub = subTick(step);
     draw();
     return () => { unsub(); io?.disconnect(); };
-  }, [ex.id, dur, orbit, pal, gen]);
+  }, [ex.id, dur, orbit, pal, gen, anim, hotZones, bulk]);
 
   const ref = (k: string) => (el: SVGElement | null) => { refs.current[k] = el; };
   const limbRef = (k: string) => (el: SVGGElement | null) => { limbG.current[k] = el; };
   const leg = (S: string) => (
     <g ref={limbRef(`leg${S}`)}>
-      <line ref={ref(`o_hk${S}`)} strokeLinecap="round" />
       <line ref={ref(`t_hk${S}`)} strokeLinecap="round" />
-      <line ref={ref(`h_hk${S}`)} strokeLinecap="round" opacity="0.45" />
-      <line ref={ref(`o_ka${S}`)} strokeLinecap="round" />
       <line ref={ref(`t_ka${S}`)} strokeLinecap="round" />
-      <line ref={ref(`h_ka${S}`)} strokeLinecap="round" opacity="0.45" />
       <ellipse ref={ref(`fs${S}`)} />
       <ellipse ref={ref(`ft${S}`)} />
     </g>
   );
   const arm = (S: string) => (
     <g ref={limbRef(`arm${S}`)}>
-      <line ref={ref(`o_se${S}`)} strokeLinecap="round" />
       <line ref={ref(`t_se${S}`)} strokeLinecap="round" />
-      <line ref={ref(`h_se${S}`)} strokeLinecap="round" opacity="0.45" />
-      <line ref={ref(`o_eh${S}`)} strokeLinecap="round" />
       <line ref={ref(`t_eh${S}`)} strokeLinecap="round" />
-      <line ref={ref(`h_eh${S}`)} strokeLinecap="round" opacity="0.45" />
-      <circle ref={ref(`hn${S}`)} stroke="#1c140d" strokeWidth="0.5" />
+      <circle ref={ref(`hn${S}`)} />
     </g>
   );
   const onDown = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -977,20 +951,20 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
     >
       <defs>
-        <radialGradient id={`hg3d${uid}`} cx="0.42" cy="0.34" r="0.95">
-          <stop offset="0" stopColor={tint(pal.skin, 0.3)} />
-          <stop offset="0.6" stopColor={pal.skin} />
-          <stop offset="1" stopColor={shade(pal.skin, 0.3)} />
+        <radialGradient id={`hg3d${uid}`} cx="0.42" cy="0.36" r="0.95">
+          <stop offset="0" stopColor={tint(pal.skin, 0.16)} />
+          <stop offset="0.7" stopColor={pal.skin} />
+          <stop offset="1" stopColor={shade(pal.skin, 0.18)} />
         </radialGradient>
-        <linearGradient id={`tg${uid}`} x1="0" y1="0" x2="0.2" y2="1">
-          <stop offset="0" stopColor={tint(pal.shirt, 0.2)} />
-          <stop offset="0.55" stopColor={pal.shirt} />
-          <stop offset="1" stopColor={shade(pal.shirt, 0.34)} />
+        <linearGradient id={`tg${uid}`} x1="0" y1="0" x2="0.15" y2="1">
+          <stop offset="0" stopColor={tint(pal.shirt, 0.12)} />
+          <stop offset="0.6" stopColor={pal.shirt} />
+          <stop offset="1" stopColor={shade(pal.shirt, 0.18)} />
         </linearGradient>
         <linearGradient id={`hotg${uid}`} x1="0" y1="0" x2="0.2" y2="1">
           <stop offset="0" stopColor="#fde047" />
           <stop offset="0.55" stopColor="#f5b21b" />
-          <stop offset="1" stopColor="#a16207" />
+          <stop offset="1" stopColor="#b47a0c" />
         </linearGradient>
         <filter id={`bl3d${uid}`} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6" /></filter>
       </defs>
@@ -999,20 +973,18 @@ function ExFig({ ex, cls = "", big = false, orbit = false }: { ex: Exercise; cls
       <g>
         <path ref={ref("tor")} fill={`url(#tg${uid})`} stroke="#17110b" strokeLinejoin="round" />
         <path ref={ref("hip")} fill={pal.pants} stroke="#17110b" strokeLinejoin="round" />
-        <line ref={ref("o_cn")} strokeLinecap="round" /><line ref={ref("t_cn")} strokeLinecap="round" /><line ref={ref("h_cn")} strokeLinecap="round" opacity="0.45" />
-        <line ref={ref("o_csL")} strokeLinecap="round" /><line ref={ref("t_csL")} strokeLinecap="round" /><line ref={ref("h_csL")} strokeLinecap="round" opacity="0.45" />
-        <line ref={ref("o_csR")} strokeLinecap="round" /><line ref={ref("t_csR")} strokeLinecap="round" /><line ref={ref("h_csR")} strokeLinecap="round" opacity="0.45" />
+        <line ref={ref("t_cn")} strokeLinecap="round" />
+        <line ref={ref("t_csL")} strokeLinecap="round" />
+        <line ref={ref("t_csR")} strokeLinecap="round" />
         <circle ref={ref("ddL")} stroke="#17110b" />
         <circle ref={ref("ddR")} stroke="#17110b" />
-        <line ref={ref("o_hpL")} strokeLinecap="round" /><line ref={ref("t_hpL")} strokeLinecap="round" />
-        <line ref={ref("o_hpR")} strokeLinecap="round" /><line ref={ref("t_hpR")} strokeLinecap="round" />
+        <line ref={ref("t_hpL")} strokeLinecap="round" />
+        <line ref={ref("t_hpR")} strokeLinecap="round" />
         <circle ref={ref("hdB")} fill={pal.hair} stroke="#150f0a" />
         <circle ref={ref("hdF")} fill={`url(#hg3d${uid})`} stroke="#241c14" opacity="0" />
         <circle ref={ref("hdFr")} fill={pal.hair} opacity="0.8" />
         <circle ref={ref("eyeL")} fill="#1c1208" opacity="0" />
         <circle ref={ref("eyeR")} fill="#1c1208" opacity="0" />
-        <circle ref={ref("nos")} fill={shade(pal.skinD, 0.2)} opacity="0" />
-        <line ref={ref("mth")} stroke="#7c4030" strokeLinecap="round" opacity="0" />
       </g>
       <g ref={frontG}>
         {leg("L")}{leg("R")}{arm("L")}{arm("R")}
@@ -1164,7 +1136,7 @@ function ExDetail({ ex, t, lang, onClose, onStart }: {
           className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-[#14120E]/[0.04] border border-amber-300/30 text-stone-300 hover:text-white hover:border-amber-300/30/60 flex items-center justify-center transition-colors">
           <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-        <ExFig ex={ex} big orbit />
+        <ExFig ex={ex} big orbit anim />
         <p className="text-[11px] text-center text-amber-200/50 -mt-1 mb-1">{t.drag360}</p>
         <p className="text-[11px] text-center text-amber-300/80 -mt-1 mb-2">{t.hotHint}</p>
         <div className="p-5">
@@ -1759,7 +1731,7 @@ export default function App() {
             <canvas ref={canvasRef} className={`absolute inset-0 w-full h-full ${status === "live" ? "" : "hidden"}`} style={{ transform: "scaleX(-1)" }} />
             {status !== "live" && !streamOn && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-                {ex && <div className="w-44 rounded-2xl overflow-hidden border border-white/10 shadow-lg shadow-amber-500/5"><ExFig ex={ex} orbit /></div>}
+                {ex && <div className="w-44 rounded-2xl overflow-hidden border border-white/10 shadow-lg shadow-amber-500/5"><ExFig ex={ex} orbit anim /></div>}
                 <p className="text-sm text-stone-400 max-w-xs">{status === "loading" ? t.modelLoad : status === "sim" ? t.modelFail : t.camHint}</p>
                 {(status === "idle" || status === "error") && (
                   <button onClick={startCamera} className="bg-gradient-to-r from-amber-300 to-yellow-500 hover:from-amber-200 hover:to-yellow-400 text-black font-bold px-6 py-2.5 rounded-xl text-sm transition-colors">{t.startCam}</button>
@@ -1803,7 +1775,7 @@ export default function App() {
         <div className="md:col-span-2 space-y-3">
           {ex && (
             <div className="relative bg-[#14120E] border border-white/10 rounded-2xl overflow-hidden">
-              <ExFig ex={ex} orbit cls="w-full h-40" />
+              <ExFig ex={ex} orbit anim cls="w-full h-40" />
               <span className="absolute top-2 right-2 text-[10px] font-semibold uppercase tracking-wider text-amber-300/80 bg-black/40 border border-amber-300/30 rounded-full px-2 py-0.5">360°</span>
             </div>
           )}
