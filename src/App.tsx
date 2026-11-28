@@ -796,7 +796,10 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         v3(ref[0] + l, ref[1] + upT[1] * u + fT[1] * f, ref[2] + upT[2] * u + fT[2] * f);
       const mid = mix3(pel, che, 0.55);
       const path = (pts: [number, number][]) => "M" + pts.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L") + "Z";
-      const torPts = [
+      const crotchY = Math.min(P.hiL[1], P.hiR[1]) + 1.2;
+      const spreadGap = Math.abs(P.knL[0] - P.knR[0]) > 9 && Math.abs(P.knL[1] - P.knR[1]) < 6;
+      const clampCrotch = (pts: PP[]) => (spreadGap ? pts.map((q) => (q[1] > crotchY ? [q[0], crotchY, q[2], q[3], q[4]] as PP : q)) : pts);
+      const torPts = clampCrotch([
         tp(che, -8.8, 2.6, -3.0), tp(che, -8.8, 2.6, 2.4),
         tp(che, -3.2, 1.0, 5.6), tp(che, 0, 0.8, 6.2), tp(che, 3.2, 1.0, 5.6),
         tp(che, -3.2, 1.0, -3.4), tp(che, 0, 1.6, -4.4), tp(che, 3.2, 1.0, -3.4),
@@ -804,28 +807,28 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         tp(mid, -4.4, -1.4, -3.2), tp(mid, 4.4, -1.4, -3.2),
         tp(pel, -5.8, -2.4, 1.8), tp(pel, 5.8, -2.4, 1.8),
         tp(pel, -5.8, -2.4, -2.2), tp(pel, 5.8, -2.4, -2.2),
-        tp(pel, 0, -2.8, 2.6), tp(pel, 0, -2.8, -2.4),
-      ].map(PS);
+        tp(pel, 0, -1.5, 2.6), tp(pel, 0, -1.5, -2.4),
+      ].map(PS));
       const torS = (P.pel[2] + P.che[2]) / 2, torZn = (P.pel[3] + P.che[3]) / 2;
       set("tor", "d", path(hull2(torPts.map((q) => [q[0], q[1]] as [number, number]))));
       set("tor", "stroke-width", (0.9 * torS).toFixed(2));
       set("tor", "fill", isHot("torso") ? `url(#hotg${uid})` : `url(#tg${uid})`);
-      const hipPts = [
-        tp(pel, -6.2, 0.6, 1.8), tp(pel, 6.2, 0.6, 1.8),
-        tp(pel, -6.2, 0.6, -2.0), tp(pel, 6.2, 0.6, -2.0),
+      const hipPts = clampCrotch([
+        tp(pel, -5.4, 0.6, 1.8), tp(pel, 5.4, 0.6, 1.8),
+        tp(pel, -5.4, 0.6, -2.0), tp(pel, 5.4, 0.6, -2.0),
         tp(pel, -5.0, 0.8, 2.8), tp(pel, 5.0, 0.8, 2.8),
         tp(pel, 0, 0.9, 3.0), tp(pel, 0, 0.6, -2.6),
         tp(pel, -4.4, -2.2, -2.6), tp(pel, 4.4, -2.2, -2.6),
-        tp(pel, 0, -2.4, 2.2), tp(pel, 0, -2.4, -2.8),
-      ].map(PS);
+        tp(pel, 0, -1.3, 2.2), tp(pel, 0, -1.1, -2.8),
+      ].map(PS));
       set("hip", "d", path(hull2(hipPts.map((q) => [q[0], q[1]] as [number, number]))));
       set("hip", "fill", isHot("hips") ? hotShade(torZn) : colOf("pants", torZn));
       set("hip", "stroke-width", (0.9 * torS).toFixed(2));
       for (const sd of ["L", "R"] as const) {
         const sign = sd === "L" ? -1 : 1;
-        const dC = PS(tp(che, sign * 7.8, 2.4, 0.4));
+        const dC = PS(tp(che, sign * 9.2, 2.4, 0.4));
         set(`dd${sd}`, "cx", dC[0].toFixed(1)); set(`dd${sd}`, "cy", dC[1].toFixed(1));
-        set(`dd${sd}`, "r", (3.7 * bulk * dC[2]).toFixed(2));
+        set(`dd${sd}`, "r", (3.3 * bulk * dC[2]).toFixed(2));
         set(`dd${sd}`, "fill", isHot("delts") ? hotShade(dC[3]) : colOf("shirt", dC[3]));
         set(`dd${sd}`, "stroke-width", (0.9 * dC[2]).toFixed(2));
       }
