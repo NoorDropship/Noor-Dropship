@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import heroImg from "./assets/hero-gym.jpg";
 
 /* ============================================================
    i18n — English & Bangla
@@ -919,6 +920,20 @@ function ExDetail({ ex, t, lang, onClose, onStart }: {
    ============================================================ */
 type RepRec = { n: number; ok: boolean; note: string };
 
+function SiteFooter({ t }: { t: (typeof STR)["en"] }) {
+  return (
+    <footer className="mt-16 border-t border-white/10 pt-12 pb-10 text-center">
+      <p className="font-display text-3xl md:text-5xl font-extrabold tracking-tight">Form<span className="text-amber-300">Coach</span></p>
+      <p className="mt-3 text-sm text-stone-400 max-w-md mx-auto leading-relaxed">{t.tagline}</p>
+      <div className="mx-auto mt-8 h-px w-16 bg-amber-300/40" />
+      <p className="mt-6 text-xs text-amber-200/50">{t.disclaimer}</p>
+      <p className="mt-1.5 text-[11px] tracking-wide text-amber-200/40">
+        Made by <span className="text-amber-300/80">FormCoach</span> · © 2026 · Runs in your browser
+      </p>
+    </footer>
+  );
+}
+
 export default function App() {
   const [langState, setLangState] = useState<"en" | "bn">("en");
   const t = STR[langState];
@@ -1135,16 +1150,20 @@ export default function App() {
           <LangBtn />
         </header>
         <main className="relative max-w-5xl mx-auto px-4 pb-16">
-          <section className="text-center pt-10 pb-14">
-            <span className="inline-block text-xs bg-purple-500/10 border border-amber-300/40 text-amber-300 rounded-full px-3 py-1 mb-6">{t.noSignup}</span>
-            <h1 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight leading-tight max-w-2xl mx-auto">
-              {langState === "en" ? <>Your phone is now a<br /><span className="text-amber-300">personal form coach</span></> : <>আপনার ফোন এখন<br /><span className="text-amber-300">ব্যক্তিগত ফর্ম কোচ</span></>}
-            </h1>
-            <p className="text-stone-400 mt-5 max-w-xl mx-auto text-sm md:text-base leading-relaxed">{t.heroSub}</p>
-            <button onClick={() => setView("home")}
-              className="mt-8 bg-gradient-to-r from-amber-300 to-yellow-500 hover:from-amber-200 hover:to-yellow-400 text-black font-bold text-base px-10 py-3.5 rounded-2xl shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02]">
-              {t.cta} →
-            </button>
+          <section className="relative text-center pt-16 pb-20 px-4 rounded-3xl overflow-hidden border border-white/10">
+            <img src={heroImg} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0B0A08]/55 via-[#0B0A08]/70 to-[#0B0A08]/90" />
+            <div className="relative">
+              <span className="inline-block text-xs bg-black/40 border border-amber-300/40 text-amber-300 rounded-full px-3 py-1 mb-6 backdrop-blur-sm">{t.noSignup}</span>
+              <h1 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight leading-tight max-w-2xl mx-auto drop-shadow-lg">
+                {langState === "en" ? <>Your phone is now a<br /><span className="text-amber-300">personal form coach</span></> : <>আপনার ফোন এখন<br /><span className="text-amber-300">ব্যক্তিগত ফর্ম কোচ</span></>}
+              </h1>
+              <p className="text-stone-300 mt-5 max-w-xl mx-auto text-sm md:text-base leading-relaxed drop-shadow">{t.heroSub}</p>
+              <button onClick={() => setView("home")}
+                className="mt-8 bg-gradient-to-r from-amber-300 to-yellow-500 hover:from-amber-200 hover:to-yellow-400 text-black font-bold text-base px-10 py-3.5 rounded-2xl shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02]">
+                {t.cta} →
+              </button>
+            </div>
           </section>
           <section className="grid md:grid-cols-3 gap-4">
             {[[t.feat1T, t.feat1S, "M13 2L3 14h7l-1 8 10-12h-7l1-8z", "text-amber-400"],
@@ -1168,10 +1187,7 @@ export default function App() {
               ))}
             </div>
           </section>
-          <p className="text-xs text-amber-200/50 text-center mt-12">{t.disclaimer}</p>
-          <footer className="mt-4 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026</p>
-          </footer>
+          <SiteFooter t={t} />
         </main>
         {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
       </div>
@@ -1228,10 +1244,7 @@ export default function App() {
               </button>
             ))}
           </div>
-          <p className="text-xs text-amber-200/50 mt-8 text-center">{t.disclaimer}</p>
-          <footer className="mt-4 pb-2 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026</p>
-          </footer>
+          <SiteFooter t={t} />
         </main>
         {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
       </div>
