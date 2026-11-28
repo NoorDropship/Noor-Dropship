@@ -713,8 +713,8 @@ function shadeRgb(c: number[], k: number): string {
 /* target zones per template: gold-highlighted body parts */
 const TZONE: Record<string, string[]> = {
   squat: ["legs", "hips"], lunge: ["legs", "hips"], hinge: ["legs", "hips"],
-  bridge: ["hips", "legs"], pushup: ["torso", "arms"], press: ["delts", "arms"],
-  row: ["torso", "arms"], lateral: ["delts", "arms"], curl: ["arms", "farms"],
+  bridge: ["hips", "legs"], pushup: ["torso", "arms", "delts"], press: ["delts", "arms"],
+  row: ["torso", "arms", "delts"], lateral: ["delts", "arms"], curl: ["arms", "farms"],
   coreH: ["torso"], plankLow: ["torso", "legs"], stretch: ["torso", "legs"],
   calf: ["shins"], jack: ["legs", "delts"],
 };
@@ -727,7 +727,7 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
   const frontG = useRef<SVGGElement | null>(null);
   const limbG = useRef<Record<string, SVGGElement | null>>({});
   const visRef = useRef(true);
-  const yawRef = useRef(Math.PI / 2 + ((ex.id % 7) - 3) * 0.22);
+  const yawRef = useRef(Math.PI / 2 + ((ex.id % 5) - 2) * 0.35);
   const velRef = useRef(0);
   const dragRef = useRef<{ x: number } | null>(null);
   const lastIntRef = useRef(0);
@@ -763,9 +763,29 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       return [60 + X * SC * s + shift, FY - y * SC * s, s, Math.max(0, Math.min(1, (s - 0.87) / 0.27)), Z];
     };
     const P: Record<string, PP> = {};
+    const hull2 = (pts: [number, number][]): [number, number][] => {
+      const S = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const cr = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const lo: number[][] = [];
+      for (const p of S) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+      const up: number[][] = [];
+      for (let i = S.length - 1; i >= 0; i--) { const p = S[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+      lo.pop(); up.pop();
+      return lo.concat(up) as [number, number][];
+    };
     const draw = () => {
       const j0 = gen(phaseRef.current, ex.id);
       const j = ex.id % 2 === 1 ? mirrorJ(j0) : j0;
+      for (const [sh, el, ha, l1, l2] of [["shL", "elL", "haL", UPARM, FOREARM], ["shR", "elR", "haR", UPARM, FOREARM], ["hiL", "knL", "anL", THIGH, SHIN], ["hiR", "knR", "anR", THIGH, SHIN]] as const) {
+        const A = j[sh], B = j[ha];
+        const d = len3(v3(B[0] - A[0], B[1] - A[1], B[2] - A[2]));
+        const maxD = (l1 + l2) * 0.995;
+        if (d > maxD) {
+          const dir = nrm3(v3(B[0] - A[0], B[1] - A[1], B[2] - A[2]));
+          j[ha] = v3(A[0] + dir[0] * maxD, A[1] + dir[1] * maxD, A[2] + dir[2] * maxD);
+          j[el] = ik(A, j[ha], l1, l2, j[el]);
+        }
+      }
       const yaw = yawRef.current;
       cs = Math.cos(yaw); sn = Math.sin(yaw);
       shift = 0;
@@ -794,23 +814,30 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       const tp = (ref: V3, l: number, u: number, f: number): V3 =>
         v3(ref[0] + l, ref[1] + upT[1] * u + fT[1] * f, ref[2] + upT[2] * u + fT[2] * f);
       const mid = mix3(pel, che, 0.55);
-      const path = (pts: PP[]) => "M" + pts.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L") + "Z";
-      const ring = [
-        tp(che, -8.8, 2.6, -0.6), tp(che, -6.6, 1.6, 3.2), tp(che, -3.2, 1.0, 5.2),
-        tp(che, 0, 0.8, 5.8), tp(che, 3.2, 1.0, 5.2), tp(che, 6.6, 1.6, 3.2), tp(che, 8.8, 2.6, -0.6),
-        tp(mid, 4.4, -1.4, 0.4), tp(pel, 5.4, -1.2, -0.8), tp(pel, 0, -1.4, 3.2),
-        tp(pel, -5.4, -1.2, -0.8), tp(mid, -4.4, -1.4, 0.4),
+      const path = (pts: [number, number][]) => "M" + pts.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L") + "Z";
+      const torPts = [
+        tp(che, -8.8, 2.6, -3.0), tp(che, -8.8, 2.6, 2.4),
+        tp(che, -3.2, 1.0, 5.6), tp(che, 0, 0.8, 6.2), tp(che, 3.2, 1.0, 5.6),
+        tp(che, -3.2, 1.0, -3.4), tp(che, 0, 1.6, -4.4), tp(che, 3.2, 1.0, -3.4),
+        tp(mid, -4.4, -1.4, 2.4), tp(mid, 4.4, -1.4, 2.4),
+        tp(mid, -4.4, -1.4, -3.2), tp(mid, 4.4, -1.4, -3.2),
+        tp(pel, -5.6, -1.2, 2.4), tp(pel, 5.6, -1.2, 2.4),
+        tp(pel, -5.6, -1.2, -2.8), tp(pel, 5.6, -1.2, -2.8),
+        tp(pel, 0, -1.4, 3.0), tp(pel, 0, -1.4, -3.0),
       ].map(PS);
       const torS = (P.pel[2] + P.che[2]) / 2, torZn = (P.pel[3] + P.che[3]) / 2;
-      set("tor", "d", path(ring));
+      set("tor", "d", path(hull2(torPts.map((q) => [q[0], q[1]] as [number, number]))));
       set("tor", "stroke-width", (0.9 * torS).toFixed(2));
       set("tor", "fill", isHot("torso") ? `url(#hotg${uid})` : `url(#tg${uid})`);
-      const hips = [
-        tp(pel, -5.4, 1.6, -1.0), tp(pel, -3.0, 1.0, 2.8), tp(pel, 0, 0.6, 3.2),
-        tp(pel, 3.0, 1.0, 2.8), tp(pel, 5.4, 1.6, -1.0), tp(pel, 4.0, -2.8, -1.6),
-        tp(pel, 0, -3.2, 2.8), tp(pel, -4.0, -2.8, -1.6),
+      const hipPts = [
+        tp(pel, -5.6, 1.4, 2.4), tp(pel, 5.6, 1.4, 2.4),
+        tp(pel, -5.6, 1.4, -2.8), tp(pel, 5.6, 1.4, -2.8),
+        tp(pel, -3.0, 1.6, 3.0), tp(pel, 3.0, 1.6, 3.0),
+        tp(pel, 0, 1.8, 3.2), tp(pel, 0, 1.4, -3.0),
+        tp(pel, -4.0, -3.0, -1.6), tp(pel, 4.0, -3.0, -1.6),
+        tp(pel, 0, -3.2, 2.8), tp(pel, 0, -3.2, -2.2),
       ].map(PS);
-      set("hip", "d", path(hips));
+      set("hip", "d", path(hull2(hipPts.map((q) => [q[0], q[1]] as [number, number]))));
       set("hip", "fill", isHot("hips") ? hotShade(torZn) : colOf("pants", torZn));
       set("hip", "stroke-width", (0.9 * torS).toFixed(2));
       for (const sd of ["L", "R"] as const) {
@@ -897,7 +924,7 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       io.observe(root);
     }
     if (!anim || reduced) {
-      phaseRef.current = 0.3 + 0.1 * ((ex.id % 3) / 2);
+      phaseRef.current = 0.2 + 0.5 * ((ex.id * 0.618033) % 1);
       draw();
       return () => io?.disconnect();
     }
