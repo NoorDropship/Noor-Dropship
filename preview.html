@@ -697,7 +697,7 @@ function subTick(f: TickFn) {
 
 type FC = { shirt: string; pants: string; skin: string; skinD: string; pantsD: string; hair: string };
 const PALS: FC[] = [
-  { shirt: "#1e1e1e", pants: "#101010", skin: "#f2c29b", skinD: "#d19a6f", pantsD: "#0a0a0a", hair: "#171310" },
+  { shirt: "#fafaf9", pants: "#e7e5e4", skin: "#f2c29b", skinD: "#d19a6f", pantsD: "#262626", hair: "#171310" },
 ];
 
 type ColKey = "shirt" | "pants" | "skin" | "shoe";
@@ -978,8 +978,7 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         </linearGradient>
         <filter id={`bl3d${uid}`} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6" /></filter>
       </defs>
-      <rect x="0" y="0" width="120" height="118" fill="#ffffff" />
-      <ellipse ref={ref("shd")} cx="60" cy="106.5" rx="16" ry="3.2" fill="#000" opacity="0.22" filter={`url(#bl3d${uid})`} />
+      <ellipse ref={ref("shd")} cx="60" cy="106.5" rx="16" ry="3.2" fill="#000" opacity="0.28" filter={`url(#bl3d${uid})`} />
       <g ref={backG} />
       <g>
         <path ref={ref("tor")} fill={`url(#tg${uid})`} stroke="#57534e" strokeLinejoin="round" />
