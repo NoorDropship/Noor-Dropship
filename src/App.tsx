@@ -10,7 +10,7 @@ const STR = {
     liveDemo: "Trainer view", app: "Workout", lang: "বাংলা",
     start: "Start", pause: "Pause", resume: "Resume", reset: "Reset", finish: "Finish", back: "Back",
     reps: "Reps", formScore: "Form score", feedback: "Live feedback", depth: "Range", time: "Time",
-    searchPh: "Search 100+ exercises...", all: "All", hold: "Hold (s)",
+    searchPh: "Search 150+ exercises...", all: "All", hold: "Hold (s)",
     chooseEx: "Choose an exercise", startCam: "Start camera", camOn: "Camera on", camOff: "Camera off",
     camHint: "Prop your phone so your whole body is visible, then press Start camera.",
     modelLoad: "Loading pose engine...", modelFail: "Pose engine unavailable — running in simulation mode. Open on a device with a camera + internet for live tracking.",
@@ -26,7 +26,7 @@ const STR = {
     heroSub: "Point your camera at yourself while you train. FormCoach counts your reps, watches your joint angles, and corrects your form in real time, in English or Bangla.",
     cta: "Start training",
     feat1T: "Real-time correction", feat1S: "Instant cues the moment your form breaks, mid-rep.",
-    feat2T: "100+ exercises", feat2S: "Squats to yoga poses, each with its own detection rules.",
+    feat2T: "150+ exercises", feat2S: "Squats to yoga poses, each with its own detection rules.",
     feat3T: "Bangla + English", feat3S: "Full interface and spoken cues in both languages.",
     noSignup: "No signup · Runs in your browser",
     drag360: "Drag to orbit · full 360°",
@@ -45,13 +45,14 @@ const STR = {
     agreeL1: "Stop immediately if you feel pain, dizziness or shortness of breath.",
     agreeL2: "Consult a doctor before starting any exercise program, especially if you are pregnant or have a medical condition.",
     agreeBtn: "I understand & agree", agreeFoot: "By continuing you accept full responsibility for your own training.",
+    formCheck: "Form check · step by step", stepDoneAll: "Sequence complete ✓ — repeat it!", stepHoldS: "s",
   },
   bn: {
     tagline: "ফোনের ক্যামেরা দিয়ে সরাসরি ফর্ম সংশোধন",
     liveDemo: "ট্রেইনার ভিউ", app: "ওয়ার্কআউট", lang: "English",
     start: "শুরু", pause: "বিরতি", resume: "চালু", reset: "রিসেট", finish: "শেষ", back: "পেছনে",
     reps: "রেপ", formScore: "ফর্ম স্কোর", feedback: "সরাসরি প্রতিক্রিয়া", depth: "রেঞ্জ", time: "সময়",
-    searchPh: "১০০+ ব্যায়াম খুঁজুন...", all: "সব", hold: "ধরে রাখুন (সে)",
+    searchPh: "১৫০+ ব্যায়াম খুঁজুন...", all: "সব", hold: "ধরে রাখুন (সে)",
     chooseEx: "একটি ব্যায়াম বাছুন", startCam: "ক্যামেরা চালু করুন", camOn: "ক্যামেরা চালু", camOff: "ক্যামেরা বন্ধ",
     camHint: "ফোন এমনভাবে রাখুন যাতে পুরো শরীর দেখা যায়, তারপর ক্যামেরা চালু করুন।",
     modelLoad: "পোজ ইঞ্জিন লোড হচ্ছে...", modelFail: "পোজ ইঞ্জিন পাওয়া যায়নি — সিমুলেশন মোডে চলছে। লাইভ ট্র্যাকিংয়ের জন্য ক্যামেরা ও ইন্টারনেটযুক্ত ডিভাইসে খুলুন।",
@@ -67,7 +68,7 @@ const STR = {
     heroSub: "ব্যায়াম করার সময় ক্যামেরা নিজের দিকে তাক করুন। FormCoach রেপ গুনবে, আপনার জয়েন্টের কোণ দেখবে এবং বাংলা বা ইংরেজিতে তাৎক্ষণিক ফর্ম সংশোধন করবে।",
     cta: "শুরু করুন",
     feat1T: "তাৎক্ষণিক সংশোধন", feat1S: "ফর্ম ভাঙার মুহূর্তেই সতর্কবার্তা, রেপের মাঝপথে।",
-    feat2T: "১০০+ ব্যায়াম", feat2S: "স্কোয়াট থেকে যোগ — প্রতিটির নিজস্ব ডিটেকশন নিয়ম।",
+    feat2T: "১৫০+ ব্যায়াম", feat2S: "স্কোয়াট থেকে যোগ — প্রতিটির নিজস্ব ডিটেকশন নিয়ম।",
     feat3T: "বাংলা + English", feat3S: "পুরো ইন্টারফেস ও কণ্ঠস্বর দুই ভাষাতেই।",
     noSignup: "সাইনআপ লাগবে না · ব্রাউজারেই চলে",
     drag360: "ঘুরিয়ে দেখুন · সম্পূর্ণ ৩৬০°",
@@ -86,6 +87,7 @@ const STR = {
     agreeL1: "ব্যথা, মাথা ঘোরা বা শ্বাসকষ্ট হলে সাথে সাথে থামুন।",
     agreeL2: "যেকোনো ব্যায়াম প্রোগ্রাম শুরুর আগে ডাক্তারের পরামর্শ নিন — বিশেষ করে গর্ভবতী হলে বা শারীরিক সমস্যা থাকলে।",
     agreeBtn: "আমি বুঝেছি ও সম্মত", agreeFoot: "চালিয়ে গেলে আপনার নিজের প্রশিক্ষণের পূর্ণ দায় আপনি নিচ্ছেন।",
+    formCheck: "ফর্ম চেক · ধাপে ধাপে", stepDoneAll: "ধাপ সম্পূর্ণ ✓ — আবার করুন!", stepHoldS: " সে",
   },
 };
 
@@ -211,6 +213,26 @@ const T = {
     d: { en: "A gymnastics staple. Support on your hands and hold both legs straight out in front — the L-shape must hold for the timer to run.", bn: "জিমন্যাস্টিকের ক্লাসিক ব্যায়াম। হাতে ভর দিয়ে দুই পা সোজা সামনে লম্বা করে ধরে রাখুন — L আকৃতি থাকলেই টাইমার চলবে।" },
     s: { en: ["Hands supported, shoulders pressed down", "Lift both straight legs to parallel", "Keep breathing and hold the L"], bn: ["হাতে ভর, কাঁধ নিচে চাপা", "দুই পা সোজা করে সমান্তরালে তুলুন", "শ্বাস নিতে থাকুন, L ধরে রাখুন"] },
   } },
+  soccer: { key: "soccer", primary: [11, 23, 25], down: 145, up: 160, cue: { en: "Stay light on your toes, strike through the ball", bn: "পায়ের আঙুলে হালকা থাকুন, বলের মধ্য দিয়ে স্ট্রাইক করুন" }, info: {
+    lvl: 1, m: ["Quads", "Glutes", "Balance", "Coordination"], mb: ["উরুর সামনে", "নিতম্ব", "ভারসাম্য", "কোঅর্ডিনেশন"],
+    d: { en: "Ball-mastery drills from the pitch. Hip and leg angles decide when a touch or strike counts — plant, swing through, recover.", bn: "মাঠের বল-মাস্টারি ড্রিল। নিতম্ব ও পায়ের কোণ দেখে টাচ বা স্ট্রাইক গোনা হয় — প্লান্ট, সুইং, রিকভার।" },
+    s: { en: ["Feet light, knees soft, ball in front", "Strike or touch through the ball", "Recover to a balanced stance"], bn: ["পা হালকা, হাঁটু নরম, বল সামনে", "বলের মধ্য দিয়ে স্ট্রাইক বা টাচ", "ভারসাম্যে ফিরে আসুন"] },
+  } },
+  cricket: { key: "cricket", primary: [11, 13, 15], down: 120, up: 160, cue: { en: "Watch the ball, swing with a straight arm", bn: "বলের দিকে চোখ রাখুন, সোজা হাতে সুইং করুন" }, info: {
+    lvl: 1, m: ["Forearms", "Shoulders", "Core", "Balance"], mb: ["শাঁকা", "কাঁধ", "কোর", "ভারসাম্য"],
+    d: { en: "Batting and bowling drills. The front elbow angle tracks your swing — a clean drive or delivery needs full extension and a steady head.", bn: "ব্যাটিং ও বোলিং ড্রিল। সামনের কনুইয়ের কোণ আপনার সুইং ট্র্যাক করে — পরিষ্কার ড্রাইভ বা ডেলিভারিতে পূর্ণ এক্সটেনশন ও স্থির মাথা লাগে।" },
+    s: { en: ["Stance set, eyes level, hands ready", "Swing or rotate with control", "Recover to a balanced finish"], bn: ["স্ট্যান্স সেট, চোখ সমান, হাত প্রস্তুত", "নিয়ন্ত্রণে সুইং বা ঘূর্ণন", "ভারসাম্যের সাথে শেষ করুন"] },
+  } },
+  basket: { key: "basket", primary: [11, 13, 15], down: 105, up: 165, invert: true, cue: { en: "Extend fully, snap the wrist", bn: "পুরোপুরি লম্বা হয়ে হাত ছাড়ুন" }, info: {
+    lvl: 2, m: ["Shoulders", "Triceps", "Calves", "Coordination"], mb: ["কাঁধ", "ট্রাইসেপস", "গোড়ালি", "কোঅর্ডিনেশন"],
+    d: { en: "Court drills that build explosive legs and shooting touch. The elbow angle decides your release — full extension scores a clean rep.", bn: "কোর্টের ড্রিল — এক্সপ্লোসিভ পা ও শুটিং টাচ দুটোই বাড়ায়। কনুইয়ের কোণ রিলিজ ঠিক করে — পূর্ণ এক্সটেনশনেই পরিষ্কার রেপ।" },
+    s: { en: ["Athletic stance, ball ready", "Extend fully and release", "Follow through, land soft"], bn: ["অ্যাথলেটিক স্ট্যান্স, বল প্রস্তুত", "পুরো লম্বা হয়ে রিলিজ", "ফলো-থ্রু, নরমে নামুন"] },
+  } },
+  footb: { key: "footb", primary: [11, 13, 15], down: 110, up: 160, invert: true, cue: { en: "Rotate the hips, drive the throw", bn: "নিতম্ব ঘুরিয়ে থ্রো ড্রাইভ করুন" }, info: {
+    lvl: 2, m: ["Shoulders", "Core", "Arms"], mb: ["কাঁধ", "কোর", "হাত"],
+    d: { en: "Gridiron fundamentals. Wind up, rotate the hips and drive the throw — shoulder rotation and arm extension are tracked live.", bn: "আমেরিকান ফুটবলের বেসিক। উইন্ড-আপ, নিতম্ব ঘুরিয়ে থ্রো — কাঁধের ঘূর্ণন ও হাতের এক্সটেনশন লাইভ ট্র্যাক হয়।" },
+    s: { en: ["Grip and wind up", "Rotate hips and drive the throw", "Follow through"], bn: ["গ্রিপ করে উইন্ড-আপ", "নিতম্ব ঘুরিয়ে থ্রো", "ফলো-থ্রু"] },
+  } },
 } as const;
 
 const EX_DEFS: [string, string, string, Template, number?, number?][] = [
@@ -285,6 +307,16 @@ const EX_DEFS: [string, string, string, Template, number?, number?][] = [
   ["Burpee","বার্পি","Calisthenics",T.burpee],["Pistol Squat","পিস্টল স্কোয়াট","Calisthenics",T.squat],
   ["Hanging Windshield Wiper","হ্যাংিং উইন্ডশিল্ড ওয়াইপার","Calisthenics",T.hangR],["Hanging Bicycle Crunch","হ্যাংিং বাইসাইকেল ক্রাঞ্চ","Calisthenics",T.hangR],
   ["Pull-up Hold","পুল-আপ হোল্ড","Calisthenics",T.deadH],["Jumping Pull-up","জাম্পিং পুল-আপ","Calisthenics",T.pullup],
+  ["Sole Taps","সোল ট্যাপস","Soccer",T.soccer],["Toe Taps","টো ট্যাপস","Soccer",T.soccer],
+  ["Inside-Foot Pass","ইনসাইড-ফুট পাস","Soccer",T.soccer],["Instep Drive Shot","ইনস্টেপ শট","Soccer",T.soccer],
+  ["Side-Foot Volley","সাইড-ফুট ভলি","Soccer",T.soccer],["Body Feint Dribble","বডি ফেইন্ট ড্রিবল","Soccer",T.soccer],
+  ["Step-Over Dribble","স্টেপ-ওভার ড্রিবল","Soccer",T.soccer],
+  ["Batting Stance","ব্যাটিং স্ট্যান্স","Cricket",T.cricket],["Straight Drive","স্ট্রেট ড্রাইভ","Cricket",T.cricket],
+  ["Pull Shot","পুল শট","Cricket",T.cricket],["Bowling Action","বোলিং অ্যাকশন","Cricket",T.cricket],
+  ["Jump Shot","জাম্প শট","Basketball",T.basket],["Crossover Dribble","ক্রসওভার ড্রিবল","Basketball",T.basket],
+  ["Layup","লেআপ","Basketball",T.basket],["Defensive Shuffle","ডিফেন্সিভ শাফল","Basketball",T.basket],
+  ["Quarterback Throw","কোয়ার্টারব্যাক থ্রো","Football",T.footb],["Three-Point Stance","থ্রি-পয়েন্ট স্ট্যান্স","Football",T.footb],
+  ["Route & Catch","রুট অ্যান্ড ক্যাচ","Football",T.footb],
 ];
 
 /* ============================================================
@@ -991,17 +1023,262 @@ function genLSit(p: number, v: number): Joints {
   );
 }
 
+/* ---- sport drills: soccer, cricket, basketball, football ---- */
+function genSoccer(p: number, v: number): Joints {
+  const k = v - 138;
+  const w = wave(p);
+  const cL = (1 - Math.cos(p * Math.PI * 2)) / 2;
+  const cR = (1 - Math.cos((p + 0.5) * Math.PI * 2)) / 2;
+  if (k === 0) {
+    const bob = 1.2 * Math.sin(p * Math.PI * 4);
+    const pel = v3(0, 44.2 + bob, 0);
+    const che = chestOf(pel, 0.06);
+    return buildBase({
+      pel, lean: 0.06,
+      feet: [v3(-3.5, 4 + 6.5 * cL, 10), v3(3.5, 4 + 6.5 * cR, 10)],
+      toes: [v3(-3.5, 3 + 6.5 * cL, 17), v3(3.5, 3 + 6.5 * cR, 17)],
+      haL: v3(-7, che[1] - 14, 6), haR: v3(7, che[1] - 14, 6),
+      epL: v3(-0.5, -0.4, 0.4), epR: v3(0.5, -0.4, 0.4),
+    });
+  }
+  if (k === 1) {
+    const bob = 1.5 * Math.sin(p * Math.PI * 4);
+    const pel = v3(0, 44 + bob, 0);
+    const che = chestOf(pel, 0.08);
+    return buildBase({
+      pel, lean: 0.08,
+      feet: [v3(-3, 4 + 7.5 * cL, 12), v3(3, 4 + 7.5 * cR, 12)],
+      toes: [v3(-3, 5 + 7.5 * cL, 18), v3(3, 5 + 7.5 * cR, 18)],
+      haL: v3(-6.5, che[1] - 13 + 3 * Math.sin(p * Math.PI * 4), 5),
+      haR: v3(6.5, che[1] - 13 - 3 * Math.sin(p * Math.PI * 4), 5),
+      epL: v3(-0.5, -0.4, 0.4), epR: v3(0.5, -0.4, 0.4),
+    });
+  }
+  if (k === 2 || k === 3) {
+    const drive = k === 3;
+    const back = 1 - w;
+    const pel = v3(0, 45 - 1.5 * w, -2 + 2 * w);
+    const lean = 0.12 - (drive ? 0.14 : 0.05) * w;
+    const che = chestOf(pel, lean);
+    const hy = 4 + (drive ? 3.5 : 2.5) * Math.sin(w * Math.PI);
+    const hz = -13 * back + (drive ? 19 : 15) * w;
+    return buildBase({
+      pel, lean,
+      feet: [v3(-5, 4, 6), v3(2.5, hy, hz)],
+      toes: [v3(-5, 1.5, 14), v3(2.5, hy - 2, hz + 8)],
+      kpR: v3(0, 0.2, 1),
+      haL: v3(-7, che[1] - 10 + 8 * back, 4 - 6 * back),
+      haR: v3(7, che[1] - 8 - 6 * back, 2 + 8 * w),
+      epL: v3(-0.5, -0.3, 0.5), epR: v3(0.6, -0.2, -0.4),
+    });
+  }
+  if (k === 4) {
+    const sw = Math.sin(w * Math.PI);
+    const pel = v3(-2, 44.5 - w, 0);
+    const che = chestOf(pel, 0.05);
+    return buildBase({
+      pel, lean: 0.05,
+      feet: [v3(-4, 4, 2), v3(7, 13 + 3.5 * sw, 10)],
+      toes: [v3(-4, 1.5, 10), v3(9, 12 + 3.5 * sw, 17)],
+      kpR: v3(-0.4, 0.6, 0.6),
+      haL: v3(-8, che[1] - 4, 2), haR: v3(8, che[1] - 12, 4),
+      epL: v3(-0.6, -0.5, 0.3), epR: v3(0.6, -0.6, 0.3),
+    });
+  }
+  if (k === 5) {
+    const s = Math.sin(p * Math.PI * 2);
+    const pel = v3(s * 5, 44, 0);
+    const che = chestOf(pel, 0.07, s * 2);
+    return buildBase({
+      pel, lean: 0.07,
+      feet: [v3(s * 5 - 6.5, 4, 2), v3(s * 5 + 6.5, 4, 2)],
+      toes: [v3(s * 5 - 6.5, 1.5, 10), v3(s * 5 + 6.5, 1.5, 10)],
+      haL: v3(-8 + s * 3, che[1] - 12, 5), haR: v3(8 + s * 3, che[1] - 12, 5),
+      epL: v3(-0.6, -0.4, 0.3), epR: v3(0.6, -0.4, 0.3),
+    });
+  }
+  const th = p * Math.PI * 2;
+  const pel = v3(Math.sin(th) * 2.5, 44 - 1.5 * Math.max(0, Math.sin(th)), 0);
+  const che = chestOf(pel, 0.07);
+  const anR = v3(8.5 * Math.sin(th), 4 + 4.5 * Math.max(0, Math.sin(th)), 11 - 6 * Math.cos(th));
+  return buildBase({
+    pel, lean: 0.07,
+    feet: [v3(-5, 4, 4), anR],
+    toes: [v3(-5, 1.5, 12), v3(anR[0], anR[1] - 2, anR[2] + 7)],
+    kpR: v3(0, 0.1, 1),
+    haL: v3(-7.5, che[1] - 12, 5), haR: v3(7.5, che[1] - 12, 5),
+    epL: v3(-0.6, -0.4, 0.3), epR: v3(0.6, -0.4, 0.3),
+  });
+}
+function genCricket(p: number, v: number): Joints {
+  const k = v - 145;
+  const w = wave(p);
+  if (k === 0) {
+    const bob = Math.sin(p * Math.PI * 2) * 1.2;
+    const pel = v3(0, 43.5 + bob, 0);
+    const che = chestOf(pel, 0.12);
+    return buildBase({
+      pel, lean: 0.12,
+      feet: [v3(-4.5, 4, 3), v3(5, 4, -1)],
+      toes: [v3(-4.5, 1.5, 11), v3(5, 1.5, 7)],
+      haL: v3(-2.5, che[1] - 19 + bob, 8), haR: v3(2.5, che[1] - 17 + bob, 9),
+      epL: v3(-0.7, -0.5, 0.3), epR: v3(0.7, -0.5, 0.3),
+      tilt: 0.1,
+    });
+  }
+  if (k === 1) {
+    const pel = v3(0, 43.8 - 2 * w, 0);
+    const che = chestOf(pel, 0.14 - 0.06 * w);
+    const hx = 3.5 - 1.5 * w, hy = che[1] - 20 + 14 * w, hz = -6 + 23 * w;
+    return buildBase({
+      pel, lean: 0.14 - 0.06 * w,
+      feet: [v3(-4.5, 4, 3), v3(5, 4, -1)],
+      toes: [v3(-4.5, 1.5, 11), v3(5, 1.5, 7)],
+      haL: v3(hx - 1.8, hy, hz), haR: v3(hx + 1.8, hy + 0.5, hz),
+      epL: v3(-0.7, -0.5, 0.2), epR: v3(0.7, -0.5, 0.2),
+      tilt: 0.1,
+    });
+  }
+  if (k === 2) {
+    const pel = v3(0, 43.5 - 2 * w, 0);
+    const che = chestOf(pel, 0.13, -4 * D2R + 10 * D2R * w);
+    const hx = -4 + 12 * w, hy = che[1] - 2 - 6 * w, hz = -9 + 17 * w;
+    return buildBase({
+      pel, lean: 0.13,
+      feet: [v3(-4.5, 4, 3), v3(5, 4, -1)],
+      toes: [v3(-4.5, 1.5, 11), v3(5, 1.5, 7)],
+      haL: v3(hx - 1.8, hy + 1, hz), haR: v3(hx + 1.8, hy, hz),
+      epL: v3(-0.7, -0.4, 0.1), epR: v3(0.7, -0.4, 0.1),
+      tilt: 0.12,
+    });
+  }
+  const rot = p * Math.PI * 2;
+  const pel = v3(0, 44.5, -2 + 2 * Math.sin(rot));
+  const lean = 0.14 + 0.12 * Math.sin(rot + Math.PI / 2);
+  const che = chestOf(pel, lean);
+  const shL = add3(che, [-8.0, 2.8, 0]), shR = add3(che, [8.0, 2.8, 0]);
+  return buildBase({
+    pel, lean,
+    feet: [v3(-3.5, 4, 9), v3(5, 4, -7)],
+    toes: [v3(-3.5, 1.5, 17), v3(5, 1.5, -15)],
+    haR: v3(6, shR[1] - 23 * Math.cos(rot), 23 * Math.sin(rot)),
+    haL: v3(-5, che[1] - 14 - 4 * Math.sin(rot), 8 - 10 * Math.sin(rot)),
+    epR: v3(0.4, -0.2, 0.6), epL: v3(-0.6, -0.3, 0.4),
+    tilt: 0.1,
+  });
+}
+function genBasket(p: number, v: number): Joints {
+  const k = v - 149;
+  const cL = (1 - Math.cos(p * Math.PI * 2)) / 2;
+  const cR = (1 - Math.cos((p + 0.5) * Math.PI * 2)) / 2;
+  if (k === 0) {
+    const dip = Math.max(0, Math.sin(p * Math.PI * 2));
+    const hop = 3.5 * dip * dip;
+    const pel = v3(0, 44.5 - 8 * dip + hop, 0);
+    const che = chestOf(pel, -0.08 * dip);
+    const fy = 4 + hop;
+    return buildBase({
+      pel, lean: -0.08 * dip,
+      feet: [v3(-4.5, fy, 0), v3(4.5, fy, 0)], toes: [v3(-4.5, fy - 2.5, 8), v3(4.5, fy - 2.5, 8)],
+      haL: v3(-3.5, che[1] - 10 + 30 * dip, 2), haR: v3(3.5, che[1] - 10 + 30 * dip, 2),
+      epL: mix3(v3(-0.6, -0.6, 0.3), v3(-0.4, 0.6, -0.3), dip),
+      epR: mix3(v3(0.6, -0.6, 0.3), v3(0.4, 0.6, -0.3), dip),
+    });
+  }
+  if (k === 1) {
+    const pel = v3(0, 42 - 1.5 * Math.max(cL, cR), 0);
+    const che = chestOf(pel, 0.14);
+    return buildBase({
+      pel, lean: 0.14,
+      feet: [v3(-5.5, 4, 1), v3(5.5, 4, 1)], toes: [v3(-5.5, 1.5, 9), v3(5.5, 1.5, 9)],
+      haL: v3(-6 + 11 * cL, che[1] - 26, 4), haR: v3(6 - 11 * cR, che[1] - 26, 4),
+      epL: v3(-0.6, -0.7, 0.3), epR: v3(0.6, -0.7, 0.3),
+    });
+  }
+  if (k === 2) {
+    const lift = wave(p);
+    const hop = 4 * lift;
+    const pel = v3(0, 44.5 - 3 * (1 - lift) + hop, 0);
+    const che = chestOf(pel, -0.1 * lift);
+    return buildBase({
+      pel, lean: -0.1 * lift,
+      feet: [v3(-4.5, 4 + 2 * lift, -2), v3(3, 4 + 22 * lift, 6)],
+      toes: [v3(-4.5, 1.5 + 2 * lift, 6), v3(3, 2 + 22 * lift, 13)],
+      kpR: v3(0, 1, 0.4),
+      haL: v3(-6, che[1] - 8 - 4 * lift, 8), haR: v3(5, che[1] - 4 + 20 * lift, 4),
+      epL: v3(-0.6, -0.5, 0.4), epR: mix3(v3(0.6, -0.6, 0.3), v3(0.4, 0.7, -0.3), lift),
+    });
+  }
+  const s = Math.sin(p * Math.PI * 2);
+  const pel = v3(s * 6, 41.5, 0);
+  const che = chestOf(pel, 0.16, s * 2);
+  return buildBase({
+    pel, lean: 0.16,
+    feet: [v3(s * 6 - 6.5, 4, 1), v3(s * 6 + 6.5, 4, 1)],
+    toes: [v3(s * 6 - 6.5, 1.5, 9), v3(s * 6 + 6.5, 1.5, 9)],
+    haL: v3(-11 + s * 2, che[1] - 6, 2), haR: v3(11 + s * 2, che[1] - 6, 2),
+    epL: v3(-0.9, -0.2, 0.1), epR: v3(0.9, -0.2, 0.1),
+  });
+}
+function genFoot(p: number, v: number): Joints {
+  const k = v - 153;
+  const w = wave(p);
+  if (k === 0) {
+    const pel = v3(0, 44.5, -3 * w);
+    const che = chestOf(pel, 0.05, -3 * D2R * (1 - w) + 2 * D2R * w);
+    const shR = add3(che, [8, 2.8, 0]);
+    return buildBase({
+      pel, lean: 0.05,
+      feet: [v3(-5, 4, 1), v3(5, 4, -2)], toes: [v3(-5, 1.5, 9), v3(5, 1.5, 6)],
+      haR: mix3(v3(4, shR[1] + 2, -9), v3(6, shR[1] + 4, 16), w),
+      haL: mix3(v3(-2, che[1] - 2, -8), v3(-9, che[1] - 6, 8), w),
+      epR: mix3(v3(0.6, -0.6, -0.5), v3(0.4, 0.5, 0.6), w),
+      epL: v3(-0.6, -0.4, 0.3),
+      tilt: -0.1 + 0.15 * w,
+    });
+  }
+  if (k === 1) {
+    const settle = 1.2 * wave(p);
+    const pel = v3(0, 24 - settle, -2);
+    const che = chestOf(pel, 1.25);
+    return buildBase({
+      pel, lean: 1.25,
+      feet: [v3(-4.5, 4, -8), v3(4.5, 4, 12)],
+      toes: [v3(-4.5, 1.5, -1), v3(4.5, 1.5, 20)],
+      haR: v3(5.5, 10 + settle, 21), haL: v3(-3, 20, 12),
+      epR: v3(0.5, -0.8, 0.2), epL: v3(-0.4, -0.6, 0.5),
+      tilt: 0.25,
+    });
+  }
+  const reach = p < 0.55 ? p / 0.55 : 1;
+  const tuck = p < 0.55 ? 0 : (p - 0.55) / 0.45;
+  const pel = v3(0, 44.5 - 2 * reach, 0);
+  const che = chestOf(pel, 0.04 - 0.05 * reach);
+  const bL = mix3(v3(-6, che[1] - 16, 4), v3(-3.5, che[1] + 20, 12), reach);
+  const bR = mix3(v3(6, che[1] - 16, 4), v3(3.5, che[1] + 20, 12), reach);
+  return buildBase({
+    pel, lean: 0.04 - 0.05 * reach,
+    feet: [v3(-5, 4, 1), v3(5, 4, 1)], toes: [v3(-5, 1.5, 9), v3(5, 1.5, 9)],
+    haL: mix3(bL, v3(-4, che[1] - 6, 9), tuck),
+    haR: mix3(bR, v3(4, che[1] - 6, 9), tuck),
+    epL: mix3(v3(-0.6, -0.5, 0.3), v3(-0.5, 0.5, -0.2), reach),
+    epR: mix3(v3(0.6, -0.5, 0.3), v3(0.5, 0.5, -0.2), reach),
+  });
+}
+
 const MOT: Record<string, (p: number, v: number) => Joints> = {
   squat: genSquat, lunge: genLunge, hinge: genHinge, pushup: genPush, press: genPress,
   row: genRow, lateral: genLateral, curl: genCurl, bridge: genBridge, coreH: genPlank,
   plankLow: genPlank, stretch: genStretch, calf: genCalf, jack: genJack,
   pullup: genPullup, hangR: genHangRaise, deadH: genPullup, dip: genDip, lsit: genLSit,
   burpee: genBurpee,
+  soccer: genSoccer, cricket: genCricket, basket: genBasket, footb: genFoot,
 };
 const DUR: Record<string, number> = {
   squat: 2.0, lunge: 2.1, hinge: 2.2, pushup: 1.8, press: 1.9, row: 1.9, lateral: 1.9,
   curl: 1.5, bridge: 2.0, coreH: 2.6, plankLow: 1.1, stretch: 2.8, calf: 1.6, jack: 1.0,
   pullup: 2.4, hangR: 2.2, deadH: 3.0, dip: 2.0, lsit: 3.0, burpee: 2.6,
+  soccer: 1.25, cricket: 2.4, basket: 1.5, footb: 2.2,
 };
 function mirrorJ(j: Joints): Joints {
   const o: Joints = {};
@@ -1049,6 +1326,8 @@ const TZONE: Record<string, string[]> = {
   calf: ["shins"], jack: ["legs", "delts"],
   pullup: ["torso", "arms"], hangR: ["torso", "legs"], deadH: ["torso", "arms"],
   dip: ["arms", "torso", "delts"], lsit: ["torso", "legs"], burpee: ["legs", "torso", "arms"],
+  soccer: ["legs", "hips"], cricket: ["arms", "torso"], basket: ["arms", "delts", "legs"],
+  footb: ["arms", "delts", "torso"],
 };
 const HOT_RGB = [220, 38, 38];
 
@@ -1066,6 +1345,151 @@ const EQ: Record<number, string> = {
   123: "dip", 125: "dip", 124: "bench",
   126: "bar", 127: "bar", 128: "bar", 129: "bar", 130: "bar", 131: "bar",
   136: "bar", 137: "bar",
+  138: "sball", 139: "sball", 140: "sballF", 141: "sballF", 142: "sballF",
+  143: "sball", 144: "sball", 145: "bat", 146: "bat", 147: "bat",
+  149: "bball", 150: "bball", 151: "bballR", 153: "fball", 155: "fball",
+};
+
+/* ---- step-by-step form checker: per-template guided checks ---- */
+type FStep = { en: string; bn: string; ok: (a: number, lo: number, hi: number) => boolean; hold?: number };
+const defFSteps = (tpl: Template): FStep[] => tpl.hold
+  ? [
+    { en: "Get into the starting position", bn: "শুরুর অবস্থানে যান", ok: (a, lo) => a > lo },
+    { en: "Hold the position steady", bn: "অবস্থান স্থির ধরে রাখুন", ok: (a, lo) => a > lo, hold: 4 },
+    { en: "Keep breathing, keep holding", bn: "শ্বাস নিন, ধরে রাখুন", ok: (a, lo) => a > lo, hold: 4 },
+  ]
+  : tpl.invert
+  ? [
+    { en: "Set up in the start position", bn: "শুরুর অবস্থানে সেট হন", ok: (a, lo) => a < lo + 6 },
+    { en: "Drive through the movement", bn: "মুভমেন্ট শেষ পর্যন্ত করুন", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Return with control", bn: "নিয়ন্ত্রণে ফিরে আসুন", ok: (a, lo) => a < lo + 6 },
+  ]
+  : [
+    { en: "Start tall and braced", bn: "সোজা হয়ে শুরু করুন", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Move through the full range", bn: "পূর্ণ রেঞ্জে যান", ok: (a, lo) => a < lo + 4 },
+    { en: "Return to the start", bn: "শুরুর অবস্থানে ফিরুন", ok: (a, _lo, hi) => a > hi - 3 },
+  ];
+const FSTEPS: Record<string, FStep[]> = {
+  squat: [
+    { en: "Stand tall, feet shoulder-width", bn: "সোজা দাঁড়ান, পা কাঁধের চওড়ায়", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Sit hips back and down to depth", bn: "নিতম্ব পেছনে নিয়ে গভীরে নামুন", ok: (a, lo) => a < lo + 4 },
+    { en: "Drive through the heels, stand all the way up", bn: "গোড়ালিতে চাপ দিয়ে পুরো সোজা হোন", ok: (a, _lo, hi) => a > hi - 3 },
+  ],
+  lunge: [
+    { en: "Stand tall, step forward", bn: "সোজা দাঁড়িয়ে পা সামনে ফেলুন", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Lower until both knees hit ~90°", bn: "দুই হাঁটু ~৯০° পর্যন্ত নামুন", ok: (a, lo) => a < lo + 4 },
+    { en: "Push back up through the front heel", bn: "সামনের গোড়ালিতে চাপ দিয়ে উঠুন", ok: (a, _lo, hi) => a > hi - 3 },
+  ],
+  hinge: [
+    { en: "Stand tall, soft knees", bn: "সোজা দাঁড়ান, হাঁটু নরম", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Push hips back, chest slides forward", bn: "নিতম্ব পেছনে, বুক সামনে এগোক", ok: (a, lo) => a < lo + 6 },
+    { en: "Squeeze the glutes, return upright", bn: "নিতম্ব চেপে সোজা হোন", ok: (a, _lo, hi) => a > hi - 3 },
+  ],
+  pushup: [
+    { en: "Rigid plank, arms locked out", bn: "শক্ত প্ল্যাংক, হাত সোজা", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Lower until elbows hit 90°", bn: "কনুই ৯০° পর্যন্ত নামুন", ok: (a, lo) => a < lo + 3 },
+    { en: "Press the floor away to lockout", bn: "মেঝে ঠেলে পুরো উপরে উঠুন", ok: (a, _lo, hi) => a > hi - 3 },
+  ],
+  press: [
+    { en: "Weight racked at shoulder height", bn: "ওজন কাঁধের উচ্চতায়", ok: (a, lo) => a < lo + 5 },
+    { en: "Press up past head height", bn: "মাথার উপরে উঁচিয়ে তুলুন", ok: (a, _lo, hi) => a > hi - 25 },
+    { en: "Full overhead lockout, biceps by ears", bn: "পুরো লকআউট, বাহু কানের পাশে", ok: (a, _lo, hi) => a > hi - 3 },
+  ],
+  row: [
+    { en: "Hinge over ~45°, back flat", bn: "প্রায় ৪৫° ঝুঁকুন, পিঠ সোজা", ok: (a, lo) => a < lo + 6 },
+    { en: "Pull the elbow back and squeeze", bn: "কনুই পেছনে টেনে চেপে ধরুন", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Lower with control — no swinging", bn: "নিয়ন্ত্রণে নামান — ঝাঁকুনি নয়", ok: (a, lo) => a < lo + 6 },
+  ],
+  lateral: [
+    { en: "Arms down at your sides", bn: "হাত পাশে নামিয়ে রাখুন", ok: (a, lo) => a < lo + 6 },
+    { en: "Raise to shoulder height, lead with elbows", bn: "কনুই দিয়ে কাঁধের উচ্চতায় তুলুন", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Lower slowly — that's half the rep", bn: "ধীরে নামান — এটাই অর্ধেক রেপ", ok: (a, lo) => a < lo + 6 },
+  ],
+  curl: [
+    { en: "Arms extended, elbows at the ribs", bn: "হাত সোজা, কনুই পাঁজরে লাগানো", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Curl up and squeeze — no swinging", bn: "উপরে তুলে চেপে ধরুন — ঝাঁকুনি নয়", ok: (a, lo) => a < lo + 4 },
+    { en: "Lower slowly to full extension", bn: "ধীরে পুরো সোজা পর্যন্ত নামুন", ok: (a, _lo, hi) => a > hi - 3 },
+  ],
+  bridge: [
+    { en: "Feet flat, heels close to hips", bn: "পা শক্ত মেঝেতে, গোড়ালি কাছে", ok: (a, lo) => a < lo + 10 },
+    { en: "Push through heels, hips fully open", bn: "গোড়ালিতে চাপ দিয়ে নিতম্ব খুলুন", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Hold the squeeze at the top", bn: "উপরে চেপে ধরুন", ok: (a, _lo, hi) => a > hi - 3, hold: 1 },
+  ],
+  coreH: [
+    { en: "Elbows under shoulders, body one line", bn: "কনুই কাঁধের নিচে, শরীর সরলরেখা", ok: (a, lo) => a > lo },
+    { en: "Ribs down, glutes tight — hold", bn: "পাঁজর নিচে, নিতম্ব টাইট — ধরুন", ok: (a, lo) => a > lo, hold: 5 },
+    { en: "Keep breathing, never hold your breath", bn: "শ্বাস চালিয়ে যান, বন্ধ করবেন না", ok: (a, lo) => a > lo, hold: 5 },
+  ],
+  plankLow: [
+    { en: "Low back pressed into the floor", bn: "পিঠের নিচভাগ মেঝেতে চাপ দিন", ok: (a, lo) => a > lo },
+    { en: "Legs long and fully controlled", bn: "পা লম্বা ও পুরো নিয়ন্ত্রিত", ok: (a, lo) => a > lo, hold: 4 },
+    { en: "No rushing — the tempo is the exercise", bn: "তাড়াহুড়ো নয় — গতিই ব্যায়াম", ok: (a, lo) => a > lo, hold: 4 },
+  ],
+  stretch: [
+    { en: "Ease into the shape — no bouncing", bn: "আস্তে অবস্থানে যান — লাফাবেন না", ok: (a, lo) => a > lo },
+    { en: "Breathe slow: 4s in, 6s out", bn: "ধীর শ্বাস: ৪ সেকেন্ড নিন, ৬ সেকেন্ড ছাড়ুন", ok: (a, lo) => a > lo, hold: 4 },
+    { en: "Sink a little deeper on each exhale", bn: "প্রতি শ্বাস ছাড়ায় সামান্য গভীরে যান", ok: (a, lo) => a > lo + 10, hold: 4 },
+  ],
+  calf: [
+    { en: "Stand tall, feet hip-width", bn: "সোজা দাঁড়ান, পা কাঁধের চওড়া", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Rise slowly all the way to the top", bn: "ধীরে সবচেয়ে ওপরে উঠুন", ok: (a, _lo, hi) => a > hi - 1, hold: 1 },
+    { en: "Lower with a 2-second tempo", bn: "২ সেকেন্ড করে নামুন", ok: (a, lo) => a < lo + 5 },
+  ],
+  jack: [
+    { en: "Feet together, arms down", bn: "পা সোজা নিচে, হাত পাশে", ok: (a, lo) => a < lo + 6 },
+    { en: "Jump the feet wide, arms overhead", bn: "পা চওড়া করে লাফ, হাত মাথার ওপর", ok: (a, _lo, hi) => a > hi - 2 },
+    { en: "Land soft on the mid-foot", bn: "মাঝ পায়ে নরমে নামুন", ok: (a, lo) => a < lo + 6 },
+  ],
+  pullup: [
+    { en: "Dead hang, shoulders packed", bn: "ডেড হ্যাং, কাঁধ নিচে স্থির", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Pull until the chin clears the bar", bn: "থুতনি বারের ওপরে আনুন", ok: (a, lo) => a < lo + 3 },
+    { en: "Lower with control — no swinging", bn: "নিয়ন্ত্রণে নামুন — ঝাঁকুনি নয়", ok: (a, _lo, hi) => a > hi - 3 },
+  ],
+  deadH: [
+    { en: "Grip the bar, body still", bn: "বার ধরুন, শরীর স্থির", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Shoulders active, pulled slightly down", bn: "কাঁধ সক্রিয়, সামান্য নিচে", ok: (a, _lo, hi) => a > hi - 3, hold: 4 },
+    { en: "Breathe steadily and keep holding", bn: "নিয়মিত শ্বাস নিয়ে ধরে রাখুন", ok: (a, _lo, hi) => a > hi - 3, hold: 4 },
+  ],
+  hangR: [
+    { en: "Hang tall, shoulders packed down", bn: "সোজা ঝুলুন, কাঁধ নিচে স্থির", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Raise knees toward the chest", bn: "হাঁটু বুকের দিকে তুলুন", ok: (a, lo) => a < lo + 4 },
+    { en: "Lower slowly — no swinging", bn: "ধীরে নামুন — ঝাঁকুনি নয়", ok: (a, _lo, hi) => a > hi - 3 },
+  ],
+  dip: [
+    { en: "Support on the bars, arms straight", bn: "বারে ভর দিয়ে হাত সোজা", ok: (a, _lo, hi) => a > hi - 2 },
+    { en: "Lower until elbows hit 90°", bn: "কনুই ৯০° পর্যন্ত নামুন", ok: (a, lo) => a < lo + 3 },
+    { en: "Press back up to full lockout", bn: "ঠেলে পুরো সোজা হোন", ok: (a, _lo, hi) => a > hi - 2 },
+  ],
+  burpee: [
+    { en: "Stand tall, then squat hands to floor", bn: "সোজা দাঁড়িয়ে হাত মেঝেতে স্কোয়াট", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Kick back to a rigid plank", bn: "পা পেছনে ফেলে শক্ত প্ল্যাংক", ok: (a, lo) => a < lo + 6 },
+    { en: "Feet in, jump up explosively", bn: "পা এনে জোরে লাফিয়ে উঠুন", ok: (a, _lo, hi) => a > hi - 3 },
+  ],
+  lsit: [
+    { en: "Support on hands, shoulders down", bn: "হাতে ভর, কাঁধ নিচে", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Lift both straight legs to parallel", bn: "দুই পা সোজা করে সমান্তরালে তুলুন", ok: (a, lo) => a < lo + 6, hold: 2 },
+    { en: "Keep breathing and hold the L", bn: "শ্বাস নিতে থাকুন, L ধরে রাখুন", ok: (a, lo) => a < lo + 6, hold: 3 },
+  ],
+  soccer: [
+    { en: "Light on toes, knees soft, ball in front", bn: "আঙুলে হালকা, হাঁটু নরম, বল সামনে", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Strike or touch through the ball", bn: "বলের মধ্য দিয়ে স্ট্রাইক বা টাচ", ok: (a, lo) => a < lo + 6 },
+    { en: "Recover to a balanced stance", bn: "ভারসাম্যে ফিরে আসুন", ok: (a, _lo, hi) => a > hi - 3 },
+  ],
+  cricket: [
+    { en: "Stance set, eyes level", bn: "স্ট্যান্স সেট, চোখ সমান", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Swing or rotate with a straight arm", bn: "সোজা হাতে সুইং বা ঘূর্ণন", ok: (a, lo) => a < lo + 6 },
+    { en: "Recover to a balanced finish", bn: "ভারসাম্যের সাথে শেষ করুন", ok: (a, _lo, hi) => a > hi - 3 },
+  ],
+  basket: [
+    { en: "Athletic stance, ball ready", bn: "অ্যাথলেটিক স্ট্যান্স, বল প্রস্তুত", ok: (a, lo) => a < lo + 8 },
+    { en: "Extend fully and release", bn: "পুরো লম্বা হয়ে রিলিজ", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Follow through, land soft", bn: "ফলো-থ্রু, নরমে নামুন", ok: (a, _lo, hi) => a > hi - 3, hold: 1 },
+  ],
+  footb: [
+    { en: "Grip and wind up", bn: "গ্রিপ করে উইন্ড-আপ", ok: (a, lo) => a < lo + 8 },
+    { en: "Rotate hips and drive the throw", bn: "নিতম্ব ঘুরিয়ে থ্রো", ok: (a, _lo, hi) => a > hi - 3 },
+    { en: "Follow through", bn: "ফলো-থ্রু", ok: (a, _lo, hi) => a > hi - 3, hold: 1 },
+  ],
 };
 
 function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex: Exercise; cls?: string; big?: boolean; orbit?: boolean; anim?: boolean }) {
@@ -1345,6 +1769,30 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
           eqOn(`db_${sd}`, true);
         }
       } else { eqOn("db_L", false); eqOn("db_R", false); }
+      const ballG = eq === "sball" || eq === "sballF" ? "ballEq" : eq === "bball" || eq === "bballR" ? "ballBb" : eq === "fball" ? "ballFb" : null;
+      if (ballG) {
+        const midPP = (a: PP, b: PP): PP => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, a[3], a[4]];
+        const an: PP = eq === "sball" ? PS(v3(0.5, 3.5, 12))
+          : eq === "sballF" ? P.toR
+          : eq === "bballR" ? P.haR
+          : midPP(P.haL, P.haR);
+        set(ballG, "transform", `translate(${an[0].toFixed(1)} ${an[1].toFixed(1)}) scale(${(an[2] * bulk).toFixed(3)})`);
+        eqOn(ballG, true);
+      }
+      if (eq === "bat") {
+        const midPP = (a: PP, b: PP): PP => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, a[3], a[4]];
+        const m = midPP(P.haL, P.haR), e = midPP(P.elL, P.elR);
+        let dx = m[0] - e[0], dy = m[1] - e[1];
+        const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+        const sc = m[2] * bulk;
+        set("batH", "x1", (m[0] - dx * 2.6 * sc).toFixed(1)); set("batH", "x2", m[0].toFixed(1));
+        set("batH", "y1", (m[1] - dy * 2.6 * sc).toFixed(1)); set("batH", "y2", m[1].toFixed(1));
+        set("batH", "stroke-width", (1.7 * sc).toFixed(2));
+        set("batB", "x1", m[0].toFixed(1)); set("batB", "x2", (m[0] + dx * 12.5 * sc).toFixed(1));
+        set("batB", "y1", m[1].toFixed(1)); set("batB", "y2", (m[1] + dy * 12.5 * sc).toFixed(1));
+        set("batB", "stroke-width", (3.4 * sc).toFixed(2));
+        eqOn("batH", true); eqOn("batB", true);
+      } else { eqOn("batH", false); eqOn("batB", false); }
       eqOn("mat", eq === "mat");
       const baseY = Math.min(P.anL[1], P.anR[1]);
       const lift = Math.max(0, FY - 2 - baseY);
@@ -1494,6 +1942,26 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       <g ref={frontG}>
         {leg("L")}{leg("R")}{arm("L")}{arm("R")}
       </g>
+      <g ref={ref("ballEq")} opacity="0">
+        <circle r="3.3" fill="#f5f5f4" stroke="#a8a29e" strokeWidth="0.5" />
+        <path d="M-1.2 -0.6 L0 -1.8 L1.2 -0.6 L0.7 0.9 L-0.7 0.9 Z" fill="#292524" opacity="0.85" />
+        <circle cx="-2" cy="1.4" r="0.55" fill="#292524" opacity="0.7" />
+        <circle cx="2" cy="1.4" r="0.55" fill="#292524" opacity="0.7" />
+      </g>
+      <g ref={ref("ballBb")} opacity="0">
+        <circle r="3.3" fill="#ea580c" stroke="#7c2d12" strokeWidth="0.5" />
+        <line x1="-3.3" x2="3.3" stroke="#7c2d12" strokeWidth="0.45" />
+        <line y1="-3.3" y2="3.3" stroke="#7c2d12" strokeWidth="0.45" />
+      </g>
+      <g ref={ref("ballFb")} opacity="0">
+        <ellipse rx="4.3" ry="2.7" fill="#92400e" stroke="#5b280b" strokeWidth="0.5" />
+        <line x1="-3.4" x2="3.4" stroke="#fafaf9" strokeWidth="0.55" />
+        <line x1="-2.2" x2="-2.2" y1="-0.9" y2="0.9" stroke="#fafaf9" strokeWidth="0.45" />
+        <line x1="0" x2="0" y1="-1.2" y2="1.2" stroke="#fafaf9" strokeWidth="0.45" />
+        <line x1="2.2" x2="2.2" y1="-0.9" y2="0.9" stroke="#fafaf9" strokeWidth="0.45" />
+      </g>
+      <line ref={ref("batH")} stroke="#292524" strokeWidth="1.7" strokeLinecap="round" opacity="0" />
+      <line ref={ref("batB")} stroke="#e7d8b0" strokeWidth="3.4" strokeLinecap="round" opacity="0" />
       <g>
         <circle ref={ref("dhL")} opacity="0" />
         <circle ref={ref("dhR")} opacity="0" />
@@ -1515,12 +1983,13 @@ const LVL_OVR: Record<number, 1 | 2 | 3> = {
   107: 2, 110: 2, 111: 2,
   115: 3, 116: 3, 120: 3, 121: 3, 122: 3, 124: 1,
   126: 3, 129: 3, 131: 3, 133: 3, 134: 3, 136: 2, 137: 1,
+  141: 2, 142: 2, 144: 2, 146: 2, 147: 2, 148: 3, 151: 2, 155: 2,
 };
 const EXERCISES: Exercise[] = EX_DEFS.map(([name, nameBn, cat, tpl, d, u], i) => ({
   id: i, name, nameBn, cat, tpl, down: d ?? tpl.down, up: u ?? tpl.up, lvl: LVL_OVR[i] ?? tpl.info.lvl,
 }));
-const CATS = ["All", "Squat", "Lunge", "Hinge", "Push", "Press", "Pull", "Arms", "Calisthenics", "Core", "Yoga", "Cardio"];
-const CATS_BN: Record<string, string> = { All: "সব", Squat: "স্কোয়াট", Lunge: "লাঞ্জ", Hinge: "হিঞ্জ", Push: "পুশ", Press: "প্রেস", Pull: "পুল", Arms: "হাত", Calisthenics: "ক্যালিস্থেনিকস", Core: "কোর", Yoga: "যোগ", Cardio: "কার্ডিও" };
+const CATS = ["All", "Squat", "Lunge", "Hinge", "Push", "Press", "Pull", "Arms", "Calisthenics", "Core", "Yoga", "Cardio", "Soccer", "Cricket", "Basketball", "Football"];
+const CATS_BN: Record<string, string> = { All: "সব", Squat: "স্কোয়াট", Lunge: "লাঞ্জ", Hinge: "হিঞ্জ", Push: "পুশ", Press: "প্রেস", Pull: "পুল", Arms: "হাত", Calisthenics: "ক্যালিস্থেনিকস", Core: "কোর", Yoga: "যোগ", Cardio: "কার্ডিও", Soccer: "ফুটবল", Cricket: "ক্রিকেট", Basketball: "বাস্কেটবল", Football: "আমেরিকান ফুটবল" };
 
 const ADJ = [
   { en: "your knees drift inward under fatigue — try a band above the knees", bn: "ক্লান্তিতে আপনার হাঁটু ভেতরে যায় — হাঁটুর ওপর ব্যান্ড ব্যবহার করে দেখুন" },
@@ -1751,7 +2220,7 @@ function AgreeGate({ lang, onLang, t, onAgree }: {
           {t.agreeBtn}
         </button>
         <p className="text-xs text-stone-600 text-center mt-4">{t.agreeFoot}</p>
-        <p className="font-display text-xs tracking-wide text-amber-200/40 text-center mt-5 pt-4 border-t border-white/10">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.6</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40 text-center mt-5 pt-4 border-t border-white/10">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.7</p>
       </div>
     </div>
   );
@@ -1796,6 +2265,8 @@ export default function App() {
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef(0);
   const stRef = useRef({ zone: 0 as 0 | 1 | 2, lastRepT: 0, started: false });
+  const stepRef = useRef({ idx: 0, acc: 0, done: [] as boolean[], lapUntil: 0 });
+  const [stepUI, setStepUI] = useState<{ idx: number; done: boolean[]; pass: boolean; lap: boolean; prog: number }>({ idx: 0, done: [], pass: false, lap: false, prog: 0 });
 
   const filtered = useMemo(() => EXERCISES.filter((e) =>
     (cat === "All" || e.cat === cat) &&
@@ -1816,7 +2287,10 @@ export default function App() {
     setReps(0); setScore(100); setSecs(0); setLog([]);
     setFb({ text: STR[langState].ready, tone: "good" });
     stRef.current = { zone: 0, lastRepT: 0, started: false };
+    stepRef.current = { idx: 0, acc: 0, done: [], lapUntil: 0 };
+    setStepUI({ idx: 0, done: [], pass: false, lap: false, prog: 0 });
   };
+  const fstepsUI = useMemo(() => (ex ? (FSTEPS[ex.tpl.key] ?? defFSteps(ex.tpl)) : []), [ex]);
 
   /* ---- AI planner ---- */
   useEffect(() => {
@@ -1874,6 +2348,42 @@ export default function App() {
     let mounted = true;
     const tpl = ex!.tpl;
     const down = ex!.down, up = ex!.up;
+    const fsteps = FSTEPS[tpl.key] ?? defFSteps(tpl);
+    let lastStepT = 0;
+
+    const stepChk = (a: number, now: number) => {
+      const dt = lastStepT ? Math.min(0.1, (now - lastStepT) / 1000) : 0.016;
+      lastStepT = now;
+      const st = stepRef.current;
+      const cur = fsteps[st.idx];
+      if (!cur) return;
+      const ok = cur.ok(a, down, up);
+      const lap = now < st.lapUntil;
+      if (ok) {
+        if (cur.hold) {
+          st.acc += dt;
+          if (st.acc < cur.hold) {
+            const prog = Math.round((st.acc / cur.hold) * 20) / 20;
+            setStepUI((u) => (u.idx === st.idx && u.pass && !u.lap && u.done === st.done && u.prog === prog ? u : { idx: st.idx, done: st.done, pass: true, lap, prog }));
+            return;
+          }
+        }
+        st.acc = 0;
+        const done = st.done.slice(); done[st.idx] = true;
+        if (st.idx + 1 >= fsteps.length) {
+          st.idx = 0; st.done = []; st.lapUntil = now + 2600;
+          setStepUI({ idx: 0, done, pass: true, lap: true, prog: 0 });
+          if (running) { setScore((sc) => Math.min(100, sc + 2)); speak(t.stepDoneAll); }
+        } else {
+          st.idx++; st.done = done;
+          setStepUI({ idx: st.idx, done, pass: false, lap, prog: 0 });
+        }
+      } else {
+        st.acc = Math.max(0, st.acc - dt * 2);
+        const prog = cur.hold ? Math.round((st.acc / cur.hold) * 20) / 20 : 0;
+        setStepUI((u) => (u.idx === st.idx && !u.pass && u.lap === lap && u.done === st.done && u.prog === prog ? u : { idx: st.idx, done: st.done, pass: false, lap, prog }));
+      }
+    };
 
     const judgeRep = (reached: boolean, a: number) => {
       const now = performance.now();
@@ -1927,6 +2437,7 @@ export default function App() {
         }
       }
       const below = a < down, above = a > up;
+      stepChk(a, performance.now());
       const s = stRef.current;
       if (tpl.invert) {
         if (s.zone === 0 && a < down) s.zone = 1;
@@ -1942,9 +2453,10 @@ export default function App() {
       const s = stRef.current;
       const ph = (performance.now() / 2200) % 1;
       const a = tpl.invert
-        ? down + 20 + Math.sin(ph * Math.PI * 2) * 40
-        : up - 15 + Math.sin(ph * Math.PI * 2) * 45;
+        ? down + 20 + Math.sin(ph * Math.PI * 2) * 72
+        : up - 10 + Math.sin(ph * Math.PI * 2) * 55;
       setAngle(Math.round(a));
+      stepChk(a, performance.now());
       const prevZone = s.zone;
       const below = a < down, above = a > up;
       if (tpl.invert) {
@@ -2265,7 +2777,7 @@ export default function App() {
               className="flex-1 bg-[#14120E] border border-amber-300/30 py-3 rounded-xl text-stone-200 hover:border-amber-300/30/60 transition-colors">{t.back}</button>
           </div>
           <footer className="mt-6 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.6</p>
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.7</p>
           </footer>
         </main>
       </div>
@@ -2362,6 +2874,39 @@ export default function App() {
             <p className="text-xs uppercase tracking-wide opacity-70 mb-1">{t.feedback}</p>
             <p className="text-sm font-semibold">{fb.text}</p>
           </div>
+          {ex && fstepsUI.length > 0 && (
+            <div className="bg-[#14120E] border border-white/10 rounded-2xl p-4">
+              <p className="text-xs uppercase tracking-wide text-amber-200/50 mb-2">{t.formCheck}</p>
+              {stepUI.lap && <p className="mb-2 text-xs font-semibold text-emerald-400">{t.stepDoneAll}</p>}
+              <ol className="space-y-2">
+                {fstepsUI.map((s, i) => {
+                  const done = stepUI.done[i];
+                  const cur = i === stepUI.idx;
+                  const passed = done || (cur && stepUI.pass);
+                  return (
+                    <li key={i} className={`flex gap-2.5 text-sm leading-snug ${done ? "text-emerald-300" : cur ? "text-amber-200" : "text-stone-500"}`}>
+                      <span className={`shrink-0 w-5 h-5 rounded-full border text-[11px] font-bold flex items-center justify-center mt-0.5 ${
+                        passed ? "bg-emerald-500/15 border-emerald-400/50 text-emerald-300"
+                        : cur && (status === "live" || status === "sim") ? "bg-rose-500/10 border-rose-400/40 text-rose-400"
+                        : cur ? "bg-amber-400/10 border-amber-300/50 text-amber-300"
+                        : "bg-white/[0.03] border-white/15 text-stone-600"}`}>
+                        {passed ? "✓" : cur && (status === "live" || status === "sim") ? "✗" : i + 1}
+                      </span>
+                      <span className="min-w-0">
+                        {langState === "bn" ? s.bn : s.en}
+                        {s.hold ? <span className="ml-1.5 text-[10px] text-amber-300/60">· {s.hold}{t.stepHoldS}</span> : null}
+                        {cur && s.hold && !passed ? (
+                          <span className="block mt-1.5 h-1 rounded-full bg-white/10 overflow-hidden">
+                            <span className="block h-full bg-amber-400/80 transition-all duration-150" style={{ width: `${Math.round((stepUI.prog || 0) * 100)}%` }} />
+                          </span>
+                        ) : null}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          )}
           <div className="bg-[#14120E] border border-white/10 rounded-2xl p-4">
             <p className="text-xs uppercase tracking-wide text-amber-200/50 mb-2">{t.repLog}</p>
             {log.length === 0 ? <p className="text-sm text-amber-200/50">{t.noReps}</p> : (
@@ -2379,7 +2924,7 @@ export default function App() {
       </main>
       <p className="text-xs text-amber-200/50 text-center max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
       <footer className="pb-6 pt-3 text-center">
-        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.6</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.7</p>
       </footer>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
