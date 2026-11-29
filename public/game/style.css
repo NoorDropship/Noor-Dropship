@@ -1,0 +1,97 @@
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: #0c0f14; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.hidden { display: none !important; }
+
+#menu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(1200px 700px at 50% 20%, #1d2b3a 0%, #0c0f14 70%); z-index: 50; }
+.menuCard { text-align: center; color: #f4ecd8; padding: 40px 34px; max-width: 560px; }
+.menuCard h1 { font-size: clamp(34px, 7vw, 56px); font-weight: 800; letter-spacing: 1px;
+  background: linear-gradient(180deg, #ffe9a8, #d9a441); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.menuCard h1 span { font-weight: 300; font-size: 0.55em; }
+.menuCard .tag { margin-top: 12px; color: #cfe3d4; font-size: 15px; line-height: 1.5; }
+.menuCard .story { margin-top: 14px; color: #9fb0c8; font-size: 13px; line-height: 1.6; font-style: italic; }
+.ctr { margin-top: 26px; display: flex; gap: 10px; justify-content: center; }
+.ctr button { cursor: pointer; border: 1px solid #d9a44166; background: linear-gradient(180deg, #2a3a4d, #1a2530);
+  color: #f4ecd8; padding: 12px 26px; border-radius: 14px; font-size: 16px; font-weight: 600; transition: transform .15s, border-color .15s; }
+.ctr #btnStart { background: linear-gradient(180deg, #ffd97a, #d9a441); color: #232323; font-weight: 800; }
+.ctr button:hover { transform: translateY(-2px); border-color: #ffd97a; }
+.keys { margin-top: 22px; color: #6f8098; font-size: 12px; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; color: #f4ecd8; }
+#topbar { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.stat { display: flex; align-items: center; gap: 6px; background: #0c0f14cc; border: 1px solid #ffffff22;
+  border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+.stat b { min-width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
+.bar { width: 90px; height: 8px; background: #ffffff1a; border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #7ee08a, #35b75a); border-radius: 99px; transition: width .4s; }
+.bar.noor i { background: linear-gradient(90deg, #ffe9a8, #f0b429); }
+.bar.hajj { width: 120px; }
+.bar.hajj i { background: linear-gradient(90deg, #bfe3ff, #5aa7e0); }
+#clockBox { margin-left: auto; background: #0c0f14cc; border: 1px solid #ffffff22; border-radius: 12px; padding: 5px 12px;
+  display: flex; flex-direction: column; align-items: flex-end; }
+#clockBox b { font-size: 16px; font-variant-numeric: tabular-nums; }
+#clockBox span { font-size: 11px; color: #ffd97a; }
+#buffRow { position: absolute; top: 52px; left: 12px; display: flex; gap: 8px; }
+.buff { background: #f0b42922; border: 1px solid #f0b42966; color: #ffe9a8; font-size: 11px; padding: 3px 10px; border-radius: 99px; }
+
+#questPanel { position: absolute; right: 10px; top: 92px; width: 230px; background: #0c0f14cc; border: 1px solid #ffffff22;
+  border-radius: 14px; overflow: hidden; backdrop-filter: blur(4px); }
+.qpHead { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-weight: 700;
+  font-size: 13px; background: #ffffff0d; }
+.qpHead button { pointer-events: auto; cursor: pointer; background: none; border: none; color: #f4ecd8; font-size: 16px; }
+#questList { list-style: none; padding: 6px 12px 10px; font-size: 12px; max-height: 300px; overflow-y: auto; pointer-events: auto; }
+#questList li { padding: 4px 0; color: #b9c6d8; line-height: 1.35; }
+#questList li.active { color: #ffe9a8; }
+#questList li.done { color: #7ee08a; text-decoration: line-through; opacity: .75; }
+#questList li .step { display: block; color: #8fa2ba; font-size: 11px; }
+
+#toasts { position: absolute; left: 50%; bottom: 130px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.toast { background: #0c0f14e6; border: 1px solid #d9a44166; padding: 8px 18px; border-radius: 12px; font-size: 14px;
+  animation: toastIn .25s ease, toastOut .4s ease 3.4s forwards; max-width: 82vw; text-align: center; }
+.toast.good { border-color: #7ee08a88; }
+.toast.bad { border-color: #e07a7a88; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-8px); } }
+
+#prompt { position: absolute; left: 50%; bottom: 88px; transform: translateX(-50%); background: #0c0f14e6;
+  border: 1px solid #ffd97a66; padding: 7px 16px; border-radius: 10px; font-size: 13px; }
+
+#dialog { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 110px; pointer-events: auto; }
+#dialogBox { background: #101820f2; border: 1px solid #d9a44166; border-radius: 16px; padding: 16px 20px; max-width: 460px; width: 88vw; }
+#dialogText { font-size: 14px; line-height: 1.55; color: #f4ecd8; }
+#dialogChoices { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+#dialogChoices button { pointer-events: auto; cursor: pointer; text-align: left; background: #1a2530; border: 1px solid #ffffff22;
+  color: #f4ecd8; padding: 9px 14px; border-radius: 10px; font-size: 13px; }
+#dialogChoices button:hover { border-color: #ffd97a; }
+
+#prayerOverlay { position: absolute; inset: 0; background: #0c0f14d9; display: flex; align-items: center; justify-content: center; }
+#prayerInner { text-align: center; width: 320px; }
+#prayerTitle { font-size: 22px; color: #ffe9a8; font-weight: 700; margin-bottom: 14px; }
+#prayerSeq { font-size: 30px; letter-spacing: 8px; min-height: 44px; color: #f4ecd8; }
+#prayerBar { height: 8px; background: #ffffff1a; border-radius: 99px; margin-top: 16px; overflow: hidden; }
+#prayerBar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #ffe9a8, #f0b429); }
+
+#epilogue { position: absolute; inset: 0; background: #0c0f14f0; display: flex; align-items: center; justify-content: center; pointer-events: auto; }
+.epInner { text-align: center; max-width: 480px; padding: 30px; }
+.epInner h1 { font-size: 60px; }
+.epInner h2 { font-size: 28px; color: #ffe9a8; margin: 10px 0; }
+.epInner p { color: #b9c6d8; font-size: 15px; line-height: 1.6; }
+#epClose { margin-top: 22px; cursor: pointer; background: linear-gradient(180deg, #ffd97a, #d9a441); color: #232323;
+  border: none; padding: 12px 30px; border-radius: 12px; font-weight: 800; font-size: 15px; }
+
+#touchUI { position: absolute; inset: 0; }
+#joyBase { position: absolute; left: 26px; bottom: 30px; width: 120px; height: 120px; border-radius: 50%;
+  background: #ffffff14; border: 1px solid #ffffff30; pointer-events: auto; }
+#joyKnob { position: absolute; left: 38px; top: 38px; width: 44px; height: 44px; border-radius: 50%; background: #ffd97a88; }
+#btnCol { position: absolute; right: 22px; bottom: 34px; display: flex; flex-direction: column; gap: 12px; }
+#btnCol button { pointer-events: auto; width: 62px; height: 62px; border-radius: 50%; border: 1px solid #ffd97a55;
+  background: #0c0f14cc; color: #ffe9a8; font-size: 19px; font-weight: 700; }
+@media (min-width: 900px) { #touchUI { display: none !important; } }
+@media (pointer: coarse) { #touchUI { display: block !important; } }
+
+@media (max-width: 700px) {
+  .bar { width: 56px; } .bar.hajj { width: 74px; }
+  #questPanel { width: 168px; top: 88px; }
+  #questList { max-height: 150px; }
+}

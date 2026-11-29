@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>City of Barakah</title>
+<link rel="stylesheet" href="./style.css" />
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div class="stat"><span class="ic">🕊️</span><div class="bar"><i id="barakahFill"></i></div><b id="barakahVal">0</b></div>
+    <div class="stat"><span class="ic">✨</span><div class="bar noor"><i id="noorFill"></i></div><b id="noorVal">0</b></div>
+    <div class="stat"><span class="ic">🪙</span><b id="moneyVal">0</b></div>
+    <div class="stat"><span class="ic">🕋</span><div class="bar hajj"><i id="hajjFill"></i></div><b id="hajjVal">0%</b></div>
+    <div id="clockBox"><b id="clock">05:00</b><span id="prayerNext">Fajr 05:00</span></div>
+  </div>
+  <div id="buffRow"></div>
+  <div id="questPanel">
+    <div class="qpHead"><span data-i18n="quests">Quests</span><button id="qpToggle">–</button></div>
+    <ul id="questList"></ul>
+  </div>
+  <div id="toasts"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="dialog" class="hidden">
+    <div id="dialogBox"><p id="dialogText"></p><div id="dialogChoices"></div></div>
+  </div>
+  <div id="prayerOverlay" class="hidden">
+    <div id="prayerInner">
+      <div id="prayerTitle"></div>
+      <div id="prayerSeq"></div>
+      <div id="prayerBar"><i></i></div>
+    </div>
+  </div>
+  <div id="epilogue" class="hidden">
+    <div class="epInner">
+      <h1>🕋</h1>
+      <h2 data-i18n="epiT">The Journey</h2>
+      <p data-i18n="epiP">Your Hajj fund is complete. You leave the city you helped transform and travel with the friends you made. Labbaik Allahumma Labbaik.</p>
+      <button id="epClose" data-i18n="continue">Continue</button>
+    </div>
+  </div>
+  <div id="touchUI" class="hidden">
+    <div id="joyBase"><div id="joyKnob"></div></div>
+    <div id="btnCol">
+      <button id="btnAct">E</button>
+      <button id="btnPray">🤲</button>
+      <button id="btnRun">🏃</button>
+    </div>
+  </div>
+</div>
+
+<div id="menu">
+  <div class="menuCard">
+    <h1>City <span>of</span> Barakah</h1>
+    <p class="tag" data-i18n="tagline">A wholesome open-world action game — fight injustice with courage, kindness and wisdom.</p>
+    <p class="story" data-i18n="story">Restore the Waqf, help your neighbours, stop the thieves, keep the five prayers… and save every coin for the journey of a lifetime.</p>
+    <div class="ctr">
+      <button id="btnLang">বাংলা</button>
+      <button id="btnStart" data-i18n="start">Start</button>
+      <button id="btnReset" data-i18n="reset">Reset save</button>
+    </div>
+    <div class="keys" data-i18n="keys">WASD / arrows move · Shift run · E interact · P pray · drag mouse to look · touch controls on mobile</div>
+  </div>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
