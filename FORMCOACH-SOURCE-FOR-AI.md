@@ -14,21 +14,21 @@ FormCoach is a browser fitness app (React 18 + TypeScript + Vite + Tailwind CSS 
 | What | Location in App.tsx |
 | --- | --- |
 | Projection + camera (F, SC, FY, PS) | App.tsx line ~? |
-| Figure component ExFig (render loop, z-sorting, drag orbit) | App.tsx line ~1495 |
-| Yaw / initial view angle | App.tsx line ~1502 |
+| Figure component ExFig (render loop, z-sorting, drag orbit) | App.tsx line ~1558 |
+| Yaw / initial view angle | App.tsx line ~1565 |
 | Muscle-highlight color hotShade + HOT_RGB | App.tsx line ~? |
-| Muscle zone map TZONE (which zones glow red per template) | App.tsx line ~1321 |
-| Motion generators map MOT (every exercise animation) | App.tsx line ~1269 |
+| Muscle zone map TZONE (which zones glow red per template) | App.tsx line ~1384 |
+| Motion generators map MOT (every exercise animation) | App.tsx line ~1332 |
 | Floor/base pose builder floorBase (17 joint coordinates) | App.tsx line ~385 |
 | Push-up generators genPush (12 distinct variants) | App.tsx line ~492 |
-| Torso slice-loft TOR_SL (7 cross-sections) | App.tsx line ~1634 |
-| Shorts/hip slice-loft HIP_SL | App.tsx line ~1649 |
+| Torso slice-loft TOR_SL (7 cross-sections) | App.tsx line ~1697 |
+| Shorts/hip slice-loft HIP_SL | App.tsx line ~1712 |
 | Closed Catmull-Rom bezier path crPath | App.tsx line ~? |
 | Tapered bone strokes bone() (limb widths, darkening, hot zones) | App.tsx line ~? |
 | i18n strings STR | App.tsx line ~7 |
 | Detection templates T (MediaPipe landmark angle rules) | App.tsx line ~115 |
 | Exercise list EX_DEFS (112 exercises) | App.tsx line ~238 |
-| Difficulty overrides LVL_OVR | App.tsx line ~1974 |
+| Difficulty overrides LVL_OVR | App.tsx line ~2068 |
 
 ### Constraints to keep while editing
 
@@ -1310,6 +1310,69 @@ function genFoot(p: number, v: number): Joints {
   });
 }
 
+const flyT = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 2);
+function sportBall(p: number, id: number, j: Joints): [V3, number] | null {
+  if (id < 138 || id > 155 || id === 145 || id === 154) return null;
+  const k = id - 138;
+  if (k <= 6) {
+    if (k === 0) { const x = 3.5 * Math.cos(p * Math.PI * 2); return [v3(x, 3.5, 10), -x * 55]; }
+    if (k === 1) { const b = Math.max(0, Math.sin(p * Math.PI * 4)); return [v3(0.2 * Math.sin(p * Math.PI * 8), 3.5 + 2.2 * b * b * b, 17), 25 * Math.sin(p * Math.PI * 4)]; }
+    if (k === 2) { if (p < 0.72) return [v3(0.5, 3.5, 14), 0]; const t = (p - 0.72) / 0.28; return [v3(0.5 - 9 * flyT(t), 3.5 + 5 * Math.sin(t * Math.PI), 14 + 20 * flyT(t)), -420 * t]; }
+    if (k === 3) { if (p < 0.66) return [v3(0.5, 3.5, 15), 0]; const t = (p - 0.66) / 0.34; return [v3(0.5 + 2 * t, 3.5 + 26 * Math.sin(t * Math.PI * 0.95), 15 + 24 * flyT(t)), -560 * t]; }
+    if (k === 4) return [v3(5.5, 9 + 5 * Math.sin(p * Math.PI * 2), 11.5), 360 * p];
+    if (k === 5) { const s = Math.sin(p * Math.PI * 2); return [v3(s * 8.5, 3.5, 6), -s * 140]; }
+    return [v3(0.4 * Math.sin(p * Math.PI * 8), 3.5, 13), 0];
+  }
+  if (k <= 10) {
+    if (k === 8) {
+      if (p < 0.8) return [v3(3, 3.5, 20), 0];
+      const t = (p - 0.8) / 0.2; return [v3(3 + 3 * t, 3.5 + 9 * Math.sin(t * Math.PI), 20 + 42 * flyT(t)), 300 * t];
+    }
+    if (k === 9) {
+      if (p < 0.78) return [v3(0, 3.5, 18), 0];
+      const t = (p - 0.78) / 0.22; return [v3(-26 * flyT(t), 3.5 + 13 * Math.sin(t * Math.PI), 18 + 20 * flyT(t)), -320 * t];
+    }
+    const rel = 0.55;
+    if (p < rel) return [j.haR, 0];
+    const jr = genCricket(rel, id);
+    const st = jr.haR, t = (p - rel) / (1 - rel);
+    return [v3(st[0] - 10 * t, Math.max(4, st[1] - (st[1] - 5) * Math.pow(t, 1.5)), st[2] + 40 * flyT(t)), 640 * t];
+  }
+  if (k <= 14) {
+    const rim: V3 = v3(17, 71, 17);
+    if (k === 11) {
+      const pR = 0.28;
+      if (p < pR) return [v3((j.haL[0] + j.haR[0]) / 2, (j.haL[1] + j.haR[1]) / 2 + 3, (j.haL[2] + j.haR[2]) / 2), 0];
+      const jr = genBasket(pR, id); const st = jr.haR, t = (p - pR) / (1 - pR);
+      return [v3(st[0] + (rim[0] - st[0]) * t, st[1] + (rim[1] - st[1]) * t + 10 * Math.sin(t * Math.PI), st[2] + (rim[2] - st[2]) * t), 380 * t];
+    }
+    if (k === 12) {
+      const x = -6 + 12 * cOf(p); return [v3(x, 4 + 31 * Math.pow(Math.abs(Math.cos(p * Math.PI * 2)), 1.3), 4), x * 40];
+    }
+    if (k === 13) {
+      const pR = 0.36;
+      if (p < pR) return [v3(j.haR[0] + 1, j.haR[1], j.haR[2]), 0];
+      const jr = genBasket(pR, id); const st = jr.haR, t = (p - pR) / (1 - pR);
+      return [v3(st[0] + (rim[0] - st[0]) * t, st[1] + (rim[1] - st[1]) * t + 8 * Math.sin(t * Math.PI), st[2] + (rim[2] - st[2]) * t), 380 * t];
+    }
+    const s = Math.sin(p * Math.PI * 2); return [v3(s * 6, 4 + 11 * Math.pow(Math.abs(Math.sin(p * Math.PI * 2)), 1.2), 7), s * 60];
+  }
+  if (k === 15) {
+    const pR = 0.42;
+    if (p < pR) return [v3(j.haR[0], j.haR[1], j.haR[2]), 0];
+    const jr = genFoot(pR, id); const st = jr.haR, t = (p - pR) / (1 - pR);
+    return [v3(st[0] + 2 * t, st[1] - 6 * t + 3 * Math.sin(t * Math.PI), st[2] + 42 * flyT(t)), 720 * t];
+  }
+  const catchPt: V3 = v3(0, j.che[1] + 18, 14);
+  if (p < 0.55) {
+    const t = p / 0.55, e = flyT(t);
+    return [v3(3 + (catchPt[0] - 3) * e, 28 + (catchPt[1] - 28) * e + 6 * Math.sin(t * Math.PI), 58 + (catchPt[2] - 58) * e), -260 * t];
+  }
+  const t = Math.min(1, (p - 0.55) / 0.2);
+  return [mix3(catchPt, v3(0, j.che[1] - 3, 10), t), -60 * t];
+}
+function cOf(p: number) { return (1 - Math.cos(p * Math.PI * 2)) / 2; }
+
 const MOT: Record<string, (p: number, v: number) => Joints> = {
   squat: genSquat, lunge: genLunge, hinge: genHinge, pushup: genPush, press: genPress,
   row: genRow, lateral: genLateral, curl: genCurl, bridge: genBridge, coreH: genPlank,
@@ -1813,16 +1876,26 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
           eqOn(`db_${sd}`, true);
         }
       } else { eqOn("db_L", false); eqOn("db_R", false); }
-      const ballG = eq === "sball" || eq === "sballF" ? "ballEq" : eq === "bball" || eq === "bballR" ? "ballBb" : eq === "fball" ? "ballFb" : null;
+      const sid = ex.id;
+      const ballG = sid >= 138 && sid <= 144 ? "ballEq" : sid >= 146 && sid <= 148 ? "ballCk" : sid >= 149 && sid <= 152 ? "ballBb" : sid === 153 || sid === 155 ? "ballFb" : null;
       if (ballG) {
-        const midPP = (a: PP, b: PP): PP => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, a[3], a[4]];
-        const an: PP = eq === "sball" ? PS(v3(0.5, 3.5, 12))
-          : eq === "sballF" ? P.toR
-          : eq === "bballR" ? P.haR
-          : midPP(P.haL, P.haR);
-        set(ballG, "transform", `translate(${an[0].toFixed(1)} ${an[1].toFixed(1)}) scale(${(an[2] * bulk).toFixed(3)})`);
-        eqOn(ballG, true);
+        const bp = sportBall(phaseRef.current, sid, j);
+        if (bp) {
+          const pr = PS(bp[0]);
+          set(ballG, "transform", `translate(${pr[0].toFixed(1)} ${pr[1].toFixed(1)}) rotate(${bp[1].toFixed(0)}) scale(${(pr[2] * bulk).toFixed(3)})`);
+          eqOn(ballG, true);
+        } else eqOn(ballG, false);
       }
+      if (sid === 149 || sid === 151) {
+        const ha = PS(v3(17, 71, 17));
+        set("hoopG", "transform", `translate(${ha[0].toFixed(1)} ${ha[1].toFixed(1)}) scale(${(ha[2] * bulk).toFixed(3)})`);
+        eqOn("hoopG", true);
+      } else eqOn("hoopG", false);
+      if (sid >= 140 && sid <= 142) {
+        const ga = PS(v3(0, 1.2, 38));
+        set("goalG", "transform", `translate(${ga[0].toFixed(1)} ${ga[1].toFixed(1)}) scale(${(ga[2] * bulk).toFixed(3)})`);
+        eqOn("goalG", true);
+      } else eqOn("goalG", false);
       if (eq === "bat") {
         const midPP = (a: PP, b: PP): PP => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, a[3], a[4]];
         const m = midPP(P.haL, P.haR), e = midPP(P.elL, P.elR);
@@ -1963,6 +2036,22 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         <line ref={ref("bchL1")} stroke="#44403c" strokeWidth="1.5" opacity="0" />
         <line ref={ref("bchL2")} stroke="#44403c" strokeWidth="1.5" opacity="0" />
       </g>
+      <g ref={ref("hoopG")} opacity="0">
+        <rect x="-7.5" y="-27" width="15" height="17" rx="1" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="0.6" />
+        <rect x="-3" y="-23" width="6" height="5" fill="none" stroke="#94a3b8" strokeWidth="0.5" />
+        <line x1="-5" y1="0" x2="5" y2="0" stroke="#f97316" strokeWidth="1.6" strokeLinecap="round" />
+        <ellipse cx="0" cy="0" rx="5" ry="1.5" fill="none" stroke="#f97316" strokeWidth="0.9" />
+        <path d="M-5 0 L-3.2 6.5 M5 0 L3.2 6.5 M-1.7 0.2 L-1.1 6.6 M1.7 0.2 L1.1 6.6 M0 0.3 L0 6.7" stroke="#cbd5e1" strokeWidth="0.4" opacity="0.8" />
+      </g>
+      <g ref={ref("goalG")} opacity="0">
+        <line x1="-20" y1="0" x2="-20" y2="-34" stroke="#fafaf9" strokeWidth="1.6" opacity="0.9" />
+        <line x1="20" y1="0" x2="20" y2="-34" stroke="#fafaf9" strokeWidth="1.6" opacity="0.9" />
+        <line x1="-20" y1="-34" x2="20" y2="-34" stroke="#fafaf9" strokeWidth="1.6" opacity="0.9" />
+        <g stroke="#d6d3d1" strokeWidth="0.35" opacity="0.5">
+          <line x1="-10" y1="0" x2="-10" y2="-34" /><line x1="0" y1="0" x2="0" y2="-34" /><line x1="10" y1="0" x2="10" y2="-34" />
+          <line x1="-20" y1="-8.5" x2="20" y2="-8.5" /><line x1="-20" y1="-17" x2="20" y2="-17" /><line x1="-20" y1="-25.5" x2="20" y2="-25.5" />
+        </g>
+      </g>
       <g ref={backG} />
       <g>
         <path ref={ref("hip")} fill={pal.pants} strokeLinejoin="round" />
@@ -2003,6 +2092,11 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         <line x1="-2.2" x2="-2.2" y1="-0.9" y2="0.9" stroke="#fafaf9" strokeWidth="0.45" />
         <line x1="0" x2="0" y1="-1.2" y2="1.2" stroke="#fafaf9" strokeWidth="0.45" />
         <line x1="2.2" x2="2.2" y1="-0.9" y2="0.9" stroke="#fafaf9" strokeWidth="0.45" />
+      </g>
+      <g ref={ref("ballCk")} opacity="0">
+        <circle r="2.9" fill="#b91c1c" stroke="#7f1d1d" strokeWidth="0.5" />
+        <path d="M-2.9 0 A2.9 2.9 0 0 1 2.9 0" fill="none" stroke="#fca5a5" strokeWidth="0.45" opacity="0.85" />
+        <path d="M-2.9 0 A2.9 2.9 0 0 0 2.9 0" fill="none" stroke="#fca5a5" strokeWidth="0.45" opacity="0.5" />
       </g>
       <line ref={ref("batH")} stroke="#292524" strokeWidth="1.7" strokeLinecap="round" opacity="0" />
       <line ref={ref("batB")} stroke="#e7d8b0" strokeWidth="3.4" strokeLinecap="round" opacity="0" />
@@ -2264,7 +2358,7 @@ function AgreeGate({ lang, onLang, t, onAgree }: {
           {t.agreeBtn}
         </button>
         <p className="text-xs text-stone-600 text-center mt-4">{t.agreeFoot}</p>
-        <p className="font-display text-xs tracking-wide text-amber-200/40 text-center mt-5 pt-4 border-t border-white/10">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.7</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40 text-center mt-5 pt-4 border-t border-white/10">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.8</p>
       </div>
     </div>
   );
@@ -2821,7 +2915,7 @@ export default function App() {
               className="flex-1 bg-[#14120E] border border-amber-300/30 py-3 rounded-xl text-stone-200 hover:border-amber-300/30/60 transition-colors">{t.back}</button>
           </div>
           <footer className="mt-6 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.7</p>
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.8</p>
           </footer>
         </main>
       </div>
@@ -2968,7 +3062,7 @@ export default function App() {
       </main>
       <p className="text-xs text-amber-200/50 text-center max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
       <footer className="pb-6 pt-3 text-center">
-        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.7</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.8</p>
       </footer>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
