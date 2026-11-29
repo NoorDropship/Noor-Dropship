@@ -201,6 +201,11 @@ const T = {
     d: { en: "Upper-body pressing on parallel bars. Lower until the elbows reach 90°, keep the torso upright, then press back to lockout.", bn: "প্যারালাল বারে উপরের শরীরের ঠেলা। কনুই ৯০ ডিগ্রি পর্যন্ত নামুন, ধড় সোজা রাখুন, তারপর উপরে উঠুন।" },
     s: { en: ["Support yourself on the bars, arms straight", "Lean slightly forward and lower down", "Press back up to a full lockout"], bn: ["বারে ঝুলে সোজা হাতে দাঁড়ান", "সামান্য সামনে ঝুঁকে নিচে নামুন", "পুরো সোজা হাত হওয়া পর্যন্ত উঠুন"] },
   } },
+  burpee: { key: "burpee", primary: [11, 23, 25], down: 100, up: 165, cue: { en: "Chest to floor, then explode up", bn: "বুক মেঝেতে, তারপর লাফিয়ে ওঠুন" }, info: {
+    lvl: 2, m: ["Full body", "Heart", "Chest"], mb: ["সম্পূর্ণ শরীর", "হৃদয়", "বুক"],
+    d: { en: "The ultimate no-equipment conditioner. Squat, kick back to a plank, snap the feet in and explode upward — every phase is tracked.", bn: "যন্ত্রহীন কন্ডিশনিংয়ের সেরা ব্যায়াম। স্কোয়াট, প্ল্যাংকে পা ফেলুন, আবার নিচে এনে লাফিয়ে উঠুন — প্রতিটি ধাপ ট্র্যাক হয়।" },
+    s: { en: ["Squat down, hands reach the floor", "Kick the feet back to a rigid plank", "Feet in, then jump up explosively"], bn: ["স্কোয়াটে নেমে হাত মেঝেতে আনুন", "পা পেছনে ফেলে শক্ত প্ল্যাংকে যান", "পা এনে লাফিয়ে উপরে উঠুন"] },
+  } },
   lsit: { key: "lsit", primary: [11, 23, 25], down: 95, up: 160, hold: true, cue: { en: "Legs straight and lifted", bn: "পা সোজা ও উঁচুতে" }, info: {
     lvl: 3, m: ["Core", "Hip flexors", "Triceps"], mb: ["কোর", "নিতম্বের সামনে", "ট্রাইসেপস"],
     d: { en: "A gymnastics staple. Support on your hands and hold both legs straight out in front — the L-shape must hold for the timer to run.", bn: "জিমন্যাস্টিকের ক্লাসিক ব্যায়াম। হাতে ভর দিয়ে দুই পা সোজা সামনে লম্বা করে ধরে রাখুন — L আকৃতি থাকলেই টাইমার চলবে।" },
@@ -274,6 +279,12 @@ const EX_DEFS: [string, string, string, Template, number?, number?][] = [
   ["Hanging Leg Raise","হ্যাংিং লেগ রেইজ","Calisthenics",T.hangR],["Toes-to-Bar","টোজ-টু-বার","Calisthenics",T.hangR],
   ["Archer Pull-up","আর্চার পুল-আপ","Calisthenics",T.pullup],["Bodyweight Dip","বডিওয়েট ডিপ","Calisthenics",T.dip],
   ["Bench Dip","বেঞ্চ ডিপ","Calisthenics",T.dip],["L-Sit Hold","এল-সিট হোল্ড","Calisthenics",T.lsit],
+  ["Typewriter Pull-up","টাইপরাইটার পুল-আপ","Calisthenics",T.pullup],["Scapular Pull-up","স্ক্যাপুলার পুল-আপ","Calisthenics",T.pullup],
+  ["Kipping Pull-up","কিপিং পুল-আপ","Calisthenics",T.pullup],["L-Sit Pull-up","এল-সিট পুল-আপ","Calisthenics",T.pullup],
+  ["Straight Bar Dip","স্ট্রেট বার ডিপ","Calisthenics",T.dip],["Chest-to-Bar Pull-up","চেস্ট-টু-বার পুল-আপ","Calisthenics",T.pullup],
+  ["Burpee","বার্পি","Calisthenics",T.burpee],["Pistol Squat","পিস্টল স্কোয়াট","Calisthenics",T.squat],
+  ["Hanging Windshield Wiper","হ্যাংিং উইন্ডশিল্ড ওয়াইপার","Calisthenics",T.hangR],["Hanging Bicycle Crunch","হ্যাংিং বাইসাইকেল ক্রাঞ্চ","Calisthenics",T.hangR],
+  ["Pull-up Hold","পুল-আপ হোল্ড","Calisthenics",T.deadH],["Jumping Pull-up","জাম্পিং পুল-আপ","Calisthenics",T.pullup],
 ];
 
 /* ============================================================
@@ -351,6 +362,20 @@ function floorBase(pel: V3, che: V3, hed: V3, shL: V3, shR: V3, haL: V3, haR: V3
 
 /* ---- motion generators (p = cycle phase 0..1, v = per-exercise variant) ---- */
 function genSquat(p: number, v: number): Joints {
+  if (v === 133) {
+    const w = wave(p);
+    const pel = v3(0, 45 - 25 * w, 0);
+    const lean = 14 * D2R * (0.3 + w);
+    const che = chestOf(pel, lean);
+    return buildBase({
+      pel, lean,
+      feet: [v3(-7, 12 + 12 * w, -24 - 5 * w), v3(4.5, 4 - w, 1)],
+      toes: [v3(-7, 9.5 + 12 * w, -31 - 5 * w), v3(4.5, 1.5 - w, 9)],
+      haL: v3(-6, che[1] - 2, 16), haR: v3(6, che[1] - 2, 16),
+      epL: v3(-0.4, -0.4, 0.4), epR: v3(0.4, -0.4, 0.4),
+      kpL: v3(0, 0.3, -1), kpR: v3(0, 0, 1),
+    });
+  }
   const w = wave(p);
   const av = v % 4;
   const D = [19, 12, 25, 16][av];
@@ -814,29 +839,65 @@ function genJack(p: number, v: number): Joints {
   });
 }
 
+function genBurpee(p: number, v: number): Joints {
+  const ramp = (a: number, b: number) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+  const down = ramp(0, 0.28) * (1 - ramp(0.5, 0.62));
+  const m = ramp(0.36, 0.46) * (1 - ramp(0.62, 0.74));
+  const hop = p > 0.8 ? Math.sin(((p - 0.8) / 0.2) * Math.PI) : 0;
+  const pel = v3(0, 45 - 28 * down, 8 * down);
+  const lean = 40 * D2R * down;
+  const che = chestOf(pel, lean);
+  const crouch = buildBase({
+    pel, lean,
+    feet: [v3(-5.5, 4, 2), v3(5.5, 4, 2)], toes: [v3(-5.5, 1.5, 9), v3(5.5, 1.5, 9)],
+    haL: v3(-7, Math.max(4.5, pel[1] + 2), 6 + 14 * down), haR: v3(7, Math.max(4.5, pel[1] + 2), 6 + 14 * down),
+    epL: v3(-0.4, -0.8, 0.3), epR: v3(0.4, -0.8, 0.3), kpL: v3(0, 0, 1), kpR: v3(0, 0, 1), tilt: 0.2 * down,
+  });
+  const br = 0.6 * Math.sin(p * Math.PI * 2);
+  const flat = floorBase(
+    v3(0, 13 + br, 0), v3(0, 16 + br, 24), v3(0, 18 + br, 35),
+    v3(-6.5, 17 + br, 25), v3(6.5, 17 + br, 25),
+    v3(-7.5, 3, 34), v3(7.5, 3, 34), v3(-1, -0.2, -0.2), v3(1, -0.2, -0.2),
+    v3(-3.5, 12 + br, 0), v3(3.5, 12 + br, 0),
+    v3(-3, 5, -44), v3(3, 5, -44), v3(-3, 1.5, -49), v3(3, 1.5, -49),
+    v3(0, -0.6, 0.8), v3(0, -0.6, 0.8));
+  const out: Joints = {};
+  for (const key of Object.keys(crouch)) out[key] = mix3(crouch[key], flat[key], m);
+  const hy = 7 * hop * (1 - m);
+  if (hy > 0) for (const key of Object.keys(out)) out[key] = add3(out[key], v3(0, hy, 0));
+  return out;
+}
+
 /* ---- calisthenics generators (bar at world y = 94) ---- */
 function genPullup(p: number, v: number): Joints {
   const k = v - 112;
   let w = wave(p);
   if (k === 5) w = p < 0.08 ? 1 : p < 0.88 ? 1 - (p - 0.08) / 0.8 : 0;
   else if (k === 6) w = 0.04 + 0.03 * Math.sin(p * Math.PI * 10);
+  else if (k === 15) w = 0.08 + 0.16 * wave(p);
+  else if (k === 16) w = wave((p + 0.3) % 1);
+  else if (k === 24) w = 0.95 + 0.025 * Math.sin(p * Math.PI * 12);
+  else if (k === 25) w = Math.pow(Math.max(0, Math.sin(p * Math.PI * 2)), 0.6);
   let dx = 0, gx = [9, 4.5, 12, 1.5, 0, 9, 9, 9, 9, 9, 13][k] ?? 9, gzL = 0, gzR = 0;
   if (k === 4) { gzL = 4.5; gzR = -4.5; }
-  if (k === 10) dx = 2.5 * w;
+  if (k === 10 || k === 14) dx = (k === 14 ? 3.4 : 2.5) * w;
   if (k === 9) gx = 12;
-  const gy = k === 4 ? 8 : 9;
-  const pel = v3(dx, 46 + 14 * w, -1 - 2 * w);
+  const pel = v3(dx, 46 + (k === 19 ? 22 : 14) * w, -1 - 2 * w);
+  if (k === 16) { pel[2] += 5.5 * Math.sin(p * Math.PI * 2); }
   const che = chestOf(pel, 3 * D2R);
-  const haL = k === 4 ? v3(dx, 94, gzL) : v3(-gx + dx * (k === 10 ? 0.6 : 0), 94, gzL);
-  const haR = k === 4 ? v3(dx, 94, gzR) : v3((k === 10 ? 3 : gx) + dx, 94, gzR);
+  const haL = k === 4 ? v3(dx, 94, gzL) : v3(-gx + dx * (k === 10 || k === 14 ? 0.6 : 0), 94, gzL);
+  const haR = k === 4 ? v3(dx, 94, gzR) : v3((k === 10 || k === 14 ? 3 : gx) + dx, 94, gzR);
+  const sit = k === 17;
   return floorBase(
     pel, che, v3(che[0], che[1] + 11.5, che[2] + 1.5),
     add3(che, [-8.0, 2.8, 0]), add3(che, [8.0, 2.8, 0]),
     haL, haR, v3(-0.9, 0.1, -0.4), v3(0.9, 0.1, -0.4),
     add3(pel, [-4.5, -2, 0]), add3(pel, [4.5, -2, 0]),
-    v3(dx - 4, 26 + 6 * w, -4 - 5 * w), v3(dx + 4, 26 + 6 * w, -4 - 5 * w),
-    v3(dx - 4, 23.5 + 6 * w, 0.5), v3(dx + 4, 23.5 + 6 * w, 0.5),
-    v3(0, -0.6, -1), v3(0, -0.6, -1),
+    sit ? v3(dx - 4, 36 + 14 * w, -22) : v3(dx - 4, 26 + 6 * w, -4 - 5 * w),
+    sit ? v3(dx + 4, 36 + 14 * w, -22) : v3(dx + 4, 26 + 6 * w, -4 - 5 * w),
+    sit ? v3(dx - 4, 33.5 + 14 * w, -30) : v3(dx - 4, 23.5 + 6 * w, 0.5),
+    sit ? v3(dx + 4, 33.5 + 14 * w, -30) : v3(dx + 4, 23.5 + 6 * w, 0.5),
+    sit ? v3(0, 1, -0.05) : v3(0, -0.6, -1), sit ? v3(0, 1, -0.05) : v3(0, -0.6, -1),
   );
 }
 function genHangRaise(p: number, v: number): Joints {
@@ -856,11 +917,22 @@ function genHangRaise(p: number, v: number): Joints {
     anL = v3(-4, ay, 0);
     anR = v3(4, ay, 0);
     kp = v3(0, 0.45, 0.9);
-  } else {
+  } else if (k === 2) {
     const ay = 26 + 64 * c;
     anL = v3(-4, ay, 0);
     anR = v3(4, ay, 0);
     kp = v3(0, 0.45, 0.9);
+  } else if (k === 15) {
+    const s = Math.sin(p * Math.PI * 2);
+    anL = v3(11 * s - 4, 33 + 1.5 * Math.abs(s), 2);
+    anR = v3(11 * s + 4, 33 + 1.5 * Math.abs(s), 2);
+    kp = v3(0, 0.5, 1);
+  } else {
+    const cL = (1 - Math.cos(p * Math.PI * 2)) / 2;
+    const cR = (1 - Math.cos((p + 0.5) * Math.PI * 2)) / 2;
+    anL = v3(-4, 26 + 30 * cL, 4 + 6 * cL);
+    anR = v3(4, 26 + 30 * cR, 4 + 6 * cR);
+    kp = v3(0, 0.5, 1);
   }
   return floorBase(
     pel, che, v3(che[0], che[1] + 11.5, che[2] + 1.5),
@@ -869,8 +941,8 @@ function genHangRaise(p: number, v: number): Joints {
     v3(-0.9, 0.1, -0.4), v3(0.9, 0.1, -0.4),
     add3(pel, [-4.5, -2, 0]), add3(pel, [4.5, -2, 0]),
     anL, anR,
-    k === 2 ? v3(-4, anL[1] - 2.2, anL[2] + 3.5) : v3(-4, anL[1] - 2.5, anL[2] + 5),
-    k === 2 ? v3(4, anR[1] - 2.2, anR[2] + 3.5) : v3(4, anR[1] - 2.5, anR[2] + 5),
+    v3(anL[0], anL[1] - 2.2, anL[2] + 3.5),
+    v3(anR[0], anR[1] - 2.2, anR[2] + 3.5),
     kp, kp,
   );
 }
@@ -924,11 +996,12 @@ const MOT: Record<string, (p: number, v: number) => Joints> = {
   row: genRow, lateral: genLateral, curl: genCurl, bridge: genBridge, coreH: genPlank,
   plankLow: genPlank, stretch: genStretch, calf: genCalf, jack: genJack,
   pullup: genPullup, hangR: genHangRaise, deadH: genPullup, dip: genDip, lsit: genLSit,
+  burpee: genBurpee,
 };
 const DUR: Record<string, number> = {
   squat: 2.0, lunge: 2.1, hinge: 2.2, pushup: 1.8, press: 1.9, row: 1.9, lateral: 1.9,
   curl: 1.5, bridge: 2.0, coreH: 2.6, plankLow: 1.1, stretch: 2.8, calf: 1.6, jack: 1.0,
-  pullup: 2.4, hangR: 2.2, deadH: 3.0, dip: 2.0, lsit: 3.0,
+  pullup: 2.4, hangR: 2.2, deadH: 3.0, dip: 2.0, lsit: 3.0, burpee: 2.6,
 };
 function mirrorJ(j: Joints): Joints {
   const o: Joints = {};
@@ -975,12 +1048,14 @@ const TZONE: Record<string, string[]> = {
   coreH: ["torso"], plankLow: ["torso", "legs"], stretch: ["torso", "legs"],
   calf: ["shins"], jack: ["legs", "delts"],
   pullup: ["torso", "arms"], hangR: ["torso", "legs"], deadH: ["torso", "arms"],
-  dip: ["arms", "torso", "delts"], lsit: ["torso", "legs"],
+  dip: ["arms", "torso", "delts"], lsit: ["torso", "legs"], burpee: ["legs", "torso", "arms"],
 };
 const HOT_RGB = [220, 38, 38];
 
 /* equipment shown per exercise id */
 const EQ: Record<number, string> = {
+  92: "mat", 93: "mat", 94: "mat", 95: "mat", 96: "mat", 97: "mat",
+  98: "mat", 99: "mat", 100: "mat", 101: "mat", 102: "mat", 103: "mat",
   2: "kb", 36: "kb", 33: "db", 39: "db", 40: "db",
   48: "bench", 49: "bench", 24: "bench",
   56: "db", 57: "db", 60: "db", 63: "db", 64: "db", 65: "db",
@@ -989,6 +1064,8 @@ const EQ: Record<number, string> = {
   112: "bar", 113: "bar", 114: "bar", 115: "bar", 116: "bar", 117: "bar", 118: "bar",
   119: "bar", 120: "bar", 121: "bar", 122: "bar",
   123: "dip", 125: "dip", 124: "bench",
+  126: "bar", 127: "bar", 128: "bar", 129: "bar", 130: "bar", 131: "bar",
+  136: "bar", 137: "bar",
 };
 
 function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex: Exercise; cls?: string; big?: boolean; orbit?: boolean; anim?: boolean }) {
@@ -1268,6 +1345,7 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
           eqOn(`db_${sd}`, true);
         }
       } else { eqOn("db_L", false); eqOn("db_R", false); }
+      eqOn("mat", eq === "mat");
       const baseY = Math.min(P.anL[1], P.anR[1]);
       const lift = Math.max(0, FY - 2 - baseY);
       const cxS = (P.pel[0] + P.anL[0] + P.anR[0]) / 3;
@@ -1383,6 +1461,7 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         </linearGradient>
         <filter id={`bl3d${uid}`} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6" /></filter>
       </defs>
+      <rect ref={ref("mat")} x="12" y="99.5" width="96" height="7" rx="3.5" fill="#0f766e" stroke="#2dd4bf" strokeOpacity="0.3" strokeWidth="0.5" opacity="0" />
       <ellipse ref={ref("shd")} cx="60" cy="106.5" rx="16" ry="3.2" fill="#000" opacity="0.28" filter={`url(#bl3d${uid})`} />
       <g stroke="#a8a29e" strokeLinecap="round" fill="none">
         <line ref={ref("barH")} strokeWidth="2.4" opacity="0" />
@@ -1435,6 +1514,7 @@ const LVL_OVR: Record<number, 1 | 2 | 3> = {
   99: 2,
   107: 2, 110: 2, 111: 2,
   115: 3, 116: 3, 120: 3, 121: 3, 122: 3, 124: 1,
+  126: 3, 129: 3, 131: 3, 133: 3, 134: 3, 136: 2, 137: 1,
 };
 const EXERCISES: Exercise[] = EX_DEFS.map(([name, nameBn, cat, tpl, d, u], i) => ({
   id: i, name, nameBn, cat, tpl, down: d ?? tpl.down, up: u ?? tpl.up, lvl: LVL_OVR[i] ?? tpl.info.lvl,
@@ -1465,8 +1545,8 @@ const FOCUS: Record<string, { en: string[]; bn: string[] }> = {
 function genPlan(goal: string, days: number, lvl: number): Plan {
   const maxLvl = goal === "mobility" ? 3 : lvl === 1 ? 2 : lvl === 2 ? 2 : 3;
   const pools: Record<string, string[]> = {
-    muscle: ["Push", "Press", "Pull", "Arms", "Squat", "Lunge", "Hinge", "Core"],
-    fat: ["Cardio", "Squat", "Lunge", "Core", "Hinge", "Push", "Cardio", "Core"],
+    muscle: ["Push", "Press", "Pull", "Arms", "Squat", "Lunge", "Hinge", "Calisthenics", "Core"],
+    fat: ["Cardio", "Squat", "Lunge", "Calisthenics", "Core", "Hinge", "Push", "Cardio", "Core"],
     mobility: ["Yoga", "Core", "Yoga", "Hinge"],
   };
   const pool = pools[goal] ?? pools.muscle;
@@ -1671,7 +1751,7 @@ function AgreeGate({ lang, onLang, t, onAgree }: {
           {t.agreeBtn}
         </button>
         <p className="text-xs text-stone-600 text-center mt-4">{t.agreeFoot}</p>
-        <p className="font-display text-xs tracking-wide text-amber-200/40 text-center mt-5 pt-4 border-t border-white/10">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.5</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40 text-center mt-5 pt-4 border-t border-white/10">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.6</p>
       </div>
     </div>
   );
@@ -2185,7 +2265,7 @@ export default function App() {
               className="flex-1 bg-[#14120E] border border-amber-300/30 py-3 rounded-xl text-stone-200 hover:border-amber-300/30/60 transition-colors">{t.back}</button>
           </div>
           <footer className="mt-6 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.5</p>
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.6</p>
           </footer>
         </main>
       </div>
@@ -2299,7 +2379,7 @@ export default function App() {
       </main>
       <p className="text-xs text-amber-200/50 text-center max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
       <footer className="pb-6 pt-3 text-center">
-        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.5</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.6</p>
       </footer>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
