@@ -282,7 +282,7 @@ const mix3 = (a: V3, b: V3, k: number): V3 => add3(a, mul3([b[0] - a[0], b[1] - 
 const wave = (p: number) => (1 - Math.cos(p * Math.PI * 2)) / 2;
 const D2R = Math.PI / 180;
 
-const TORSO = 24, THIGH = 20.5, SHIN = 19.5, UPARM = 12.5, FOREARM = 11.5;
+const TORSO = 24, THIGH = 20.5, SHIN = 19.5, UPARM = 12.5, FOREARM = 11.5, HEAD_R = 5.7;
 
 function ik(a: V3, b: V3, l1: number, l2: number, pole: V3): V3 {
   const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]] as V3;
@@ -826,11 +826,11 @@ function subTick(f: TickFn) {
 
 type FC = { shirt: string; pants: string; skin: string; skinD: string; pantsD: string; hair: string };
 const PALS: FC[] = [
-  { shirt: "#fafaf9", pants: "#e7e5e4", skin: "#f3c5a0", skinD: "#c98f62", pantsD: "#1c1917", hair: "#171310" },
+  { shirt: "#fafaf9", pants: "#e7e5e4", skin: "#f2c29b", skinD: "#d19a6f", pantsD: "#262626", hair: "#171310" },
 ];
 
 type ColKey = "shirt" | "pants" | "skin" | "shoe";
-const SHADOW_RGB = [15, 12, 10];
+const SHADOW_RGB = [22, 17, 12];
 function rgbOf(hex: string): number[] {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -839,7 +839,7 @@ function shadeRgb(c: number[], k: number): string {
   return `rgb(${Math.round(c[0] * (1 - k) + SHADOW_RGB[0] * k)},${Math.round(c[1] * (1 - k) + SHADOW_RGB[1] * k)},${Math.round(c[2] * (1 - k) + SHADOW_RGB[2] * k)})`;
 }
 
-/* Target zones per template: highlighted muscles */
+/* target zones per template: gold-highlighted body parts */
 const TZONE: Record<string, string[]> = {
   squat: ["legs", "hips"], lunge: ["legs", "hips"], hinge: ["legs", "hips"],
   bridge: ["hips", "legs"], pushup: ["torso", "arms", "delts"], press: ["delts", "arms"],
@@ -847,7 +847,7 @@ const TZONE: Record<string, string[]> = {
   coreH: ["torso"], plankLow: ["torso", "legs"], stretch: ["torso", "legs"],
   calf: ["shins"], jack: ["legs", "delts"],
 };
-const HOT_RGB = [225, 29, 72];
+const HOT_RGB = [220, 38, 38];
 
 function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex: Exercise; cls?: string; big?: boolean; orbit?: boolean; anim?: boolean }) {
   const rootRef = useRef<SVGSVGElement | null>(null);
@@ -864,27 +864,25 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
 
   const gen = MOT[ex.tpl.key] ?? genSquat;
   const pal = PALS[ex.id % PALS.length];
-  const bulk = 0.98 + 0.08 * ((ex.id % 3) / 2);
+  const bulk = 0.96 + 0.1 * ((ex.id % 3) / 2);
   const hotZones = TZONE[ex.tpl.key] ?? [];
   const dur = (DUR[ex.tpl.key] ?? 2) * (0.88 + 0.28 * (((ex.id * 7) % 5) / 4));
   const uid = `f${ex.id}`;
   const height = big ? "w-full h-52 sm:h-60" : "w-full h-24";
 
   useEffect(() => {
-    const cols = {
+    const cols: Record<ColKey, number[]> = {
       shirt: rgbOf(pal.shirt), pants: rgbOf(pal.pants), skin: rgbOf(pal.skin), shoe: rgbOf(pal.pantsD),
     };
     const hot = new Set(hotZones);
-    const hotShade = (zn: number) => shadeRgb(HOT_RGB, 0.16 * (1 - zn * 0.5));
+    const hotShade = (zn: number) => shadeRgb(HOT_RGB, 0.18 * (1 - zn * 0.5));
     const isHot = (zk?: string) => !!zk && hot.has(zk);
-    const colOf = (k: keyof typeof cols, zn: number, dk = 0) => shadeRgb(cols[k], 0.10 * (1 - zn * 0.8) + dk);
-
+    const colOf = (k: ColKey, zn: number) => shadeRgb(cols[k], 0.12 * (1 - zn * 0.85));
     const F = 300, SC = 1.06, FY = 105;
     const place: Record<string, "b" | "f"> = {};
     const set = (k: string, a: string, val: string | number) => {
       const e = refs.current[k]; if (e) e.setAttribute(a, String(val));
     };
-
     type PP = [number, number, number, number, number];
     let cs = 1, sn = 0, shift = 0;
     const PS = (p: V3): PP => {
@@ -894,124 +892,19 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       return [60 + X * SC * s + shift, FY - y * SC * s, s, Math.max(0, Math.min(1, (s - 0.87) / 0.27)), Z];
     };
     const P: Record<string, PP> = {};
-
-    const crPath = (pts: [number, number][]) => {
-      const n = pts.length;
-      if (n < 3) return "";
-      let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-      for (let i = 0; i < n; i++) {
-        const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-        d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
-      }
-      return d + "Z";
+    const hull2 = (pts: [number, number][]): [number, number][] => {
+      const S = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const cr = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const lo: number[][] = [];
+      for (const p of S) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+      const up: number[][] = [];
+      for (let i = S.length - 1; i >= 0; i--) { const p = S[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+      lo.pop(); up.pop();
+      return lo.concat(up) as [number, number][];
     };
-
-    /* Anatomical muscle-ribbon builder */
-    const makeRibbon = (
-      p1: [number, number],
-      p2: [number, number],
-      stations: { t: number; r: number; lat?: number }[],
-      capTop = 0.4,
-      capBot = 0.4
-    ): string => {
-      const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
-      const len = Math.hypot(dx, dy);
-      if (len < 0.1) return "";
-      const ux = dx / len, uy = dy / len;
-      const nx = -uy, ny = ux;
-      const rightPts: [number, number][] = [];
-      const leftPts: [number, number][] = [];
-      for (let i = 0; i < stations.length; i++) {
-        const st = stations[i];
-        const cx = p1[0] + dx * st.t;
-        const cy = p1[1] + dy * st.t;
-        const lat = st.lat || 0;
-        rightPts.push([cx + nx * (st.r + lat), cy + ny * (st.r + lat)]);
-        leftPts.push([cx + nx * (-st.r + lat), cy + ny * (-st.r + lat)]);
-      }
-      const topCap: [number, number] = [p1[0] - ux * (stations[0].r * capTop), p1[1] - uy * (stations[0].r * capTop)];
-      const botCap: [number, number] = [p2[0] + ux * (stations[stations.length - 1].r * capBot), p2[1] + uy * (stations[stations.length - 1].r * capBot)];
-      return crPath([topCap, ...rightPts, botCap, ...leftPts.reverse()]);
-    };
-
-    /* Athletic training sneaker builder */
-    const makeShoe = (an: [number, number], to: [number, number], sc: number): { shoeD: string; soleD: string } => {
-      const dx = to[0] - an[0], dy = to[1] - an[1];
-      const L = Math.hypot(dx, dy) || 1;
-      const ux = dx / L, uy = dy / L;
-      let nx = -uy, ny = ux;
-      if (ny < 0) { nx = -nx; ny = -ny; }
-      const pColBack: [number, number] = [an[0] - ux * 2.0 * sc - nx * 1.6 * sc, an[1] - uy * 2.0 * sc - ny * 1.6 * sc];
-      const pHeel: [number, number] = [an[0] - ux * 3.0 * sc + nx * 0.6 * sc, an[1] - uy * 3.0 * sc + ny * 0.6 * sc];
-      const pHeelBot: [number, number] = [an[0] - ux * 2.6 * sc + nx * 2.3 * sc, an[1] - uy * 2.6 * sc + ny * 2.3 * sc];
-      const pMidArch: [number, number] = [an[0] + ux * L * 0.38 + nx * 1.8 * sc, an[1] + uy * L * 0.38 + ny * 1.8 * sc];
-      const pBallBot: [number, number] = [an[0] + ux * L * 0.85 + nx * 2.3 * sc, an[1] + uy * L * 0.85 + ny * 2.3 * sc];
-      const pToeTip: [number, number] = [to[0] + ux * 2.3 * sc + nx * 0.7 * sc, to[1] + uy * 2.3 * sc + ny * 0.7 * sc];
-      const pToeTop: [number, number] = [to[0] + ux * 1.4 * sc - nx * 1.3 * sc, to[1] + uy * 1.4 * sc - ny * 1.3 * sc];
-      const pInstep: [number, number] = [an[0] + ux * L * 0.45 - nx * 2.0 * sc, an[1] + uy * L * 0.45 - ny * 2.0 * sc];
-      const pColFront: [number, number] = [an[0] + ux * 0.8 * sc - nx * 1.9 * sc, an[1] + uy * 0.8 * sc - ny * 1.9 * sc];
-
-      const shoeLoop = [pColBack, pHeel, pHeelBot, pMidArch, pBallBot, pToeTip, pToeTop, pInstep, pColFront];
-      const soleD = `M${pHeelBot[0].toFixed(1)} ${pHeelBot[1].toFixed(1)} Q${pMidArch[0].toFixed(1)} ${pMidArch[1].toFixed(1)} ${pBallBot[0].toFixed(1)} ${pBallBot[1].toFixed(1)} L${pToeTip[0].toFixed(1)} ${pToeTip[1].toFixed(1)}`;
-      return { shoeD: crPath(shoeLoop), soleD };
-    };
-
-    /* Sculpted athletic hand */
-    const makeHand = (ha: [number, number], el: [number, number], sc: number, isLeft: boolean): string => {
-      const dx = ha[0] - el[0], dy = ha[1] - el[1];
-      const L = Math.hypot(dx, dy) || 1;
-      const ux = dx / L, uy = dy / L;
-      const nx = -uy, ny = ux;
-      const thSign = isLeft ? 1 : -1;
-      const pW1: [number, number] = [ha[0] - nx * 1.6 * sc, ha[1] - ny * 1.6 * sc];
-      const pW2: [number, number] = [ha[0] + nx * 1.6 * sc, ha[1] + ny * 1.6 * sc];
-      const pThumb: [number, number] = [ha[0] + ux * 1.5 * sc + nx * thSign * 2.6 * sc, ha[1] + uy * 1.5 * sc + ny * thSign * 2.6 * sc];
-      const pPalm: [number, number] = [ha[0] + ux * 2.4 * sc - nx * thSign * 2.2 * sc, ha[1] + uy * 2.4 * sc - ny * thSign * 2.2 * sc];
-      const pFingers: [number, number] = [ha[0] + ux * 4.2 * sc - nx * 0.6 * sc, ha[1] + uy * 4.2 * sc - ny * 0.6 * sc];
-      const pKnuck: [number, number] = [ha[0] + ux * 3.6 * sc + nx * 0.7 * sc, ha[1] + uy * 3.6 * sc + ny * 0.7 * sc];
-      return crPath([pW1, pPalm, pFingers, pKnuck, pThumb, pW2]);
-    };
-
-    /* Natural deltoid shoulder cap */
-    const makeDeltoid = (sh: [number, number], el: [number, number], che: [number, number], sc: number): string => {
-      const dx = el[0] - sh[0], dy = el[1] - sh[1];
-      const L = Math.hypot(dx, dy) || 1;
-      const ux = dx / L, uy = dy / L;
-      let nx = -uy, ny = ux;
-      const fromCheX = sh[0] - che[0], fromCheY = sh[1] - che[1];
-      if (nx * fromCheX + ny * fromCheY < 0) { nx = -nx; ny = -ny; }
-      const pTop: [number, number] = [sh[0] - ux * 2.1 * sc, sh[1] - uy * 2.1 * sc];
-      const pOuter: [number, number] = [sh[0] + ux * 1.6 * sc + nx * 3.6 * sc, sh[1] + uy * 1.6 * sc + ny * 3.6 * sc];
-      const pInsert: [number, number] = [sh[0] + ux * 4.6 * sc + nx * 0.5 * sc, sh[1] + uy * 4.6 * sc + ny * 0.5 * sc];
-      const pInner: [number, number] = [sh[0] + ux * 1.8 * sc - nx * 2.2 * sc, sh[1] + uy * 1.8 * sc - ny * 2.2 * sc];
-      return crPath([pTop, pOuter, pInsert, pInner]);
-    };
-
-    /* Defined masculine athletic head with jawline & cranium */
-    const makeHead = (hed: [number, number], nec: [number, number], s: number, rotXf: number): string => {
-      const dx = hed[0] - nec[0], dy = hed[1] - nec[1];
-      const L = Math.hypot(dx, dy) || 1;
-      const ux = dx / L, uy = dy / L;
-      const nx = -uy, ny = ux;
-      const facingX = Math.max(-1, Math.min(1, rotXf * 2.2));
-      const fAbs = Math.abs(facingX);
-
-      const pCrown: [number, number] = [hed[0] + ux * 5.6 * s, hed[1] + uy * 5.6 * s];
-      const pForehead: [number, number] = [hed[0] + ux * 4.2 * s + nx * (facingX * 3.0 * s), hed[1] + uy * 4.2 * s + ny * (facingX * 3.0 * s)];
-      const pBrow: [number, number] = [hed[0] + ux * 1.8 * s + nx * (facingX * 4.4 * s), hed[1] + uy * 1.8 * s + ny * (facingX * 4.4 * s)];
-      const pNose: [number, number] = [hed[0] + ux * 0.3 * s + nx * (facingX * 5.0 * s), hed[1] + uy * 0.3 * s + ny * (facingX * 5.0 * s)];
-      const pMouth: [number, number] = [hed[0] - ux * 1.6 * s + nx * (facingX * 4.0 * s), hed[1] - uy * 1.6 * s + ny * (facingX * 4.0 * s)];
-      const pChin: [number, number] = [hed[0] - ux * 4.3 * s + nx * (facingX * 2.6 * s), hed[1] - uy * 4.3 * s + ny * (facingX * 2.6 * s)];
-      const pJawAngle: [number, number] = [hed[0] - ux * 2.6 * s - nx * (facingX * 2.4 * s + (1 - fAbs) * 3.5 * s), hed[1] - uy * 2.6 * s - ny * (facingX * 2.4 * s + (1 - fAbs) * 3.5 * s)];
-      const pBackSkull: [number, number] = [hed[0] + ux * 2.0 * s - nx * (facingX * 4.2 * s + (1 - fAbs) * 4.5 * s), hed[1] + uy * 2.0 * s - ny * (facingX * 4.2 * s + (1 - fAbs) * 4.5 * s)];
-
-      return crPath([pCrown, pForehead, pBrow, pNose, pMouth, pChin, pJawAngle, pBackSkull]);
-    };
-
     const draw = () => {
       const j0 = gen(phaseRef.current, ex.id);
       const j = ex.id % 2 === 1 ? mirrorJ(j0) : j0;
-
       for (const [sh, el, ha, l1, l2] of [["shL", "elL", "haL", UPARM, FOREARM], ["shR", "elR", "haR", UPARM, FOREARM], ["hiL", "knL", "anL", THIGH, SHIN], ["hiR", "knR", "anR", THIGH, SHIN]] as const) {
         const A = j[sh], B = j[ha];
         const d = len3(v3(B[0] - A[0], B[1] - A[1], B[2] - A[2]));
@@ -1032,7 +925,6 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
           }
         }
       }
-
       const yaw = yawRef.current;
       cs = Math.cos(yaw); sn = Math.sin(yaw);
       shift = 0;
@@ -1041,18 +933,40 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       for (const k of keys) { P[k] = PS(j[k]); sumX += P[k][0]; }
       shift = 60 - sumX / keys.length;
       for (const k of keys) P[k][0] += shift;
-
+      const bone = (a: string, b: string, w: number, ck: ColKey, ek: string, zk?: string, dk = 0, hz?: string) => {
+        const A = P[a], B = P[b]; if (!A || !B) return;
+        const s = (A[2] + B[2]) / 2, zn = (A[3] + B[3]) / 2;
+        const M = PS(mix3(j[a], j[b], 0.5));
+        const col = isHot(zk) || (!!hz && isHot(hz)) ? hotShade(zn) : shadeRgb(cols[ck], 0.12 * (1 - zn * 0.85) + dk);
+        set(`${ek}1`, "x1", A[0].toFixed(1)); set(`${ek}1`, "y1", A[1].toFixed(1));
+        set(`${ek}1`, "x2", M[0].toFixed(1)); set(`${ek}1`, "y2", M[1].toFixed(1));
+        set(`${ek}1`, "stroke-width", (w * bulk * s).toFixed(2));
+        set(`${ek}1`, "stroke", col);
+        set(`${ek}2`, "x1", M[0].toFixed(1)); set(`${ek}2`, "y1", M[1].toFixed(1));
+        set(`${ek}2`, "x2", B[0].toFixed(1)); set(`${ek}2`, "y2", B[1].toFixed(1));
+        set(`${ek}2`, "stroke-width", (w * 0.7 * bulk * s).toFixed(2));
+        set(`${ek}2`, "stroke", col);
+      };
       const pel = j.pel, che = j.che;
       const upT = nrm3(v3(che[0] - pel[0], che[1] - pel[1], che[2] - pel[2]));
       const fT: V3 = v3(0, -upT[2], upT[1]);
-      const tp = (refP: V3, l: number, u: number, f: number): V3 =>
-        v3(refP[0] + l, refP[1] + upT[1] * u + fT[1] * f, refP[2] + upT[2] * u + fT[2] * f);
+      const tp = (ref: V3, l: number, u: number, f: number): V3 =>
+        v3(ref[0] + l, ref[1] + upT[1] * u + fT[1] * f, ref[2] + upT[2] * u + fT[2] * f);
       const lowBoost = 2.4 * (1 - Math.abs(upT[1]));
       const tpb = (ref: V3, l: number, u: number, f: number): V3 =>
         (f === 0 ? tp(ref, l, u, f) : tp(ref, l, u, f + Math.sign(f) * lowBoost));
       const crotchY = Math.min(P.hiL[1], P.hiR[1]) + 1.2;
       const spreadGap = Math.abs(P.knL[0] - P.knR[0]) > 9 && Math.abs(P.knL[1] - P.knR[1]) < 6;
       const clampCrotch = (pts: PP[]) => (spreadGap ? pts.map((q) => (q[1] > crotchY ? [q[0], crotchY, q[2], q[3], q[4]] as PP : q)) : pts);
+      const crPath = (pts: [number, number][]) => {
+        const n = pts.length;
+        let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+        for (let i = 0; i < n; i++) {
+          const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+          d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+        }
+        return d + "Z";
+      };
       const sil = (r0: V3, W: number, D: number, u: number): [PP, PP] => {
         let L: PP | null = null, R: PP | null = null;
         for (let i = 0; i < 22; i++) {
@@ -1073,119 +987,11 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
           ...capT.map((q) => [q[0], q[1], 0, 0, 0] as PP),
         ]).map((q) => [q[0], q[1]] as [number, number]);
       };
-
-      const torS = (P.pel[2] + P.che[2]) / 2;
-      const torZn = (P.pel[3] + P.che[3]) / 2;
-      const sc = torS * bulk;
-
-      /* ---- Limbs Rendering ---- */
-      for (const sd of ["L", "R"] as const) {
-        const pHi: [number, number] = [P[`hi${sd}`][0], P[`hi${sd}`][1]];
-        const pKn: [number, number] = [P[`kn${sd}`][0], P[`kn${sd}`][1]];
-        const pAn: [number, number] = [P[`an${sd}`][0], P[`an${sd}`][1]];
-        const pTo: [number, number] = [P[`to${sd}`][0], P[`to${sd}`][1]];
-        const pSh: [number, number] = [P[`sh${sd}`][0], P[`sh${sd}`][1]];
-        const pEl: [number, number] = [P[`el${sd}`][0], P[`el${sd}`][1]];
-        const pHa: [number, number] = [P[`ha${sd}`][0], P[`ha${sd}`][1]];
-        const lSc = P[`hi${sd}`][2] * bulk;
-        const aSc = P[`sh${sd}`][2] * bulk;
-
-        const thighStations = [
-          { t: 0.0, r: 4.8 * lSc },
-          { t: 0.22, r: 5.4 * lSc, lat: 0.4 * lSc },
-          { t: 0.50, r: 4.9 * lSc },
-          { t: 0.78, r: 4.1 * lSc, lat: -0.2 * lSc },
-          { t: 1.0, r: 3.2 * lSc },
-        ];
-        const thighD = makeRibbon(pHi, pKn, thighStations, 0.4, 0.25);
-        set(`thigh_${sd}`, "d", thighD);
-        const thighHot = isHot("legs");
-        set(`thigh_${sd}`, "fill", thighHot ? `url(#hotg${uid})` : `url(#sking${uid})`);
-        set(`thigh_${sd}`, "stroke", thighHot ? shadeRgb(HOT_RGB, 0.35) : shadeRgb(cols.skin, 0.4));
-        set(`thigh_${sd}`, "stroke-width", (0.8 * lSc).toFixed(2));
-
-        const kneeHot = isHot("legs");
-        const kx = pKn[0], ky = pKn[1], krx = 2.6 * lSc, kry = 3.2 * lSc;
-        const kneeD = `M${(kx - krx).toFixed(1)} ${ky.toFixed(1)} C${(kx - krx).toFixed(1)} ${(ky - kry).toFixed(1)} ${(kx + krx).toFixed(1)} ${(ky - kry).toFixed(1)} ${(kx + krx).toFixed(1)} ${ky.toFixed(1)} C${(kx + krx).toFixed(1)} ${(ky + kry).toFixed(1)} ${(kx - krx).toFixed(1)} ${(ky + kry).toFixed(1)} ${(kx - krx).toFixed(1)} ${ky.toFixed(1)}Z`;
-        set(`knee_${sd}`, "d", kneeD);
-        set(`knee_${sd}`, "fill", kneeHot ? `url(#hotg${uid})` : colOf("skin", P[`kn${sd}`][3], 0.04));
-        set(`knee_${sd}`, "stroke", kneeHot ? shadeRgb(HOT_RGB, 0.4) : shadeRgb(cols.skin, 0.35));
-        set(`knee_${sd}`, "stroke-width", (0.7 * lSc).toFixed(2));
-
-        const calfStations = [
-          { t: 0.0, r: 3.2 * lSc },
-          { t: 0.25, r: 4.5 * lSc, lat: 0.3 * lSc },
-          { t: 0.52, r: 3.5 * lSc },
-          { t: 0.80, r: 2.5 * lSc },
-          { t: 1.0, r: 2.0 * lSc },
-        ];
-        const calfD = makeRibbon(pKn, pAn, calfStations, 0.2, 0.3);
-        set(`calf_${sd}`, "d", calfD);
-        const calfHot = isHot("shins");
-        set(`calf_${sd}`, "fill", calfHot ? `url(#hotg${uid})` : `url(#sking${uid})`);
-        set(`calf_${sd}`, "stroke", calfHot ? shadeRgb(HOT_RGB, 0.35) : shadeRgb(cols.skin, 0.4));
-        set(`calf_${sd}`, "stroke-width", (0.8 * lSc).toFixed(2));
-
-        const { shoeD, soleD } = makeShoe(pAn, pTo, lSc);
-        set(`shoe_${sd}`, "d", shoeD);
-        set(`shoe_${sd}`, "fill", "#1c1917");
-        set(`shoe_${sd}`, "stroke", "#0c0a09");
-        set(`shoe_${sd}`, "stroke-width", (0.8 * lSc).toFixed(2));
-        set(`sole_${sd}`, "d", soleD);
-        set(`sole_${sd}`, "stroke", "#f5f5f4");
-        set(`sole_${sd}`, "stroke-width", (1.6 * lSc).toFixed(2));
-
-        const deltD = makeDeltoid(pSh, pEl, [P.che[0], P.che[1]], aSc);
-        set(`delt_${sd}`, "d", deltD);
-        const deltHot = isHot("delts");
-        set(`delt_${sd}`, "fill", deltHot ? `url(#hotg${uid})` : `url(#sking${uid})`);
-        set(`delt_${sd}`, "stroke", deltHot ? shadeRgb(HOT_RGB, 0.35) : shadeRgb(cols.skin, 0.4));
-        set(`delt_${sd}`, "stroke-width", (0.8 * aSc).toFixed(2));
-
-        set(`dho_${sd}`, "d", deltD);
-        set(`dho_${sd}`, "fill", `url(#hotg${uid})`);
-        set(`dho_${sd}`, "stroke", shadeRgb(HOT_RGB, 0.35));
-        set(`dho_${sd}`, "stroke-width", (0.8 * aSc).toFixed(2));
-        set(`dho_${sd}`, "opacity", deltHot ? "0.95" : "0");
-
-        const uparmStations = [
-          { t: 0.0, r: 3.8 * aSc },
-          { t: 0.35, r: 4.2 * aSc },
-          { t: 0.68, r: 3.4 * aSc },
-          { t: 1.0, r: 2.5 * aSc },
-        ];
-        const uparmD = makeRibbon(pSh, pEl, uparmStations, 0.3, 0.3);
-        set(`uparm_${sd}`, "d", uparmD);
-        const uparmHot = isHot("arms");
-        set(`uparm_${sd}`, "fill", uparmHot ? `url(#hotg${uid})` : `url(#sking${uid})`);
-        set(`uparm_${sd}`, "stroke", uparmHot ? shadeRgb(HOT_RGB, 0.35) : shadeRgb(cols.skin, 0.4));
-        set(`uparm_${sd}`, "stroke-width", (0.8 * aSc).toFixed(2));
-
-        const farmStations = [
-          { t: 0.0, r: 2.5 * aSc },
-          { t: 0.25, r: 3.3 * aSc },
-          { t: 0.65, r: 2.3 * aSc },
-          { t: 1.0, r: 1.8 * aSc },
-        ];
-        const farmD = makeRibbon(pEl, pHa, farmStations, 0.2, 0.2);
-        set(`farm_${sd}`, "d", farmD);
-        const farmHot = isHot("farms");
-        set(`farm_${sd}`, "fill", farmHot ? `url(#hotg${uid})` : `url(#sking${uid})`);
-        set(`farm_${sd}`, "stroke", farmHot ? shadeRgb(HOT_RGB, 0.35) : shadeRgb(cols.skin, 0.4));
-        set(`farm_${sd}`, "stroke-width", (0.8 * aSc).toFixed(2));
-
-        const handD = makeHand(pHa, pEl, aSc, sd === "L");
-        set(`hand_${sd}`, "d", handD);
-        set(`hand_${sd}`, "fill", `url(#sking${uid})`);
-        set(`hand_${sd}`, "stroke", shadeRgb(cols.skin, 0.4));
-        set(`hand_${sd}`, "stroke-width", (0.7 * aSc).toFixed(2));
-      }
-
-      /* ---- Torso & Shorts ---- */
+      const torS = (P.pel[2] + P.che[2]) / 2, torZn = (P.pel[3] + P.che[3]) / 2;
       const TOR_SL: [V3, number, number, number][] = [
-        [che, 9.2, 3.2, 2.6], [che, 8.8, 4.8, 0],
-        [mix3(pel, che, 0.78), 7.6, 4.4, 0],
-        [mix3(pel, che, 0.56), 6.5, 4.0, 0],
+        [che, 9.0, 3.0, 2.6], [che, 8.7, 4.6, 0],
+        [mix3(pel, che, 0.78), 7.5, 4.3, 0],
+        [mix3(pel, che, 0.56), 6.5, 3.9, 0],
         [mix3(pel, che, 0.38), 7.0, 4.9, 0],
         [mix3(pel, che, 0.10), 7.5, 4.5, 0],
         [pel, 5.6, 3.6, -2.2],
@@ -1223,32 +1029,74 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       set("thl", "rx", (2.4 * qH[2]).toFixed(2)); set("thl", "ry", (6.8 * qH[2]).toFixed(2));
       set("thl", "transform", `rotate(${spA.toFixed(1)} ${qH[0].toFixed(1)} ${qH[1].toFixed(1)})`);
       set("thl", "opacity", (0.12 * front3d).toFixed(3));
-
-      /* ---- Neck & Head ---- */
-      const nbP = PS(tp(che, 0, 4.4, 0.4));
-      const ntP = PS(v3(j.nec[0], j.nec[1] + 2.4, j.nec[2]));
-      const neckD = makeRibbon([nbP[0], nbP[1]], [ntP[0], ntP[1]], [
-        { t: 0, r: 3.4 * nbP[2] }, { t: 0.55, r: 3.0 * sc }, { t: 1, r: 2.8 * sc },
-      ], 0.15, 0.1);
-      set("neck", "d", neckD);
-      set("neck", "fill", isHot("torso") ? `url(#hotg${uid})` : `url(#sking${uid})`);
-      set("neck", "stroke", isHot("torso") ? shadeRgb(HOT_RGB, 0.35) : shadeRgb(cols.skin, 0.4));
-      set("neck", "stroke-width", (0.7 * sc).toFixed(2));
-      const H = P.hed, NC = P.nec;
-      if (H && NC) {
-        set("head", "d", makeHead([H[0], H[1]], [NC[0], NC[1]], H[2], -sn));
-        set("head", "fill", `url(#sking${uid})`);
-        set("head", "stroke", shadeRgb(cols.skin, 0.45));
-        set("head", "stroke-width", (0.7 * H[2]).toFixed(2));
+      for (const sd of ["L", "R"] as const) {
+        const sign = sd === "L" ? -1 : 1;
+        const dC = PS(tp(che, sign * 9.2, 2.4, 0.4));
+        set(`dd${sd}`, "cx", dC[0].toFixed(1)); set(`dd${sd}`, "cy", dC[1].toFixed(1));
+        set(`dd${sd}`, "r", (3.3 * bulk * dC[2]).toFixed(2));
+        set(`dd${sd}`, "fill", isHot("delts") ? hotShade(dC[3]) : colOf("shirt", dC[3]));
+        set(`dd${sd}`, "stroke-width", (0.9 * dC[2]).toFixed(2));
+        const hC = dC;
+        set(`dh${sd}`, "cx", hC[0].toFixed(1)); set(`dh${sd}`, "cy", hC[1].toFixed(1));
+        set(`dh${sd}`, "r", (3.3 * bulk * hC[2]).toFixed(2));
+        set(`dh${sd}`, "fill", hotShade(hC[3]));
+        set(`dh${sd}`, "stroke", shadeRgb(HOT_RGB, 0.4));
+        set(`dh${sd}`, "stroke-width", (0.9 * hC[2]).toFixed(2));
+        set(`dh${sd}`, "opacity", isHot("delts") ? "0.96" : "0");
       }
-
+      bone("che", "nec", 5.4, "skin", "t_cn", "torso");
+      bone("che", "shL", 6.0, "shirt", "t_csL", "torso", 0, "delts");
+      bone("che", "shR", 6.0, "shirt", "t_csR", "torso", 0, "delts");
+      bone("pel", "hiL", 6.6, "pants", "t_hpL", "hips");
+      bone("pel", "hiR", 6.6, "pants", "t_hpR", "hips");
+      bone("hiL", "knL", 8.6, "pants", "t_hkL", "legs");
+      bone("knL", "anL", 6.6, "pants", "t_kaL", "shins");
+      bone("hiR", "knR", 8.6, "pants", "t_hkR", "legs");
+      bone("knR", "anR", 6.6, "pants", "t_kaR", "shins");
+      bone("shL", "elL", 5.8, "shirt", "t_seL", "arms", 0.09);
+      bone("elL", "haL", 4.8, "skin", "t_ehL", "farms", 0.04);
+      bone("shR", "elR", 5.8, "shirt", "t_seR", "arms");
+      bone("elR", "haR", 4.8, "skin", "t_ehR", "farms");
+      const H = P.hed;
+      if (H) {
+        const s = H[2];
+        const upH = nrm3(v3(j.hed[0] - j.nec[0], j.hed[1] - j.nec[1], j.hed[2] - j.nec[2]));
+        const fH: V3 = v3(0, -upH[2], upH[1]);
+        const rotZf = fH[2] * cs;
+        const noseOp = Math.max(0, Math.min(1, (0.25 - rotZf) * 1.8)) * 0.6;
+        set("hdF", "cx", H[0].toFixed(1)); set("hdF", "cy", H[1].toFixed(1));
+        set("hdF", "r", (6.3 * s).toFixed(2)); set("hdF", "stroke-width", (1.4 * s).toFixed(2));
+        const nC = PS(v3(j.hed[0] + fH[0] * 4.6, j.hed[1] + fH[1] * 4.6 + 0.9, j.hed[2] + fH[2] * 4.6));
+        set("nos", "cx", nC[0].toFixed(1)); set("nos", "cy", nC[1].toFixed(1));
+        set("nos", "r", (1.0 * s).toFixed(2)); set("nos", "opacity", noseOp.toFixed(2));
+      }
+      for (const sd of ["L", "R"] as const) {
+        const ha = j[`ha${sd}`], el = j[`el${sd}`];
+        const dir = nrm3(v3(ha[0] - el[0], ha[1] - el[1], ha[2] - el[2]));
+        const hp = PS(v3(ha[0] + dir[0] * 1.2, ha[1] + dir[1] * 1.2, ha[2] + dir[2] * 1.2));
+        set(`hn${sd}`, "cx", hp[0].toFixed(1)); set(`hn${sd}`, "cy", hp[1].toFixed(1));
+        set(`hn${sd}`, "r", (2.3 * bulk * hp[2]).toFixed(2));
+        set(`hn${sd}`, "fill", colOf("skin", hp[3]));
+        const A = P[`an${sd}`], B = P[`to${sd}`];
+        const cx = (A[0] + B[0]) / 2, cy = (A[1] + B[1]) / 2;
+        const ang = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI;
+        const pl = Math.hypot(B[0] - A[0], B[1] - A[1]);
+        const rx = Math.max(2.4, pl * 0.5 + 1.5), ry = Math.max(1.3, pl * 0.18 + 1.1);
+        const tf = `rotate(${ang.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})`;
+        for (const k of [`fs${sd}`, `ft${sd}`]) {
+          set(k, "transform", tf); set(k, "cx", cx.toFixed(1)); set(k, "cy", cy.toFixed(1));
+          set(k, "rx", rx.toFixed(2)); set(k, "ry", ry.toFixed(2));
+        }
+        set(`fs${sd}`, "ry", (ry + 0.9).toFixed(2));
+        set(`fs${sd}`, "fill", "#3f3f3f");
+        set(`ft${sd}`, "fill", colOf("shoe", (A[3] + B[3]) / 2));
+      }
       const baseY = Math.min(P.anL[1], P.anR[1]);
       const lift = Math.max(0, FY - 2 - baseY);
       const cxS = (P.pel[0] + P.anL[0] + P.anR[0]) / 3;
       set("shd", "cx", cxS.toFixed(1)); set("shd", "cy", (FY + 3.5).toFixed(1));
       set("shd", "rx", Math.max(7, 17 * P.pel[2] * (1 - lift / 130)).toFixed(1));
       set("shd", "opacity", Math.max(0.06, 0.3 * (1 - lift / 150)).toFixed(2));
-
       const zOf = (ns2: string[]) => ns2.reduce((acc, n) => acc + (P[n] ? P[n][4] : 0), 0) / ns2.length;
       const zT = zOf(["pel", "che", "nec"]);
       const limbs: [string, string[]][] = [
@@ -1295,19 +1143,21 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
   const limbRef = (k: string) => (el: SVGGElement | null) => { limbG.current[k] = el; };
   const leg = (S: string) => (
     <g ref={limbRef(`leg${S}`)}>
-      <path ref={ref(`thigh_${S}`)} strokeLinejoin="round" />
-      <path ref={ref(`knee_${S}`)} strokeLinejoin="round" />
-      <path ref={ref(`calf_${S}`)} strokeLinejoin="round" />
-      <path ref={ref(`shoe_${S}`)} strokeLinejoin="round" />
-      <path ref={ref(`sole_${S}`)} fill="none" strokeLinecap="round" />
+      <line ref={ref(`t_hk${S}1`)} strokeLinecap="round" />
+      <line ref={ref(`t_hk${S}2`)} strokeLinecap="round" />
+      <line ref={ref(`t_ka${S}1`)} strokeLinecap="round" />
+      <line ref={ref(`t_ka${S}2`)} strokeLinecap="round" />
+      <ellipse ref={ref(`fs${S}`)} />
+      <ellipse ref={ref(`ft${S}`)} />
     </g>
   );
   const arm = (S: string) => (
     <g ref={limbRef(`arm${S}`)}>
-      <path ref={ref(`delt_${S}`)} strokeLinejoin="round" />
-      <path ref={ref(`uparm_${S}`)} strokeLinejoin="round" />
-      <path ref={ref(`farm_${S}`)} strokeLinejoin="round" />
-      <path ref={ref(`hand_${S}`)} strokeLinejoin="round" />
+      <line ref={ref(`t_se${S}1`)} strokeLinecap="round" />
+      <line ref={ref(`t_se${S}2`)} strokeLinecap="round" />
+      <line ref={ref(`t_eh${S}1`)} strokeLinecap="round" />
+      <line ref={ref(`t_eh${S}2`)} strokeLinecap="round" />
+      <circle ref={ref(`hn${S}`)} />
     </g>
   );
   const onDown = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -1334,10 +1184,10 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
     >
       <defs>
-        <radialGradient id={`sking${uid}`} cx="0.40" cy="0.34" r="1.05">
-          <stop offset="0" stopColor={tint(pal.skin, 0.22)} />
-          <stop offset="0.62" stopColor={pal.skin} />
-          <stop offset="1" stopColor={shade(pal.skin, 0.16)} />
+        <radialGradient id={`hg3d${uid}`} cx="0.42" cy="0.36" r="0.95">
+          <stop offset="0" stopColor={tint(pal.skin, 0.16)} />
+          <stop offset="0.7" stopColor={pal.skin} />
+          <stop offset="1" stopColor={shade(pal.skin, 0.18)} />
         </radialGradient>
         <linearGradient id={`tg${uid}`} x1="0" y1="0" x2="0.15" y2="1">
           <stop offset="0" stopColor={tint(pal.shirt, 0.5)} />
@@ -1345,28 +1195,35 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
           <stop offset="1" stopColor={shade(pal.shirt, 0.2)} />
         </linearGradient>
         <linearGradient id={`hotg${uid}`} x1="0" y1="0" x2="0.2" y2="1">
-          <stop offset="0" stopColor="#fb7185" />
-          <stop offset="0.55" stopColor="#e11d48" />
-          <stop offset="1" stopColor="#881337" />
+          <stop offset="0" stopColor="#f87171" />
+          <stop offset="0.55" stopColor="#dc2626" />
+          <stop offset="1" stopColor="#7f1d1d" />
         </linearGradient>
         <filter id={`bl3d${uid}`} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6" /></filter>
       </defs>
       <ellipse ref={ref("shd")} cx="60" cy="106.5" rx="16" ry="3.2" fill="#000" opacity="0.28" filter={`url(#bl3d${uid})`} />
       <g ref={backG} />
       <g>
-        <path ref={ref("hip")} strokeLinejoin="round" />
-        <path ref={ref("tor")} strokeLinejoin="round" />
-        <path ref={ref("neck")} strokeLinejoin="round" />
+        <path ref={ref("hip")} fill={pal.pants} strokeLinejoin="round" />
+        <path ref={ref("tor")} fill={`url(#tg${uid})`} strokeLinejoin="round" />
         <ellipse ref={ref("bel")} opacity="0" />
         <ellipse ref={ref("thl")} fill="#ffffff" opacity="0" filter={`url(#bl3d${uid})`} />
-        <path ref={ref("head")} strokeLinejoin="round" />
+        <line ref={ref("t_cn1")} strokeLinecap="round" /><line ref={ref("t_cn2")} strokeLinecap="round" />
+        <line ref={ref("t_csL1")} strokeLinecap="round" /><line ref={ref("t_csL2")} strokeLinecap="round" />
+        <line ref={ref("t_csR1")} strokeLinecap="round" /><line ref={ref("t_csR2")} strokeLinecap="round" />
+        <circle ref={ref("ddL")} stroke="#57534e" />
+        <circle ref={ref("ddR")} stroke="#57534e" />
+        <line ref={ref("t_hpL1")} strokeLinecap="round" /><line ref={ref("t_hpL2")} strokeLinecap="round" />
+        <line ref={ref("t_hpR1")} strokeLinecap="round" /><line ref={ref("t_hpR2")} strokeLinecap="round" />
+        <circle ref={ref("hdF")} fill={`url(#hg3d${uid})`} stroke="#241c14" />
+        <circle ref={ref("nos")} fill={shade(pal.skinD, 0.25)} opacity="0" />
       </g>
       <g ref={frontG}>
         {leg("L")}{leg("R")}{arm("L")}{arm("R")}
       </g>
       <g>
-        <path ref={ref("dho_L")} opacity="0" />
-        <path ref={ref("dho_R")} opacity="0" />
+        <circle ref={ref("dhL")} opacity="0" />
+        <circle ref={ref("dhR")} opacity="0" />
       </g>
     </svg>
   );
@@ -2088,7 +1945,7 @@ function App() {
               className="flex-1 bg-[#14120E] border border-amber-300/30 py-3 rounded-xl text-stone-200 hover:border-amber-300/30/60 transition-colors">{t.back}</button>
           </div>
           <footer className="mt-6 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.3</p>
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.4</p>
           </footer>
         </main>
       </div>
@@ -2202,7 +2059,7 @@ function App() {
       </main>
       <p className="text-xs text-amber-200/50 text-center max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
       <footer className="pb-6 pt-3 text-center">
-        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.3</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.4</p>
       </footer>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
