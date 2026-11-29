@@ -41,6 +41,10 @@ const STR = {
     clear: "Clear", hotHint: "Red glow = muscles this exercise targets",
     dayW: "Day", noSave: "Generate a plan first, then save it.",
     coachHi: "Hi! I'm your FormCoach AI. Ask me about reps, sets or any exercise — or build a plan beside me.",
+    agreeT: "Before you start", agreeP: "FormCoach gives fitness guidance only. It is not a medical device and is not medically approved. No liability is accepted for any injury, loss or damage caused by using this app.",
+    agreeL1: "Stop immediately if you feel pain, dizziness or shortness of breath.",
+    agreeL2: "Consult a doctor before starting any exercise program, especially if you are pregnant or have a medical condition.",
+    agreeBtn: "I understand & agree", agreeFoot: "By continuing you accept full responsibility for your own training.",
   },
   bn: {
     tagline: "ফোনের ক্যামেরা দিয়ে সরাসরি ফর্ম সংশোধন",
@@ -78,6 +82,10 @@ const STR = {
     clear: "মুছুন", hotHint: "লাল রং = এই ব্যায়ামের টার্গেট পেশি",
     dayW: "দিন", noSave: "আগে প্ল্যান বানান, তারপর সেভ করুন।",
     coachHi: "হাই! আমি আপনার FormCoach এআই। রেপ, সেট বা যেকোনো ব্যায়াম নিয়ে জিজ্ঞেস করুন — আর পাশে প্ল্যান বানান।",
+    agreeT: "শুরু করার আগে", agreeP: "FormCoach শুধুমাত্র ফিটনেস নির্দেশনা দেয়। এটি কোনো মেডিকেল ডিভাইস নয় এবং চিকিৎসাগতভাবে অনুমোদিত নয়। এই অ্যাপ ব্যবহারে কোনো আঘাত, ক্ষতি বা অপকারিতা হলে তার জন্য কোনো দায় গ্রহণ করা হবে না।",
+    agreeL1: "ব্যথা, মাথা ঘোরা বা শ্বাসকষ্ট হলে সাথে সাথে থামুন।",
+    agreeL2: "যেকোনো ব্যায়াম প্রোগ্রাম শুরুর আগে ডাক্তারের পরামর্শ নিন — বিশেষ করে গর্ভবতী হলে বা শারীরিক সমস্যা থাকলে।",
+    agreeBtn: "আমি বুঝেছি ও সম্মত", agreeFoot: "চালিয়ে গেলে আপনার নিজের প্রশিক্ষণের পূর্ণ দায় আপনি নিচ্ছেন।",
   },
 };
 
@@ -173,6 +181,31 @@ const T = {
     d: { en: "The classic full-body warm-up. Arms overhead and feet wide both count — shoulder and hip opening is tracked for every jump.", bn: "সম্পূর্ণ শরীরের ক্লাসিক ওয়ার্ম-আপ। হাত মাথার ওপর ও পা চওড়া — প্রতিটি লাফে কাঁধ ও নিতম্বের খোলা কোণ ট্র্যাক হয়।" },
     s: { en: ["Jump the feet wide, arms overhead", "Land soft on the mid-foot", "Keep a steady, repeatable rhythm"], bn: ["পা চওড়া করে লাফ, হাত মাথার ওপর", "মাঝ পায়ে নরমভাবে নামুন", "সমান ও স্থির ছন্দ রাখুন"] },
   } },
+  pullup: { key: "pullup", primary: [11, 13, 15], down: 95, up: 160, invert: true, cue: { en: "Pull your chin over the bar", bn: "থুতনি বারের ওপরে আনুন" }, info: {
+    lvl: 2, m: ["Lats", "Biceps", "Forearms"], mb: ["পিঠের পাশ", "বাইসেপস", "শাঁকা"],
+    d: { en: "The king of upper-body pulling. Hang from the bar and pull until your chin clears it — elbow and shoulder angles decide a clean rep.", bn: "উপরের শরীরের টানের সবচেয়ে গুরুত্বপূর্ণ ব্যায়াম। বার থেকে ঝুলে থুতনি বারের ওপরে তুলুন — কনুই ও কাঁধের কোণ দেখে রেপ গোনা হয়।" },
+    s: { en: ["Grip the bar slightly wider than shoulders", "Pull up until the chin clears the bar", "Lower with control — no swinging"], bn: ["কাঁধের সামান্য চওড়ায় বার ধরুন", "থুতনি বারের ওপরে না আসা পর্যন্ত টানুন", "নিয়ন্ত্রণে নামুন — ঝাঁকুনি নয়"] },
+  } },
+  deadH: { key: "deadH", primary: [11, 13, 15], down: 95, up: 160, hold: true, cue: { en: "Hold the hang, shoulders active", bn: "ঝুলে থাকুন, কাঁধ সক্রিয়" }, info: {
+    lvl: 1, m: ["Grip", "Shoulders", "Lats"], mb: ["গ্রিপ", "কাঁধ", "পিঠের পাশ"],
+    d: { en: "A dead hang builds grip strength and decompresses the spine. Simply hold the bar with active shoulders — the timer tracks your hold.", bn: "ডেড হ্যাং গ্রিপ শক্তি বাড়ায় ও মেরুদণ্ড স্ট্রেচ করে। কাঁধ সক্রিয় রেখে বার ধরে থাকুন — টাইমার আপনার সময় গুনবে।" },
+    s: { en: ["Grip the bar shoulder-width", "Pull the shoulders slightly down (active hang)", "Breathe steadily and hold"], bn: ["কাঁধের চওড়ায় বার ধরুন", "কাঁধ সামান্য নিচে টানুন (অ্যাক্টিভ হ্যাং)", "নিয়মিত শ্বাস নিয়ে ধরে থাকুন"] },
+  } },
+  hangR: { key: "hangR", primary: [11, 23, 25], down: 70, up: 160, invert: true, cue: { en: "Lift knees to the chest", bn: "হাঁটু বুকের কাছে তুলুন" }, info: {
+    lvl: 2, m: ["Core", "Hip flexors"], mb: ["কোর", "নিতম্বের সামনে"],
+    d: { en: "Hanging core strength. From a dead hang, raise your knees (or legs) with control — hip angle decides whether a rep counts.", bn: "ঝুলন্ত অবস্থায় কোরের ব্যায়াম। ডেড হ্যাং থেকে নিয়ন্ত্রণে হাঁটু (বা পা) তুলুন — নিতম্বের কোণ দেখে রেপ গোনা হয়।" },
+    s: { en: ["Hang tall, shoulders packed down", "Raise knees toward the chest", "Lower slowly — no swinging"], bn: ["সোজা ঝুলুন, কাঁধ নিচে স্থির", "হাঁটু বুকের দিকে তুলুন", "ধীরে নামুন — ঝাঁকুনি নয়"] },
+  } },
+  dip: { key: "dip", primary: [11, 13, 15], down: 95, up: 158, cue: { en: "Lower until elbows hit 90°", bn: "কনুই ৯০ ডিগ্রি পর্যন্ত নামুন" }, info: {
+    lvl: 2, m: ["Triceps", "Chest", "Shoulders"], mb: ["ট্রাইসেপস", "বুক", "কাঁধ"],
+    d: { en: "Upper-body pressing on parallel bars. Lower until the elbows reach 90°, keep the torso upright, then press back to lockout.", bn: "প্যারালাল বারে উপরের শরীরের ঠেলা। কনুই ৯০ ডিগ্রি পর্যন্ত নামুন, ধড় সোজা রাখুন, তারপর উপরে উঠুন।" },
+    s: { en: ["Support yourself on the bars, arms straight", "Lean slightly forward and lower down", "Press back up to a full lockout"], bn: ["বারে ঝুলে সোজা হাতে দাঁড়ান", "সামান্য সামনে ঝুঁকে নিচে নামুন", "পুরো সোজা হাত হওয়া পর্যন্ত উঠুন"] },
+  } },
+  lsit: { key: "lsit", primary: [11, 23, 25], down: 95, up: 160, hold: true, cue: { en: "Legs straight and lifted", bn: "পা সোজা ও উঁচুতে" }, info: {
+    lvl: 3, m: ["Core", "Hip flexors", "Triceps"], mb: ["কোর", "নিতম্বের সামনে", "ট্রাইসেপস"],
+    d: { en: "A gymnastics staple. Support on your hands and hold both legs straight out in front — the L-shape must hold for the timer to run.", bn: "জিমন্যাস্টিকের ক্লাসিক ব্যায়াম। হাতে ভর দিয়ে দুই পা সোজা সামনে লম্বা করে ধরে রাখুন — L আকৃতি থাকলেই টাইমার চলবে।" },
+    s: { en: ["Hands supported, shoulders pressed down", "Lift both straight legs to parallel", "Keep breathing and hold the L"], bn: ["হাতে ভর, কাঁধ নিচে চাপা", "দুই পা সোজা করে সমান্তরালে তুলুন", "শ্বাস নিতে থাকুন, L ধরে রাখুন"] },
+  } },
 } as const;
 
 const EX_DEFS: [string, string, string, Template, number?, number?][] = [
@@ -234,6 +267,13 @@ const EX_DEFS: [string, string, string, Template, number?, number?][] = [
   ["Calf Raise","কাফ রেইজ","Cardio",T.calf],["Single-Leg Calf Raise","সিঙ্গেল-লেগ কাফ রেইজ","Cardio",T.calf],
   ["Wall Calf Stretch","ওয়াল কাফ স্ট্রেচ","Cardio",T.calf],["Step-Up","স্টেপ-আপ","Cardio",T.lunge],
   ["Squat Jump","স্কোয়াট জাম্প","Cardio",T.squat],["Skater Hop","স্কেটার হপ","Cardio",T.lunge],
+  ["Pull-up","পুল-আপ","Calisthenics",T.pullup],["Chin-up","চিন-আপ","Calisthenics",T.pullup],
+  ["Wide Pull-up","ওয়াইড পুল-আপ","Calisthenics",T.pullup],["Close-Grip Pull-up","ক্লোজ-গ্রিপ পুল-আপ","Calisthenics",T.pullup],
+  ["Commando Pull-up","কমান্ডো পুল-আপ","Calisthenics",T.pullup],["Negative Pull-up","নেগেটিভ পুল-আপ","Calisthenics",T.pullup],
+  ["Dead Hang","ডেড হ্যাং","Calisthenics",T.deadH],["Hanging Knee Raise","হ্যাংিং নি রেইজ","Calisthenics",T.hangR],
+  ["Hanging Leg Raise","হ্যাংিং লেগ রেইজ","Calisthenics",T.hangR],["Toes-to-Bar","টোজ-টু-বার","Calisthenics",T.hangR],
+  ["Archer Pull-up","আর্চার পুল-আপ","Calisthenics",T.pullup],["Bodyweight Dip","বডিওয়েট ডিপ","Calisthenics",T.dip],
+  ["Bench Dip","বেঞ্চ ডিপ","Calisthenics",T.dip],["L-Sit Hold","এল-সিট হোল্ড","Calisthenics",T.lsit],
 ];
 
 /* ============================================================
@@ -774,14 +814,121 @@ function genJack(p: number, v: number): Joints {
   });
 }
 
+/* ---- calisthenics generators (bar at world y = 94) ---- */
+function genPullup(p: number, v: number): Joints {
+  const k = v - 112;
+  let w = wave(p);
+  if (k === 5) w = p < 0.08 ? 1 : p < 0.88 ? 1 - (p - 0.08) / 0.8 : 0;
+  else if (k === 6) w = 0.04 + 0.03 * Math.sin(p * Math.PI * 10);
+  let dx = 0, gx = [9, 4.5, 12, 1.5, 0, 9, 9, 9, 9, 9, 13][k] ?? 9, gzL = 0, gzR = 0;
+  if (k === 4) { gzL = 4.5; gzR = -4.5; }
+  if (k === 10) dx = 2.5 * w;
+  if (k === 9) gx = 12;
+  const gy = k === 4 ? 8 : 9;
+  const pel = v3(dx, 46 + 14 * w, -1 - 2 * w);
+  const che = chestOf(pel, 3 * D2R);
+  const haL = k === 4 ? v3(dx, 94, gzL) : v3(-gx + dx * (k === 10 ? 0.6 : 0), 94, gzL);
+  const haR = k === 4 ? v3(dx, 94, gzR) : v3((k === 10 ? 3 : gx) + dx, 94, gzR);
+  return floorBase(
+    pel, che, v3(che[0], che[1] + 11.5, che[2] + 1.5),
+    add3(che, [-8.0, 2.8, 0]), add3(che, [8.0, 2.8, 0]),
+    haL, haR, v3(-0.9, 0.1, -0.4), v3(0.9, 0.1, -0.4),
+    add3(pel, [-4.5, -2, 0]), add3(pel, [4.5, -2, 0]),
+    v3(dx - 4, 26 + 6 * w, -4 - 5 * w), v3(dx + 4, 26 + 6 * w, -4 - 5 * w),
+    v3(dx - 4, 23.5 + 6 * w, 0.5), v3(dx + 4, 23.5 + 6 * w, 0.5),
+    v3(0, -0.6, -1), v3(0, -0.6, -1),
+  );
+}
+function genHangRaise(p: number, v: number): Joints {
+  const k = v - 119;
+  const c = Math.pow(wave(p), 1.1);
+  const w = 0.06 + 0.03 * Math.sin(p * Math.PI * 2 * 4);
+  const pel = v3(0, 46 + 14 * w, -2);
+  const che = chestOf(pel, 3 * D2R);
+  let anL: V3, anR: V3, kp: V3;
+  if (k === 0) {
+    const ky = 44 + 22 * c;
+    anL = v3(-4, ky - 18, 3 + 5 * c + 4);
+    anR = v3(4, ky - 18, 3 + 5 * c + 4);
+    kp = v3(0, 0.5, 1);
+  } else if (k === 1) {
+    const ay = 26 + 46 * c;
+    anL = v3(-4, ay, 0);
+    anR = v3(4, ay, 0);
+    kp = v3(0, 0.45, 0.9);
+  } else {
+    const ay = 26 + 64 * c;
+    anL = v3(-4, ay, 0);
+    anR = v3(4, ay, 0);
+    kp = v3(0, 0.45, 0.9);
+  }
+  return floorBase(
+    pel, che, v3(che[0], che[1] + 11.5, che[2] + 1.5),
+    add3(che, [-8.0, 2.8, 0]), add3(che, [8.0, 2.8, 0]),
+    v3(-9, 94, 0), v3(9, 94, 0),
+    v3(-0.9, 0.1, -0.4), v3(0.9, 0.1, -0.4),
+    add3(pel, [-4.5, -2, 0]), add3(pel, [4.5, -2, 0]),
+    anL, anR,
+    k === 2 ? v3(-4, anL[1] - 2.2, anL[2] + 3.5) : v3(-4, anL[1] - 2.5, anL[2] + 5),
+    k === 2 ? v3(4, anR[1] - 2.2, anR[2] + 3.5) : v3(4, anR[1] - 2.5, anR[2] + 5),
+    kp, kp,
+  );
+}
+function genDip(p: number, v: number): Joints {
+  const k = v - 123;
+  const w = wave(p);
+  if (k === 1) {
+    const pel = v3(0, 18 - 4 * w, -4);
+    const che = chestOf(pel, 12 * D2R);
+    return floorBase(
+      pel, che, v3(che[0], che[1] + 11, che[2] + 1),
+      add3(che, [-8.0, 2.4, 0]), add3(che, [8.0, 2.4, 0]),
+      v3(-6.5, 26, 9), v3(6.5, 26, 9),
+      v3(-0.5, -0.3, -0.9), v3(0.5, -0.3, -0.9),
+      add3(pel, [-4.5, -2, 0]), add3(pel, [4.5, -2, 0]),
+      v3(-5, 4, -20), v3(5, 4, -20), v3(-5, 1.5, -27), v3(5, 1.5, -27),
+      v3(0, 0, 1), v3(0, 0, 1),
+    );
+  }
+  const pel = v3(0, 45 - 9 * w, -1);
+  const che = chestOf(pel, 3 * D2R);
+  return floorBase(
+    pel, che, v3(che[0], che[1] + 11.5, che[2] + 1.5),
+    add3(che, [-8.0, 2.8, 0]), add3(che, [8.0, 2.8, 0]),
+    v3(-9, 48, -2), v3(9, 48, -2),
+    v3(-1, -0.1, -0.6), v3(1, -0.1, -0.6),
+    add3(pel, [-4.5, -2, 0]), add3(pel, [4.5, -2, 0]),
+    v3(-4, 21 - 5 * w, -7), v3(4, 21 - 5 * w, -7),
+    v3(-4, 17 - 5 * w, -11), v3(4, 17 - 5 * w, -11),
+    v3(0, -0.4, -1), v3(0, -0.4, -1),
+  );
+}
+function genLSit(p: number, v: number): Joints {
+  const bob = 0.7 * Math.sin(p * Math.PI * 2) * (v === 125 ? 1 : 0);
+  const pel = v3(0, 6.5 + bob, 0);
+  const che = chestOf(pel, 6 * D2R);
+  return floorBase(
+    pel, che, v3(che[0], che[1] + 11.5, che[2] + 1.5),
+    add3(che, [-8.0, 2.8, 0]), add3(che, [8.0, 2.8, 0]),
+    v3(-6.5, 11, 4), v3(6.5, 11, 4),
+    v3(-0.3, -0.1, -1), v3(0.3, -0.1, -1),
+    add3(pel, [-4.5, -2, 0]), add3(pel, [4.5, -2, 0]),
+    v3(-4.5, 10 + bob, -30), v3(4.5, 10 + bob, -30),
+    v3(-4.5, 9 + bob, -38), v3(4.5, 9 + bob, -38),
+    v3(0, 1, -0.05), v3(0, 1, -0.05),
+  );
+}
+
 const MOT: Record<string, (p: number, v: number) => Joints> = {
   squat: genSquat, lunge: genLunge, hinge: genHinge, pushup: genPush, press: genPress,
   row: genRow, lateral: genLateral, curl: genCurl, bridge: genBridge, coreH: genPlank,
   plankLow: genPlank, stretch: genStretch, calf: genCalf, jack: genJack,
+  pullup: genPullup, hangR: genHangRaise, deadH: genPullup, dip: genDip, lsit: genLSit,
 };
 const DUR: Record<string, number> = {
   squat: 2.0, lunge: 2.1, hinge: 2.2, pushup: 1.8, press: 1.9, row: 1.9, lateral: 1.9,
   curl: 1.5, bridge: 2.0, coreH: 2.6, plankLow: 1.1, stretch: 2.8, calf: 1.6, jack: 1.0,
+  pullup: 2.4, hangR: 2.2, deadH: 3.0, dip: 2.0, lsit: 3.0,
 };
 function mirrorJ(j: Joints): Joints {
   const o: Joints = {};
@@ -827,8 +974,22 @@ const TZONE: Record<string, string[]> = {
   row: ["torso", "arms", "delts"], lateral: ["delts", "arms"], curl: ["arms", "farms"],
   coreH: ["torso"], plankLow: ["torso", "legs"], stretch: ["torso", "legs"],
   calf: ["shins"], jack: ["legs", "delts"],
+  pullup: ["torso", "arms"], hangR: ["torso", "legs"], deadH: ["torso", "arms"],
+  dip: ["arms", "torso", "delts"], lsit: ["torso", "legs"],
 };
 const HOT_RGB = [220, 38, 38];
+
+/* equipment shown per exercise id */
+const EQ: Record<number, string> = {
+  2: "kb", 36: "kb", 33: "db", 39: "db", 40: "db",
+  48: "bench", 49: "bench", 24: "bench",
+  56: "db", 57: "db", 60: "db", 63: "db", 64: "db", 65: "db",
+  66: "db", 67: "db", 68: "db", 73: "db",
+  74: "db", 75: "db", 76: "db", 77: "db", 78: "db", 79: "db",
+  112: "bar", 113: "bar", 114: "bar", 115: "bar", 116: "bar", 117: "bar", 118: "bar",
+  119: "bar", 120: "bar", 121: "bar", 122: "bar",
+  123: "dip", 125: "dip", 124: "bench",
+};
 
 function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex: Exercise; cls?: string; big?: boolean; orbit?: boolean; anim?: boolean }) {
   const rootRef = useRef<SVGSVGElement | null>(null);
@@ -859,7 +1020,7 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
     const hotShade = (zn: number) => shadeRgb(HOT_RGB, 0.18 * (1 - zn * 0.5));
     const isHot = (zk?: string) => !!zk && hot.has(zk);
     const colOf = (k: ColKey, zn: number) => shadeRgb(cols[k], 0.12 * (1 - zn * 0.85));
-    const F = 300, SC = 1.06, FY = 105;
+    const F = 300, SC = EQ[ex.id] === "bar" ? 0.87 : 1.06, FY = EQ[ex.id] === "bar" ? 95 : 105;
     const place: Record<string, "b" | "f"> = {};
     const set = (k: string, a: string, val: string | number) => {
       const e = refs.current[k]; if (e) e.setAttribute(a, String(val));
@@ -1072,6 +1233,41 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         set(`fs${sd}`, "fill", "#3f3f3f");
         set(`ft${sd}`, "fill", colOf("shoe", (A[3] + B[3]) / 2));
       }
+      /* ---- equipment ---- */
+      const eq = EQ[ex.id];
+      const eqOn = (k: string, on: boolean) => set(k, "opacity", on ? "1" : "0");
+      if (eq === "bar" || eq === "dip") {
+        const hx1 = Math.min(P.haL[0], P.haR[0]), hx2 = Math.max(P.haL[0], P.haR[0]);
+        const by = (P.haL[1] + P.haR[1]) / 2 - 0.9;
+        const pad = eq === "dip" ? 4 : 13;
+        const xL = hx1 - pad, xR = hx2 + pad;
+        set("barH", "x1", xL.toFixed(1)); set("barH", "x2", xR.toFixed(1)); set("barH", "y1", by.toFixed(1)); set("barH", "y2", by.toFixed(1));
+        set("barPL", "x1", xL.toFixed(1)); set("barPL", "x2", xL.toFixed(1)); set("barPL", "y1", by.toFixed(1)); set("barPL", "y2", "107");
+        set("barPR", "x1", xR.toFixed(1)); set("barPR", "x2", xR.toFixed(1)); set("barPR", "y1", by.toFixed(1)); set("barPR", "y2", "107");
+        eqOn("barH", true); eqOn("barPL", true); eqOn("barPR", true);
+      } else { eqOn("barH", false); eqOn("barPL", false); eqOn("barPR", false); }
+      if (eq === "bench") {
+        const anchor = ex.id === 24 ? [P.toR, P.toR] : ex.id === 49 ? [P.toL, P.toR] : [P.haL, P.haR];
+        const ay = Math.min(anchor[0][1], anchor[1][1]) - 1.6;
+        const bx1 = Math.min(anchor[0][0], anchor[1][0]) - 9, bx2 = Math.max(anchor[0][0], anchor[1][0]) + 9;
+        set("bchT", "x1", bx1.toFixed(1)); set("bchT", "x2", bx2.toFixed(1)); set("bchT", "y1", ay.toFixed(1)); set("bchT", "y2", ay.toFixed(1));
+        set("bchL1", "x1", (bx1 + 2).toFixed(1)); set("bchL1", "x2", (bx1 + 2).toFixed(1)); set("bchL1", "y1", ay.toFixed(1)); set("bchL1", "y2", "107");
+        set("bchL2", "x1", (bx2 - 2).toFixed(1)); set("bchL2", "x2", (bx2 - 2).toFixed(1)); set("bchL2", "y1", ay.toFixed(1)); set("bchL2", "y2", "107");
+        eqOn("bchT", true); eqOn("bchL1", true); eqOn("bchL2", true);
+      } else { eqOn("bchT", false); eqOn("bchL1", false); eqOn("bchL2", false); }
+      if (eq === "kb") {
+        const kx = (P.haL[0] + P.haR[0]) / 2, ky = (P.haL[1] + P.haR[1]) / 2 + 1;
+        set("kb", "transform", `translate(${kx.toFixed(1)} ${ky.toFixed(1)}) scale(${(P.haL[2] * bulk).toFixed(3)})`);
+        eqOn("kb", true);
+      } else eqOn("kb", false);
+      if (eq === "db") {
+        for (const sd of ["L", "R"] as const) {
+          const ha = P[`ha${sd}`], el = P[`el${sd}`];
+          const ang = Math.atan2(ha[1] - el[1], ha[0] - el[0]) * 180 / Math.PI + 90;
+          set(`db_${sd}`, "transform", `translate(${ha[0].toFixed(1)} ${ha[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${(ha[2] * bulk).toFixed(3)})`);
+          eqOn(`db_${sd}`, true);
+        }
+      } else { eqOn("db_L", false); eqOn("db_R", false); }
       const baseY = Math.min(P.anL[1], P.anR[1]);
       const lift = Math.max(0, FY - 2 - baseY);
       const cxS = (P.pel[0] + P.anL[0] + P.anR[0]) / 3;
@@ -1139,6 +1335,11 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
       <line ref={ref(`t_eh${S}1`)} strokeLinecap="round" />
       <line ref={ref(`t_eh${S}2`)} strokeLinecap="round" />
       <circle ref={ref(`hn${S}`)} />
+      <g ref={ref(`db_${S}`)} opacity="0">
+        <line x1="-2.3" x2="2.3" stroke="#78716c" strokeWidth="1.1" />
+        <ellipse cx="-2.3" rx="1" ry="2.7" fill="#292524" />
+        <ellipse cx="2.3" rx="1" ry="2.7" fill="#292524" />
+      </g>
     </g>
   );
   const onDown = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -1183,6 +1384,14 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         <filter id={`bl3d${uid}`} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6" /></filter>
       </defs>
       <ellipse ref={ref("shd")} cx="60" cy="106.5" rx="16" ry="3.2" fill="#000" opacity="0.28" filter={`url(#bl3d${uid})`} />
+      <g stroke="#a8a29e" strokeLinecap="round" fill="none">
+        <line ref={ref("barH")} strokeWidth="2.4" opacity="0" />
+        <line ref={ref("barPL")} strokeWidth="1.5" opacity="0" />
+        <line ref={ref("barPR")} strokeWidth="1.5" opacity="0" />
+        <line ref={ref("bchT")} stroke="#57534e" strokeWidth="3.4" opacity="0" />
+        <line ref={ref("bchL1")} stroke="#44403c" strokeWidth="1.5" opacity="0" />
+        <line ref={ref("bchL2")} stroke="#44403c" strokeWidth="1.5" opacity="0" />
+      </g>
       <g ref={backG} />
       <g>
         <path ref={ref("hip")} fill={pal.pants} strokeLinejoin="round" />
@@ -1198,6 +1407,10 @@ function ExFig({ ex, cls = "", big = false, orbit = false, anim = false }: { ex:
         <line ref={ref("t_hpR1")} strokeLinecap="round" /><line ref={ref("t_hpR2")} strokeLinecap="round" />
         <circle ref={ref("hdF")} fill={`url(#hg3d${uid})`} stroke="#241c14" />
         <circle ref={ref("nos")} fill={shade(pal.skinD, 0.25)} opacity="0" />
+        <g ref={ref("kb")} opacity="0">
+          <path d="M-2.4 -0.8 A2.4 2.4 0 0 1 2.4 -0.8" stroke="#78716c" strokeWidth="1.1" fill="none" />
+          <circle cy="2" r="3" fill="#292524" stroke="#0c0a09" strokeWidth="1" />
+        </g>
       </g>
       <g ref={frontG}>
         {leg("L")}{leg("R")}{arm("L")}{arm("R")}
@@ -1221,12 +1434,13 @@ const LVL_OVR: Record<number, 1 | 2 | 3> = {
   81: 2, 85: 3, 88: 3, 91: 2,
   99: 2,
   107: 2, 110: 2, 111: 2,
+  115: 3, 116: 3, 120: 3, 121: 3, 122: 3, 124: 1,
 };
 const EXERCISES: Exercise[] = EX_DEFS.map(([name, nameBn, cat, tpl, d, u], i) => ({
   id: i, name, nameBn, cat, tpl, down: d ?? tpl.down, up: u ?? tpl.up, lvl: LVL_OVR[i] ?? tpl.info.lvl,
 }));
-const CATS = ["All", "Squat", "Lunge", "Hinge", "Push", "Press", "Pull", "Arms", "Core", "Yoga", "Cardio"];
-const CATS_BN: Record<string, string> = { All: "সব", Squat: "স্কোয়াট", Lunge: "লাঞ্জ", Hinge: "হিঞ্জ", Push: "পুশ", Press: "প্রেস", Pull: "পুল", Arms: "হাত", Core: "কোর", Yoga: "যোগ", Cardio: "কার্ডিও" };
+const CATS = ["All", "Squat", "Lunge", "Hinge", "Push", "Press", "Pull", "Arms", "Calisthenics", "Core", "Yoga", "Cardio"];
+const CATS_BN: Record<string, string> = { All: "সব", Squat: "স্কোয়াট", Lunge: "লাঞ্জ", Hinge: "হিঞ্জ", Push: "পুশ", Press: "প্রেস", Pull: "পুল", Arms: "হাত", Calisthenics: "ক্যালিস্থেনিকস", Core: "কোর", Yoga: "যোগ", Cardio: "কার্ডিও" };
 
 const ADJ = [
   { en: "your knees drift inward under fatigue — try a band above the knees", bn: "ক্লান্তিতে আপনার হাঁটু ভেতরে যায় — হাঁটুর ওপর ব্যান্ড ব্যবহার করে দেখুন" },
@@ -1429,7 +1643,48 @@ function SiteFooter({ t }: { t: (typeof STR)["en"] }) {
   );
 }
 
+/* ============================================================
+   Liability / medical disclaimer gate
+   ============================================================ */
+function AgreeGate({ lang, onLang, t, onAgree }: {
+  lang: "en" | "bn"; onLang: () => void; t: (typeof STR)["en"]; onAgree: () => void;
+}) {
+  return (
+    <div className="min-h-screen bg-black/40 text-stone-100 font-sans relative overflow-hidden flex items-center justify-center px-4">
+      <div className="absolute -top-32 -right-32 w-96 h-96 bg-amber-400/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-40 -left-32 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+      <button onClick={onLang}
+        className="absolute top-5 right-5 text-sm px-3 py-1.5 rounded-full border border-amber-300/30 bg-[#14120E] hover:border-amber-300/60 transition-colors">{t.lang}</button>
+      <div className="relative w-full max-w-md bg-[#14120E] border border-amber-300/25 rounded-3xl shadow-2xl shadow-amber-500/5 p-7 sm:p-9">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 to-yellow-600 flex items-center justify-center text-black font-extrabold font-display text-lg shadow-lg shadow-amber-500/25">FC</div>
+          <span className="font-display font-bold text-xl tracking-tight">FormCoach</span>
+        </div>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight">{t.agreeT}</h1>
+        <p className="text-sm text-stone-400 leading-relaxed mt-3">{t.agreeP}</p>
+        <ul className="mt-5 space-y-2.5">
+          <li className="flex gap-2.5 text-sm text-stone-300"><span className="text-amber-300 mt-0.5">•</span>{t.agreeL1}</li>
+          <li className="flex gap-2.5 text-sm text-stone-300"><span className="text-amber-300 mt-0.5">•</span>{t.agreeL2}</li>
+        </ul>
+        <button onClick={onAgree}
+          className="mt-7 w-full bg-gradient-to-r from-amber-300 to-yellow-500 hover:from-amber-200 hover:to-yellow-400 text-black font-bold text-sm px-6 py-3.5 rounded-2xl shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.01]">
+          {t.agreeBtn}
+        </button>
+        <p className="text-xs text-stone-600 text-center mt-4">{t.agreeFoot}</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40 text-center mt-5 pt-4 border-t border-white/10">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.5</p>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
+  const [agreed, setAgreed] = useState(() => {
+    try { return typeof window !== "undefined" && window.localStorage.getItem("fc-agree-v1") === "1"; } catch { return false; }
+  });
+  const agree = () => {
+    try { window.localStorage.setItem("fc-agree-v1", "1"); } catch {}
+    setAgreed(true);
+  };
   const [langState, setLangState] = useState<"en" | "bn">("en");
   const t = STR[langState];
   const [view, setView] = useState<"landing" | "home" | "planner" | "session" | "results">("landing");
@@ -1657,6 +1912,10 @@ export default function App() {
     <button onClick={() => setLangState(langState === "en" ? "bn" : "en")}
       className={`text-sm px-3 py-1.5 rounded-full border border-amber-300/30 bg-[#14120E] hover:border-amber-300/30/60 transition-colors ${cls}`}>{t.lang}</button>
   );
+
+  if (!agreed) {
+    return <AgreeGate lang={langState} onLang={() => setLangState(langState === "en" ? "bn" : "en")} t={t} onAgree={agree} />;
+  }
 
   /* ================= LANDING ================= */
   if (view === "landing") {
@@ -1926,7 +2185,7 @@ export default function App() {
               className="flex-1 bg-[#14120E] border border-amber-300/30 py-3 rounded-xl text-stone-200 hover:border-amber-300/30/60 transition-colors">{t.back}</button>
           </div>
           <footer className="mt-6 text-center">
-            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.4</p>
+            <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.5</p>
           </footer>
         </main>
       </div>
@@ -2040,7 +2299,7 @@ export default function App() {
       </main>
       <p className="text-xs text-amber-200/50 text-center max-w-xl mx-auto px-4">{t.disclaimer}{status === "sim" ? " · " + t.modelFail : ""}</p>
       <footer className="pb-6 pt-3 text-center">
-        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.4</p>
+        <p className="font-display text-xs tracking-wide text-amber-200/40">Made by <span className="text-amber-300/80">FormCoach</span> · 2026 · v2.5</p>
       </footer>
       {detail && <ExDetail ex={detail} t={t} lang={langState} onClose={() => setDetail(null)} onStart={openExercise} />}
     </div>
